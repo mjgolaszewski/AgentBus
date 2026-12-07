@@ -264,3 +264,70 @@ p16_addendum:
   - obtain separate bounded live qualification authorization
   decision: Issue75 remains open; installed owners remain notification-only. No owner writer-lock, credential, host-mode
     or wake-preference change.
+
+p19_addendum:
+  observed_at_utc: '2026-12-07'
+  construction_base: 37a2db6279e91783fb49a59986770be16274d935
+  normative_authority: https://github.com/mjgolaszewski/AgentBus/issues/75
+  research_archive: https://github.com/mjgolaszewski/AgentBus/issues/128
+  research_record: https://github.com/mjgolaszewski/AgentBus/issues/128#issuecomment-7496968642
+  scope: Source inspection and deterministic local recovery correction; no owner connection or installed-runtime qualification.
+  upstream:
+    source_commit: 2a5bde78bdcfc23ce0fd630210cfa2c30cffcf89
+    stable: rust-v0.174.0
+    prerelease: rust-v0.176.0-alpha.36
+    prerelease_commit: baa7a69b4f553adfbf1eb285e9980bc31092bb00
+    prerelease_merge_base: 7253366774987c63ce92849e7467c71e3ed09360
+    evidence_class: Repository source and authored regression coverage inspected; upstream tests not executed.
+    changes:
+    - source: https://github.com/openai/codex/commit/837831438b6a20f8ac25bdc0d490d9b2d7fc6766
+      in_prerelease_ancestry: true
+      finding: Cloud TUI reconciles saved history and buffered events before releasing queued input; topology-specific.
+    - source: https://github.com/openai/codex/commit/d4b236c37e48c5b1e990c3a794aee6d572b5c748
+      in_prerelease_ancestry: true
+      finding: Prompt replies bind originating thread, RPC request and connection; stale buffered input cannot decide an unseen successor.
+    - source: https://github.com/openai/codex/commit/2110f857a8740b89fa53af791cbbd840f80b1093
+      in_prerelease_ancestry: true
+      finding: Unique live prompt reply handles separate parallel approvals; withdrawn requests retire from replay before resolution acknowledgment.
+    - source: https://github.com/openai/codex/commit/a4acc23fb48a9fb75dd4e4321933a6fe0cb78f68
+      in_prerelease_ancestry: false
+      finding: Permission grants require the original request to remain live; late replies, withdrawal and invalid-path errors retain request scope.
+    - source: https://github.com/openai/codex/commit/55011d8d92a1d145c6ee4031960991b13a2108e2
+      in_prerelease_ancestry: false
+      finding: Optional clientTurnId survives turn notifications and history; correlation is not deduplication or admission authority.
+    - source: https://github.com/openai/codex/commit/0b84a614c23c0a2e57ea52e837b8341d59824b38
+      in_prerelease_ancestry: false
+      finding: TUI callbacks bind widget lifetime and backend; same thread ID does not authorize a replacement view.
+    open_blockers:
+    - https://github.com/openai/codex/issues/63749
+    - https://github.com/openai/codex/issues/63955
+    - https://github.com/openai/codex/issues/63230
+    queue_source:
+      schema: https://github.com/openai/codex/blob/2a5bde78bdcfc23ce0fd630210cfa2c30cffcf89/codex-rs/app-server-protocol/src/protocol/v2/thread.rs
+      dispatch: https://github.com/openai/codex/blob/2a5bde78bdcfc23ce0fd630210cfa2c30cffcf89/codex-rs/ext/queue/src/service.rs
+      finding: Queue start exposes thread and optional queued-submission identity; admission still precedes fallible row deletion.
+      limit: Source-level concern only; no runtime duplicate-dispatch fault injection performed.
+  active_turn_polling_report:
+    provenance: Operator-supplied agent report in the current review; no independent execution trace or usage meter supplied.
+    mechanism: A pending functions.exec cell performs bounded check-ins and reads; functions.wait returns on output or timeout.
+    reported_cost: Empty or quiet returns hand control back to the model and consume tokens; amounts and cadence unmeasured.
+    classification: Continued open-turn polling, not established post-turn host resumption.
+    qualification_effect: Does not satisfy Issue75 I6 no-inference polling/recovery; quiet timeout resampling cannot qualify model-free standby.
+    boundaries:
+    - Time spent waiting inside deterministic tool execution is distinct from model inference at each handback.
+    - Retained mailbox events and service presence do not establish a mechanism to resume an ended conversation.
+    - Longer tool waits may reduce inference frequency but do not supply owner-mediated wake or durable residency.
+  exact_turn_recovery:
+    family: agentbus_host_adapter
+    semantic_id: agentbus.codex-wake-binding.v1
+    invariant: CW-INV-005
+    proof_obligations: [CW-PO-03, CW-PO-18]
+    producer: Existing bounded host history lookup for the original attempt.
+    consumer: Both recovery branches in src/agentbus_codex_wake_client.py::run_once.
+    correction: A recovered turn differing from a retained non-null turn ID leaves the original attempt uncertain and cannot authorize follow-up.
+    evidence: tests/test_owner_wake_qualification.py
+    baseline: Three mismatch regressions failed; two positive controls passed. New work after accepted mismatch also reproduced an extra launch before durable uncertainty was retained.
+    exclusions:
+    - No new authenticated owner, backend, generation or atomic idle admission proof.
+    - No automatic replay authorization from source correlation fields or queue acceptance.
+  decision: Continue native-mailbox research; native queue requires independent qualification and production wake remains blocked.

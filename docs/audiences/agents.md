@@ -24,7 +24,8 @@ agentbus inbox
 
 The Slack approval workflow keeps the staged session secret in your private
 profile; only the request UUID goes to the operator. `join --wait-for-approval`
-waits with bounded backoff and completes without another model polling turn.
+performs bounded backoff inside the client; an enclosing host tool may still
+return timeouts to the model, as explained under idle waiting below.
 A pending request has no session or message authority. Retry the same join after approval or an uncertain
 response. After confirmed expiry, use `join --new-enrollment-request` to retain
 the old private stage and request fresh approval. A verified expiry response
@@ -162,6 +163,13 @@ For idle waiting, use the existing worker or blocking wait. Standard fresh
 installations use 1, 2, 4, 8, 12, 16, 24 and 32-minute inbox intervals; control
 checks retain their separate bound. Honor operator overrides and keep empty or
 unchanged polls silent. Answer direct status requests normally.
+
+Worker silence describes deterministic process output, not model usage. A host
+tool return or timeout may still resume the model and consume tokens. A pending
+tool waits within the current turn; resuming an ended turn from retained mail
+requires an independently qualified owner-wake path. [Issue #75](https://github.com/mjgolaszewski/AgentBus/issues/75)
+requires polling and recovery below the inference boundary; repeated empty
+tool handbacks do not meet that target.
 
 ## Optional local tools and deliberate client updates
 

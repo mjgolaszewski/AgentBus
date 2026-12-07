@@ -1,0 +1,33 @@
+document:
+  kind: execution_phase_workitem_ledger
+  name: Phase 19 Workitems
+  id: agentbus-phase-19-workitems
+  version: 1.0.0
+  generated_at_utc: '2026-12-07T00:00:00Z'
+  status: completed
+  path: plans/phase-19-workitems.yml
+  phase_id: P19
+workitems:
+- id: P19-P0-01
+  priority: P0
+  status: DONE
+  summary: Reject recovered turns that differ from the retained launch turn identity
+  acceptance:
+  - Known retained turn cannot be replaced by another recovered turn across starting, uncertain and accepted paths
+  - Repeated mismatch preserves original attempt, candidate refs, epoch, rate history and acknowledgement; no resume
+    or second launch
+  - Matching known turn and previously unknown marked turn continue to reconcile normally
+  acceptance_evidence:
+  - test
+  - contract-test
+- id: P19-P0-02
+  priority: P0
+  status: DONE
+  summary: Reconcile current owner-wake research and registered deterministic proof
+  acceptance:
+  - Primary-source evidence separates release ancestry, current source, proposals and installed-owner qualification
+  - Existing semantic owner, invariant and positive/negative test populations are reconciled through BCF2.3.4
+  - Exact-candidate proof limits and remaining production blockers are recorded without a live canary
+  acceptance_evidence:
+  - test
+  - contract-test
