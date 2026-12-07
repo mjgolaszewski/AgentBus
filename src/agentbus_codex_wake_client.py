@@ -531,6 +531,9 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
             if found is None:
                 return finish({"status": "uncertain", "attempt_id": previous["attempt_id"],
                         "operator_action": "inspect host history; do not retry blindly"})
+            if previous.get("turn_id") is not None and found[0] != previous["turn_id"]:
+                return finish({"status": "uncertain", "attempt_id": previous["attempt_id"],
+                        "operator_action": "recovered turn differs from retained turn; inspect host history"})
             terminal = found[1] if found[1] in {"completed", "interrupted", "failed"} else None
             previous.update(state=terminal or "accepted", turn_id=found[0], turn_status=found[1])
             state["last_attempt"] = previous
@@ -563,6 +566,12 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
                         found = host.find_attempt(state["thread_id"], last_attempt["attempt_id"])
                 except CodexHostError:
                     found = None
+                if (found is not None and last_attempt.get("turn_id") is not None
+                        and found[0] != last_attempt["turn_id"]):
+                    last_attempt["state"] = "uncertain"
+                    _save(path, state)
+                    return finish({"status": "uncertain", "attempt_id": last_attempt["attempt_id"],
+                            "operator_action": "recovered turn differs from retained turn; inspect host history"})
                 if found is None or found[1] not in {"completed", "interrupted", "failed"}:
                     return finish({"status": "already_woken", "eligible": refs,
                             "turn_id": last_attempt.get("turn_id"),

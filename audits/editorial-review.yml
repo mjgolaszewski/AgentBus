@@ -37,9 +37,9 @@ summary:
   documents: 52
   state: fresh_full_scope_read_and_protocol_addendum_reconciled
   dispositions:
-    reviewed: 24
+    reviewed: 23
     added: 2
-    edited: 26
+    edited: 27
     combined: 0
     removed: 0
   remaining: Behavioral, canonical protected PR/exact-main, archive/install and skill qualification remain separately
@@ -726,13 +726,12 @@ documents:
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 194
-  line_count: 194
-  sha256: a3b0e1a02df6d7e8bc5aa876fa8f3888e00c1624dc6c12612922d14aad53933e
+    - 202
+  line_count: 202
+  sha256: a45faec33f60fd482ad9f5272b652f1ab8972d1b43dca0c19c1b989ec91d981c
   disposition: edited
-  review_basis: P17 entire baseline document read line by line, followed by actual changed-span reread. Covers request/presentation
-    boundaries, partial resume, configured command scope and examples. Source review only; qualification remains
-    separate.
+  review_basis: 'P19 full-file review and final changed-span reread: deterministic client waiting differs from host
+    timeout resampling; active-turn polling supplies no post-turn wake or zero-token proof.'
 - document: docs/audiences/experimenters.md
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -957,10 +956,10 @@ documents:
   - - 1
     - 141
   line_count: 141
-  sha256: cc2971b307d671a9dcfa3a5931f163a3b3b2b53f74f7c549938fbc619fc69c03
-  disposition: reviewed
-  review_basis: Fresh entire-file line reading in this sweep, followed by final changed-span rereading; examples,
-    tables and diagrams included. Hash identifies reviewed source, not behavioral or release proof.
+  sha256: 55a74e3adc1517d0fd4961f590ac97f2b217a4611c9fcc4b744410b1921c833e
+  disposition: edited
+  review_basis: 'P19 full-file review and final changed-span reread: known recovered turn identity is retained before
+    completion/follow-up; existing host admission and notification-only limits remain explicit.'
 - document: contracts/federation/v1/federation.contract.yml
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -1186,3 +1185,9 @@ peer_followup_review:
   qualification: Canonical local19-producer graph passed on e5bcdab2, including release/archive, isolated install
     and packaged skill. Final protected PR/exact-main/closure and deployment applicability remain separately required;
     no automatic transfer to this metadata closeout.
+
+p19_review:
+  date: 2026-12-07
+  baseline: 37a2db6279e91783fb49a59986770be16274d935
+  scope: Changed agent waiting guidance and retained-turn recovery contract only; prior unrelated reviews remain historical.
+  disposition: Reviewed source bytes; no live wake, release or provider qualification inferred.

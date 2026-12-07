@@ -1,0 +1,50 @@
+document:
+  kind: execution_phase_plan
+  name: Phase 19 Plan
+  id: agentbus-phase-19-plan
+  version: 1.0.0
+  generated_at_utc: '2026-12-07T00:00:00Z'
+  status: completed
+  path: plans/phase-19-plan.yml
+phase:
+  id: P19
+  build_block: owner_wake_recovery_identity
+  planner: codex
+  date: '2026-12-07'
+  scope_source:
+  - AGENTS.yml
+  - plans/product-spec.yml
+  - plans/build-plan.yml
+  - plans/phase-ledger.yml
+  - MEMORY.yml
+delivery_contract:
+  tightly_scoped_deliverables:
+  - Reject recovered turns that differ from the retained launch turn identity
+  - Reconcile current owner-wake research and registered deterministic proof
+  parallelizable_workstreams:
+  - id: P19-WS1
+    name: exact_turn_recovery
+  - id: P19-WS2
+    name: independent_primary_source_research
+  hard_dependencies:
+  - P18 computed phase_closed on protected main 37a2db6279e91783fb49a59986770be16274d935; exact-main workflow 46118022930/1
+    and immutable v0.14.0
+  docker_first_local_runtime: repo_native_validation_and_governance_commands
+  completeness_standard: full_completeness_for_declared_scope
+scope_lock:
+- order: 1
+  statement: Existing client context/client layer; command-side recovery reconciliation under agentbus_host_adapter
+    and agentbus.codex-wake-binding.v1. Preserve known attempt turn identity before consuming recovered terminal
+    status.
+- order: 2
+  statement: Source target src/agentbus_codex_wake_client.py; tests/test_owner_wake_qualification.py owns mismatch
+    and positive controls. Existing private intent owner may supply a pure shared predicate only if required.
+- order: 3
+  statement: 'Forbidden: installed BCF runtime/schemas and hand-edited generated graph/manifests; live owner or
+    service connections, production wake qualification, release/deployment, credential/configuration changes and
+    foreign resume.'
+verification_plan:
+- make governance-validate
+- make test
+- make contract-test
+- make release-check
