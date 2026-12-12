@@ -5,7 +5,7 @@ document:
   status: active
   path: governance/semantic-lock.yml
 contracts:
-  semantic_families: 2ae77e8840b77b72bad21542461df6ed664dd2c90c32c798eab9678f66792875
+  semantic_families: 7c47b895bff035dc78efcaa8bd542b7bf93348cd3928b2b28a1eed98e18240cb
   application_operations: 0d0e5b0f12ecf8a3679e15e87a6c121fba4f582519e9f85b954cc2d5bf2e4f76
   canonical_representations: b05f858f98cade3c3db3d3a7970a3fbb207587f8dd8ac0342d46965c1478a318
 source_inventory_sha256: fd356367984aca9b3ad9c84c98ccd703893e52961267ace91a442eaaae41d7b3

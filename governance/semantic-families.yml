@@ -374,6 +374,16 @@ migrations:
 - subject_kind: family
   subject_id: agentbus_federation
   change: reassigned
+  base_sha: 37a2db6279e91783fb49a59986770be16274d935
+  previous_sha256: 1e140dbf95971821566cea8d94e7ac7c5a115d4916749d39cad6c0bfb6ed5913
+  current_sha256: 53a598483833948670bb6257732ee13bb2f8894687f919743ea29e1eece4b5e0
+  owner: src/agentbus_federation_bridge_service.py
+  reason: Extend the existing authoritative federation family with signed settlement5 and typed retirement owners,
+    preserving all prior canonical IDs, approved trust, custody and replay paths. No authority downgrade or historical
+    acknowledgement inference.
+- subject_kind: family
+  subject_id: agentbus_federation
+  change: reassigned
   base_sha: 0c772fabd1a08f6602b8c2bf98f7e7a3fc6e0171
   previous_sha256: 588e709efc16d5bbc1bcaadbc27daa290d1d030da912f39cb8f35f0accf1ebf3
   current_sha256: 1e140dbf95971821566cea8d94e7ac7c5a115d4916749d39cad6c0bfb6ed5913

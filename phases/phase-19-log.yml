@@ -101,6 +101,10 @@ execution_evidence:
     allowlist. No guard or oracle weakened.
   - Private raw runtime/canonical diagnostics retained by owner; no live restart, trust/configuration
     change, checkpoint reset or credential replication performed.
+  - 'Canonical submit7d20b6e failed before gate execution: adding signed-settlement5 to the existing federation
+    family requires an exact-base migration record. Registered the authored extension against protected
+    main37a2db6 using computed previous/current family digests; prior canonical IDs and authority remain
+    intact. First diagnostic preserved.'
 closeout_requirements:
   claims:
     workitems_closed:
