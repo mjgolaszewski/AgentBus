@@ -938,7 +938,16 @@ embedded:
   kind: code_example
   lines:
   - 22
-  - 24
+  - 27
+  sha256: 7dc713e7f7e94e8c87cec37b132bf0f3d5ded576f1932d18c7d0bc4bd8ace9cb
+  disposition: added
+  basis: Source semantics and scope checked with recorded containing-file review; unchanged prior review reused
+    where indicated. No rendered visual claim.
+- path: docs/errors-and-recovery.md
+  kind: code_example
+  lines:
+  - 35
+  - 37
   sha256: 71be4e25d554fcb0b75d3088917a761562946a0102fa1f05b07c591e5fa2a287
   disposition: added
   basis: Source semantics and scope checked with recorded containing-file review; unchanged prior review reused
@@ -946,8 +955,8 @@ embedded:
 - path: docs/errors-and-recovery.md
   kind: code_example
   lines:
-  - 28
-  - 30
+  - 41
+  - 43
   sha256: 80fbe306ff986a3228b7d45b6698e70e5353217105b2370ec6bb4bfe6261e92f
   disposition: added
   basis: Source semantics and scope checked with recorded containing-file review; unchanged prior review reused
@@ -955,8 +964,8 @@ embedded:
 - path: docs/errors-and-recovery.md
   kind: table
   lines:
-  - 44
-  - 63
+  - 57
+  - 76
   sha256: 48bcd647f1527ef9f9c8f427491f7152de5e9be53a61f8e0ce2e2a6dc0eb508f
   disposition: added
   basis: Source semantics and scope checked with recorded containing-file review; unchanged prior review reused
@@ -964,8 +973,8 @@ embedded:
 - path: docs/errors-and-recovery.md
   kind: table
   lines:
-  - 92
-  - 103
+  - 105
+  - 116
   sha256: fddb1cf9ff1aeb11d6a37242493c6b3f3a4678bb3503837539487c1be5cc8d53
   disposition: added
   basis: Source semantics and scope checked with recorded containing-file review; unchanged prior review reused
@@ -973,8 +982,8 @@ embedded:
 - path: docs/errors-and-recovery.md
   kind: code_example
   lines:
-  - 114
-  - 119
+  - 127
+  - 132
   sha256: d7fd6e65b4d6f4f3603402552371a6fe9b2ce5fa49c3b3ac580793fd1f7a3e6c
   disposition: added
   basis: Source semantics and scope checked with recorded containing-file review; unchanged prior review reused
@@ -982,8 +991,8 @@ embedded:
 - path: docs/errors-and-recovery.md
   kind: table
   lines:
-  - 121
-  - 127
+  - 134
+  - 140
   sha256: 48cb3bc31a80a904f8deb7387d3f25c2d5537e78df2108879bbbbbe3511950ca
   disposition: added
   basis: Source semantics and scope checked with recorded containing-file review; unchanged prior review reused

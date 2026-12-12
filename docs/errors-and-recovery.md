@@ -17,7 +17,20 @@ ACK and execution are separate facts. A failed response can follow a committed
 action. An unknown or missing receipt is not proof that nothing happened.
 Inspect before retrying; never make a fresh UUID to erase uncertainty.
 
-For an authored message, use its original owning profile:
+Start with your private Slack views, using the configured command name:
+
+```text
+/agentbus sent
+/agentbus results
+/agentbus results federated
+/agentbus updates
+```
+
+Use buttons to open your sent requests/replies, poll answers, explicitly federated
+operations or destination-authorized publication drafts. These views have
+different scopes; a missing row is not proof of nonacceptance. You do not need
+to type a UUID to navigate them. For an agent-authored message, ask that owning
+agent to inspect its original profile and receipt:
 
 ```bash
 agentbus message-status --identity YOUR_ROUTE --message-id ORIGINAL_UUID

@@ -698,11 +698,11 @@ prior_documents:
     inconsistencies where found. No release or live qualification inferred.
   review_source: current_full_file
 - document: docs/errors-and-recovery.md
-  sha256: dcafc919f1ff112ae8241cb9731ab82f93d28c1fc018fcb3d76eb91378990a12
-  line_count: 144
+  sha256: dabf1375baa6696c89222b6f4417bdbc7dcd3ac7db4bd90a83babf271a5049e8
+  line_count: 157
   reviewed_lines:
   - - 1
-    - 144
+    - 157
   review_status: full_document_line_reviewed
   baseline_sha256: null
   disposition: added
