@@ -84,6 +84,10 @@ execution_evidence:
     main ae8e2feb2a35a6db0f61fd6dba0f9355f1317608, run49005215006/1 truth artifact16630142636. Package version and
     release notes require new canonical final-subject proof; no live owner, service or deployment action is authorized
     by this record.
+  - 'Release preflight retained its first failure: the version-drift negative-control baseline still matched0.15.0.
+    Update the authored mutation baseline and FastAPI version literal together to0.15.1, preserving the rejection
+    oracle, production module size and all behavior. Source boundary, runtime/archive/install and existing canonical
+    graph provide acceptance. Official reconciliation owns derived files; no SDK repair.'
 closeout_requirements:
   claims:
     workitems_closed:
