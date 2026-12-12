@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1] - 2026-12-12
+
+- Reconcile unresolved wake attempts before admitting new mail, including recovery after accepted-state persistence and restart.
+- Preserve exact retained turn identity; missing, conflicting or nonterminal history cannot authorize a replacement launch.
+- Clarify active-turn waiting, token-consuming timeout handbacks and separately qualified post-turn resumption in the packaged skill and guides.
+- Production atomic owner wake remains unqualified.
+
 ## [0.15.0] - 2026-12-12
 
 - Preserve safe diagnostic codes, original request identities and actionable recovery guidance through CLI and MCP errors.
