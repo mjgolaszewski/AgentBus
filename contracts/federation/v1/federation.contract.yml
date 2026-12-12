@@ -37,6 +37,7 @@ primitives:
   recovery_diagnostic:
     identity: operation_plus_registered_safe_code
     owner: client_transport
+    direct_HTTP: existing_status_and_detail_retained_explicit_rejections_add_fixed_Recovery_Action_and_unknown_Acceptance_headers_no_arbitrary_upstream_text
     semantics: Error output supplies bounded recovery guidance without echoing arbitrary provider bodies. Mutation failure preserves original staged UUID, digest, epoch and exact profile. HTTP failure alone does not establish historical nonacceptance. Publication authorization remains distinct from ordinary enrollment; unknown and foreign receipts remain non-disclosing. Recovery never grants reenrollment, credential sharing, automatic retry or capacity escalation.
   local_message: {identity: origin_instance_id_plus_origin_message_id, owner: local_store}
   bridge_obligation: {identity: origin_instance_id_plus_origin_message_id_plus_destination_instance, states: [origin_accepted, submitted, uncertain, provider_blocked, destination_accepted, acknowledged], owner: local_store}

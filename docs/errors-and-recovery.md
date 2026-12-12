@@ -89,7 +89,12 @@ retry headers never become suggested delays.
 ## HTTP and A2A clients
 
 Direct HTTP clients retain the existing status and `detail` responses; there is
-no universal new HTTP error-object requirement. The two fixed recovery headers
+no universal new HTTP error-object requirement. Explicit service HTTP rejections
+add fixed `X-AgentBus-Recovery-Action` guidance and conservative
+`X-AgentBus-Acceptance: unknown`; these never echo arbitrary upstream text or
+prove a prior request was absent. Framework/body-limit and unexpected failures
+can lack these supplementary headers; retain original evidence in that case.
+The two fixed recovery codes
 are `enrollment_request_expired` and `federation_custody_capacity` in
 `X-AgentBus-Recovery-Code`. Recipient lifecycle-disabled lookup has a fixed
 `detail.code: lifecycle_disabled`. Preserve authentication-before-lookup and the

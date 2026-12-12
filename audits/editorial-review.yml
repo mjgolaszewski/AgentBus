@@ -485,13 +485,13 @@ prior_documents:
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 237
-  line_count: 237
-  sha256: 4fa1ebd9a9d66901c6e81a37df26b444f321577344aa6ce4ab5f1e47506c68ac
+    - 238
+  line_count: 238
+  sha256: 4b0c97fee86b01c97bb6acaf4e52511ccc443f831d8e48c24e2e22bcd9895659
   baseline_sha256: 081c3b28ca09a4d22bec655f21b436a929c96db46956fa3660aad15a1e86244a
   disposition: edited
-  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
-    inconsistencies where found. No release or live qualification inferred.
+  review_basis: Full current file and changed-span review against runtime guidance, contracts and human troubleshooting
+    boundary; no release or deployment proof inferred.
   review_source: current_full_file
 - document: contracts/federation/v1/operator.contract.yml
   review_status: full_document_line_reviewed
@@ -698,11 +698,11 @@ prior_documents:
     inconsistencies where found. No release or live qualification inferred.
   review_source: current_full_file
 - document: docs/errors-and-recovery.md
-  sha256: dabf1375baa6696c89222b6f4417bdbc7dcd3ac7db4bd90a83babf271a5049e8
-  line_count: 157
+  sha256: 46c03c41d329d78c9706a00a2bd6c577697a91d58655acead1fd973e8812d261
+  line_count: 162
   reviewed_lines:
   - - 1
-    - 157
+    - 162
   review_status: full_document_line_reviewed
   baseline_sha256: null
   disposition: added

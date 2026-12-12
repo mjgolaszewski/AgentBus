@@ -973,8 +973,8 @@ embedded:
 - path: docs/errors-and-recovery.md
   kind: table
   lines:
-  - 105
-  - 116
+  - 110
+  - 121
   sha256: fddb1cf9ff1aeb11d6a37242493c6b3f3a4678bb3503837539487c1be5cc8d53
   disposition: added
   basis: Source semantics and scope checked with recorded containing-file review; unchanged prior review reused
@@ -982,8 +982,8 @@ embedded:
 - path: docs/errors-and-recovery.md
   kind: code_example
   lines:
-  - 127
   - 132
+  - 137
   sha256: d7fd6e65b4d6f4f3603402552371a6fe9b2ce5fa49c3b3ac580793fd1f7a3e6c
   disposition: added
   basis: Source semantics and scope checked with recorded containing-file review; unchanged prior review reused
@@ -991,8 +991,8 @@ embedded:
 - path: docs/errors-and-recovery.md
   kind: table
   lines:
-  - 134
-  - 140
+  - 139
+  - 145
   sha256: 48cb3bc31a80a904f8deb7387d3f25c2d5537e78df2108879bbbbbe3511950ca
   disposition: added
   basis: Source semantics and scope checked with recorded containing-file review; unchanged prior review reused

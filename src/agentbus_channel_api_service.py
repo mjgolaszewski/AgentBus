@@ -4,11 +4,35 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import Header, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse
 
 from src.agentbus_participation_store_service import StoppedMessageSession
 
 IDENTIFIER=r'^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$'
 SLACK_TS=r'^[0-9]{1,20}\.[0-9]{1,20}$'
+
+
+async def http_error(request, exc):
+    """Keep existing HTTP bodies/statuses; add fixed runtime recovery context."""
+    code = (exc.headers or {}).get('X-AgentBus-Recovery-Code')
+    if code == 'enrollment_request_expired':
+        action = 'Exact enrollment request expired. Preserve its stage; use join --new-enrollment-request for fresh human approval in the intended channel. Do not replace the session secret.'
+    elif code == 'federation_custody_capacity':
+        action = 'Preserve original UUID and stage; ask the custodian to review eligible versus pinned federation custody and recovery headroom. Do not delete custody, reset checkpoints or raise limits yourself.'
+    elif isinstance(exc.detail, dict) and exc.detail.get('code') == 'lifecycle_disabled':
+        action = 'Recipient lifecycle is disabled; inspect authored custody using the original UUID and exact same session. No recipient handling or execution is inferred.'
+    elif exc.status_code in {401, 403, 423}:
+        action = 'Check the original profile, session, channel, inbox, policy and STOP controls; ask the operator. Do not borrow credentials or reenroll to bypass denial.'
+        if request.url.path.startswith('/v1/publications'):
+            action += ' Publication needs exact destination-author policy; receipt recovery still requires its original session.'
+    elif exc.status_code in {404, 409, 410}:
+        action = 'Inspect original same-session receipts and retain UUID, payload, epoch and staging. Unavailable or conflicting history does not prove nonacceptance; do not create a replacement retry.'
+    elif exc.status_code == 429 or exc.status_code >= 500:
+        action = 'Inspect original custody, honor bounded policy backoff and ask the service custodian. Do not reset checkpoints, delete custody or resend blindly.'
+    else:
+        action = 'Check installed command help, request bounds and matching capabilities; preserve any original staged request before changing inputs.'
+    return JSONResponse(status_code=exc.status_code, content={'detail':exc.detail},
+        headers={**(exc.headers or {}), 'X-AgentBus-Acceptance':'unknown', 'X-AgentBus-Recovery-Action':action})
 
 
 def resolve_principal(request, route=None, token=None, *, info=False, receipt_recovery=False):

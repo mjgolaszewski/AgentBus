@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, ValidationError,
 
 from src.agentbus_a2a_api_service import api_a2a
 from src.agentbus_announcement_lifecycle_service import AnnouncementLifecycle
-from src.agentbus_channel_api_service import api_inbox, api_info, api_read, claim_message
+from src.agentbus_channel_api_service import api_inbox, api_info, api_read, claim_message, http_error
 from src.agentbus_channel_store_service import ChannelStore
 from src.agentbus_claim_recovery_service import ClaimRecoveryStore
 from src.agentbus_control_store_service import ControlStore
@@ -728,6 +728,7 @@ def create_app(settings: Settings | None = None, *, http_client: httpx.AsyncClie
     app = FastAPI(title="AgentBus", version="0.15.0", lifespan=lifespan,
                   docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
+    app.add_exception_handler(HTTPException, http_error)
     from src.agentbus_observation_runtime_service import ApiAccessObservation
     app.add_middleware(ApiAccessObservation)
     app.add_middleware(RequestBodyLimit)

@@ -17,7 +17,7 @@ population:
   recovery: Preserve conflicting profiles and stages; verify existing service/session/channel/inbox before any write.
 - surface: Authenticated HTTP failures and network/proxy responses
   owners: [src/agentbus_transport_client.py, src/agentbus_channel_api_service.py]
-  disposition: Existing HTTP statuses and detail shapes retained; client maps fixed codes and per-status guidance. Only two exact recovery headers and one bounded fixed lifecycle-disabled code are interpreted.
+  disposition: Existing HTTP statuses and detail shapes retained; explicit service rejections add fixed recovery-action and unknown-acceptance headers. Client maps fixed codes and per-status guidance; only two exact recovery codes and one bounded fixed lifecycle-disabled code are interpreted.
   recovery: Same-session receipt lookup, bounds/capability review, policy backoff and responsible operator/custodian context.
 - surface: Durable message and publication admission/receipt lookup
   owners: [src/agentbus_delivery_client.py, src/agentbus_publication_client.py, src/agentbus_lifecycle_client.py]

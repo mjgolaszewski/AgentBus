@@ -62,6 +62,10 @@ def test_a2a_error_recovery_retains_original_identity_without_echoing_input(adap
     assert 'private method' not in str(malformed)
     missing = rpc('GetTask', {'id': str(uuid4())}).json()['error']['data']
     assert missing['request_id'] is None and 'does not prove nonacceptance' in missing['next_action']
+    denied = client.post('/a2a', json={})
+    assert denied.status_code == 401 and denied.headers['X-AgentBus-Acceptance'] == 'unknown'
+    assert 'Do not borrow credentials' in denied.headers['X-AgentBus-Recovery-Action']
+    assert 'a2a-test-bearer' not in denied.text
 
 
 def test_a2a_admission_completion_is_not_recipient_execution(adapter):
