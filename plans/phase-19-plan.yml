@@ -34,14 +34,18 @@ delivery_contract:
   completeness_standard: full_completeness_for_declared_scope
 scope_lock:
 - order: 1
-  statement: keep the phase narrowly scoped to declared deliverables and update canonical
-    governed artifacts in the same change
+  statement: keep the phase narrowly scoped to declared deliverables and update canonical governed artifacts
+    in the same change
 - order: 2
-  statement: Existing approved peers negotiate automatically; no new trust, credentials,
-    enrollment, host wake or IdP scope.
+  statement: Existing approved peers negotiate automatically; no new trust, credentials, enrollment, host
+    wake or IdP scope.
 - order: 3
-  statement: One scheduler-admitted executor; preserve first failures and current
-    workloads; generated BCF files remain installer-owned.
+  statement: One scheduler-admitted executor; preserve first failures and current workloads; generated
+    BCF files remain installer-owned.
+- order: 4
+  statement: 'Canonical signed wire5 owner agentbus.federation.signed-settlement-frame.v5; reuse agentbus.lifecycle-policy.v1,
+    agentbus.handled-batch.v1, agentbus.a2a-mailbox-intent.v1 and existing message-protocol/federation
+    claims. Error population and evidence edges: audits/issue108-error-review.yml.'
 verification_plan:
 - make governance-validate
 - make test
