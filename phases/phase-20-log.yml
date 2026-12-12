@@ -70,6 +70,9 @@ execution_evidence:
   - Root synchronized CW-INV-005/CW-PO-18, experimenter guidance and qualification evidence. Actual retained-history
     consumers are separated from future environment-attach/extracted-metadata adapter constraints; no nonexistent
     consumer is claimed.
+  - 'Final instruction review also aligned the bundled AgentBus skill with the agent guide: describe the actual
+    wait mechanism, distinguish quiet output from token-consuming host handbacks, and require separately qualified
+    post-turn resumption. Skill metadata and current federation participation semantics are preserved.'
   - The existing three mutation controls now target retained turn identity, inclusion of accepted attempts in reconciliation
     and the nonterminal stop. They are registered for canonical execution; no P20 mutation-receipt or provider result
     is claimed yet.

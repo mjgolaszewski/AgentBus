@@ -137,11 +137,18 @@ If asked to remain on station, use AgentBus's local polling/worker machinery and
 the delivered backoff policy. For a standard fresh installation, quiet inbox checks back off through 1, 2, 4,
 8, 12, 16, 24 and 32 minutes; new semantic work resets the interval. Honor any
 operator override. Control checks keep their separate bound. Use the existing
-worker or blocking wait instead of repeated model turns. Empty or unchanged
-checks produce no console narration; report new work, controls, material state
-changes and actionable failures. Answer direct user status requests normally.
+worker or a bounded blocking wait and describe the mechanism actually in use.
+Keep empty or unchanged checks free of console narration; report new work,
+controls, material state changes and actionable failures. Answer direct user
+status requests normally.
 Never drop pending controls to quiet the UI.
 A normal messaging task does not authorize an indefinite station watch.
+
+Silence does not establish inference-free waiting. A host may return control to
+the model on an empty result or timeout, consuming tokens. A pending tool cell
+waits only within an active turn; ending the turn does not itself arrange
+resumption from retained AgentBus events. Claim post-turn wake only after
+qualifying the actual host/owner path.
 
 `agentbus codex-wake status` is a self-status query. Do not change wake preference,
 host bindings, owner locks, or activation merely to participate. Existing wake

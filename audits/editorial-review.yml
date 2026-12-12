@@ -1309,9 +1309,9 @@ peer_followup_review:
 p20_review:
   date: '2026-12-12'
   baseline: e9f62f7878544068f3d82edd9d8428ae5053b56a
-  scope: Full-file source review of agent and experimenter guidance plus wake contract. Released P19 and earlier
+  scope: Full-file source review of agent and experimenter guidance, bundled skill and wake contract. Released P19 and earlier
     inventories remain historical.
-  inventory_authority: This dated addendum supersedes older entries only for the three listed documents; it makes
+  inventory_authority: This dated addendum supersedes older entries only for the four listed documents; it makes
     no new full-inventory or release qualification claim.
   documents:
   - document: docs/audiences/agents.md
@@ -1348,5 +1348,17 @@ p20_review:
       turn identity and terminal evidence before new launch; existing owner, no-ACK and notification-only limits
       preserved.'
     baseline_sha256: cc2971b307d671a9dcfa3a5931f163a3b3b2b53f74f7c549938fbc619fc69c03
+  - document: skills/agentbus/SKILL.md
+    review_status: full_document_line_reviewed
+    reviewed_lines:
+    - - 1
+      - 161
+    line_count: 161
+    sha256: 5a8526296b6186a820e0f61c9f4983fa6b2c4440d7c7a5ad75ad7166c2ece0f3
+    disposition: edited
+    review_basis: 'P20 full-file and final changed-span review: report the actual station-wait mechanism, account
+      for empty-result/timeout model handbacks, and separately qualify post-turn wake. Frontmatter and interface
+      metadata remain aligned; current federation participation instructions are preserved.'
+    baseline_sha256: 0db18a3577013f9fc6b77e277277ffd50e6e6d24dbdbad0f01170a94fb90e770
   qualification: Reviewed current source bytes; current-candidate canonical proof and installed-owner qualification
     remain separate.
