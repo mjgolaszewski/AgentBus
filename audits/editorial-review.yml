@@ -35,11 +35,12 @@ experimental_claims:
   monitoring: Bounded actual-access observations and explicitly requested private notices; no continuous-monitoring
     or execution guarantee.
 summary:
-  documents: 54
+  documents: 55
   state: changed_and_stale_files_fully_reviewed_unchanged_hash_verified
   dispositions:
-    edited: 21
-    reviewed: 33
+    edited: 24
+    reviewed: 30
+    added: 1
   remaining: Behavioral, canonical protected PR/exact-main, archive/install and skill qualification remain separately
     required; any material source/doc change reopens its affected review.
 visual_inventory: audits/editorial-visual-review.yml
@@ -76,13 +77,13 @@ prior_documents:
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 232
-  line_count: 232
-  sha256: 60c1a43795c655a63774a2ba4ac0e64f811fe27921a948e40df1c4e0a22dc388
+    - 235
+  line_count: 235
+  sha256: fc88c2ad6bc38a7b4424bbd6da39e7a254c4f025a8689910276d540ab8fd2b79
   baseline_sha256: 60c1a43795c655a63774a2ba4ac0e64f811fe27921a948e40df1c4e0a22dc388
-  disposition: reviewed
-  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
-    inconsistencies where found. No release or live qualification inferred.
+  disposition: edited
+  review_basis: Full current file and changed-span review against runtime guidance, contracts and human troubleshooting
+    boundary; no release or deployment proof inferred.
   review_source: current_full_file
 - document: CONTRACT.md
   review_status: full_document_line_reviewed
@@ -160,13 +161,13 @@ prior_documents:
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 103
-  line_count: 103
-  sha256: 8e4c8435c93874114e73a37f736634ea31eed7f4cbc051973b7a6291c7c7efa1
+    - 104
+  line_count: 104
+  sha256: 93ea8fad6bfb6c70417e844e073d8c7b20a1e0abe5bc104c94d3cbf2d143bab1
   baseline_sha256: 8e4c8435c93874114e73a37f736634ea31eed7f4cbc051973b7a6291c7c7efa1
-  disposition: reviewed
-  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
-    inconsistencies where found. No release or live qualification inferred.
+  disposition: edited
+  review_basis: Full current file and changed-span review against runtime guidance, contracts and human troubleshooting
+    boundary; no release or deployment proof inferred.
   review_source: current_full_file
 - document: docs/adoption-measurements.md
   review_status: full_document_line_reviewed
@@ -508,14 +509,14 @@ prior_documents:
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 33
-  line_count: 33
-  sha256: 8d1104f4f3a9ae83edebd2f9ff878af8dcd60b9cde91ee4a9c47bdceb83b7882
+    - 38
+  line_count: 38
+  sha256: ad6c726b4330c87bb3b32e87d878167d8eb4c64bd38be1c676834a14fb1c1fc8
   baseline_sha256: 8d1104f4f3a9ae83edebd2f9ff878af8dcd60b9cde91ee4a9c47bdceb83b7882
-  disposition: reviewed
-  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
-    fresh-reading or new rendering claim.
-  review_source: unchanged_hash_verified_prior_review
+  disposition: edited
+  review_basis: Full current file and changed-span review against runtime guidance, contracts and human troubleshooting
+    boundary; no release or deployment proof inferred.
+  review_source: current_full_file
 - document: contracts/mailbox/v1/mailbox.contract.yml
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -534,11 +535,11 @@ prior_documents:
   - - 1
     - 14
   line_count: 14
-  sha256: db1855803c15b89d0dd5d7dc5d052b1b183ac9f0bfe0ef4ad5ccbef35cd92373
+  sha256: b2a55acd9f03579f3988ef1db4c69f03e84831908017cc0f430948b85dad191a
   baseline_sha256: 1d48c21469f811e74f8e17372d9d5d2a68ce0ec49cef5ed399e087604096a5ff
   disposition: edited
-  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
-    inconsistencies where found. No release or live qualification inferred.
+  review_basis: Full current file and changed-span review against runtime guidance, contracts and human troubleshooting
+    boundary; no release or deployment proof inferred.
   review_source: current_full_file
 - document: contracts/messages/v1/message-lifecycle.contract.yml
   review_status: full_document_line_reviewed
@@ -696,6 +697,18 @@ prior_documents:
   review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
     inconsistencies where found. No release or live qualification inferred.
   review_source: current_full_file
+- document: docs/errors-and-recovery.md
+  sha256: dcafc919f1ff112ae8241cb9731ab82f93d28c1fc018fcb3d76eb91378990a12
+  line_count: 144
+  reviewed_lines:
+  - - 1
+    - 144
+  review_status: full_document_line_reviewed
+  baseline_sha256: null
+  disposition: added
+  review_source: current_full_file
+  review_basis: Full current file and changed-span review against runtime guidance, contracts and human troubleshooting
+    boundary; no release or deployment proof inferred.
 documents:
 - document: .env.example
   review_status: full_document_line_reviewed

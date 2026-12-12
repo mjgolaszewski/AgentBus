@@ -52,6 +52,10 @@ def recovery_guidance(path, status, *, request_id=None):
         action = 'Honor bounded policy backoff and any valid retry delay; preserve the original request identity.'
     elif status == 413:
         action = 'Check the bounded text and encoded-envelope limits in installed help; preserve any original staged request.'
+    elif status == 404:
+        action = ('Use the original exact session and receipt locator; an unavailable resource may be unknown, '
+                  'foreign or outside retained history. It does not prove historical nonacceptance. '
+                  'Check capabilities and ask the custodian before replacing uncertain work.')
     elif status >= 500:
         action = 'Use bounded policy backoff and report the failure to the service custodian; do not resend blindly.'
     elif status in {400, 404, 422, 426}:
@@ -195,6 +199,14 @@ def api(values: dict[str, str], path: str, payload: dict | None = None, *,
         headers['X-AgentBus-Request-Epoch'] = publication_epoch
     elif publication_epoch is not None:
         raise ClientError('Publication epoch requires the original request identity.')
+    receipt_key = None
+    if path.startswith(('/v1/publications/', '/v1/requests/')):
+        candidate = path.split('/')[3]
+        try:
+            if str(UUID(candidate)) == candidate:
+                receipt_key = candidate
+        except ValueError:
+            pass
     request = Request(base + path, data=body, headers=headers)
     try:
         with build_opener(NoRedirects, DeferredHTTPSHandler).open(
@@ -238,15 +250,20 @@ def api(values: dict[str, str], path: str, payload: dict | None = None, *,
                 and failure_headers.get('X-AgentBus-Recovery-Code') == 'federation_custody_capacity'):
             recovery_code = 'federation_custody_capacity'
             suffix += '; federation custody row limit reached; operator capacity review required'
-        key = publication_key or delivery_key
-        if key is None and path.startswith(('/v1/publications/', '/v1/messages/')):
-            candidate = path.rsplit('/', 1)[-1]
+        if exc.code == 404 and re.fullmatch(r'/v1/messages/[0-9]{1,19}/outcome', path):
             try:
-                if str(UUID(candidate)) == candidate:
-                    key = candidate
-            except ValueError:
+                raw = exc.read(4097)
+                detail = json.loads(raw).get('detail') if len(raw) <= 4096 else None
+                if isinstance(detail, dict) and detail.get('code') == 'lifecycle_disabled':
+                    recovery_code = 'lifecycle_disabled'
+                    suffix += '; recipient lifecycle is disabled; use the original UUID for authored message-status lookup'
+            except (AttributeError, OSError, ValueError, TypeError, RecursionError):
                 pass
+        key = publication_key or delivery_key or receipt_key
         guidance = recovery_guidance(path, exc.code, request_id=key)
+        if recovery_code == 'lifecycle_disabled':
+            guidance = ('Recipient lifecycle is disabled; use message-status with the original authored UUID '
+                        'and same profile. No recipient handling or execution is inferred. ' + guidance)
         code = recovery_code or ({401: 'authentication_required', 403: 'scope_unavailable',
             409: 'request_conflict', 410: 'retained_state_unavailable', 422: 'request_invalid',
             423: 'participation_stopped', 426: 'capability_upgrade_required', 429: 'rate_limited'}
@@ -255,13 +272,13 @@ def api(values: dict[str, str], path: str, payload: dict | None = None, *,
                           recovery_code=recovery_code, request_id=key, diagnostic_code=code,
                           recovery_hint=guidance) from None
     except (URLError, TimeoutError):
-        key = publication_key or delivery_key
+        key = publication_key or delivery_key or receipt_key
         guidance = recovery_guidance(path, 503, request_id=key)
         raise ClientError('Cannot reach AgentBus. Check `agentbus status` and AGENTBUS_URL. '
                           + guidance, request_id=key, diagnostic_code='transport_unavailable',
                           recovery_hint=guidance) from None
     except (ValueError, UnicodeDecodeError):
-        key = publication_key or delivery_key
+        key = publication_key or delivery_key or receipt_key
         guidance = recovery_guidance(path, 503, request_id=key)
         raise ClientError('AgentBus returned invalid JSON. Check AGENTBUS_URL. ' + guidance,
                           request_id=key, diagnostic_code='invalid_service_response', recovery_hint=guidance) from None

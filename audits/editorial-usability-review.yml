@@ -189,5 +189,17 @@ coverage:
     verified replay archives; no execution inferred.
   recovery: Preserve original UUID, unknown populations and archive errors; same receipt recovery uses authenticated
     duplicates and existing budgets; lifecycle marker3 requires repair forward.
+- capability: human_error_reference_and_runtime_agent_guidance
+  guides:
+  - docs/errors-and-recovery.md
+  - README.md
+  prerequisites: Matching client/service and original exact-session receipts; no operator capability supplied by
+    a diagnostic.
+  configuration: Existing API, MCP/A2A and configured Slack command; no new network task.
+  first_use: Human follows README error reference; agents receive safe code and next_action at runtime.
+  verification: Fixed codes, original UUID continuity, bounded trusted-code recognition, no upstream-text or foreign-existence
+    disclosure.
+  recovery: Inspect original receipt and preserve staging/epoch before uncertain retry; authoritative custodian
+    review for service/capacity failures.
 result: Current changed/stale files reviewed fully and unchanged prior inventory hashes verified. Configuration/first-use/recovery
   reconciliation is editorial evidence; canonical qualification remains separate.

@@ -18,7 +18,7 @@ summary:
     lookup.
   - Safe error codes and recovery hints preserve original identities; patched filelock dependency audit
     is clean.
-  - Editorial inventory reconciles54 current documents; images and README BCF placement preserved.
+  - Editorial inventory reconciles55 current documents; images and README BCF placement preserved.
 workitems:
 - id: P19-P0-01
   status: IN_PROGRESS
@@ -72,6 +72,11 @@ execution_evidence:
   - Added lost-receipt same-identity recovery and late-negotiation population controls after expanded
     suite; final standard canonical execution must cover final subject.
   - Publication explicitly authorized by operator; runtime rollout and live custody changes remain custodian-owned.
+  - Operator requested README-linked human error catalog; agents receive actionable runtime CLI/MCP/A2A
+    guidance instead of a documentation lookup requirement. Added safe A2A error.data, bounded fixed lifecycle-disabled
+    recognition, receipt-query UUID preservation and enrollment metadata continuity; final tests pending.
+  - Custodian55277 queues renewed qualification after Identity allocation; no priority grant, consuming
+    job or live rollout admission.
 closeout_requirements:
   claims:
     workitems_closed:

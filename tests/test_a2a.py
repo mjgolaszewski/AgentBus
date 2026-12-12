@@ -46,6 +46,24 @@ def intent(text="An explicit mailbox task", key=None):
                         "metadata": {"operation": "mailbox.accept", "recipient": "alpha:agentbus:reader"}}}
 
 
+def test_a2a_error_recovery_retains_original_identity_without_echoing_input(adapter):
+    store, _, client, headers, rpc = adapter
+    params = intent('private message content')
+    params['message']['role'] = 'PRIVATE_UNSUPPORTED_ROLE'
+    result = rpc(params=params).json()
+    data = result['error']['data']
+    assert data['code'] == 'a2a_32602' and data['operation'] == 'SendMessage'
+    assert data['request_id'] == params['message']['messageId'] and data['acceptance'] == 'unknown'
+    assert 'Preserve original message UUID' in data['next_action']
+    assert 'private message content' not in str(result) and 'PRIVATE_UNSUPPORTED_ROLE' not in str(result)
+    assert store._db.execute('SELECT count(*) FROM a2a_tasks').fetchone()[0] == 0
+    malformed = client.post('/a2a', headers=headers(), json={'jsonrpc':'2.0','id':1,'method':['private method']}).json()
+    assert malformed['error']['data']['operation'] == 'unsupported'
+    assert 'private method' not in str(malformed)
+    missing = rpc('GetTask', {'id': str(uuid4())}).json()['error']['data']
+    assert missing['request_id'] is None and 'does not prove nonacceptance' in missing['next_action']
+
+
 def test_a2a_admission_completion_is_not_recipient_execution(adapter):
     store, _, _, _, rpc = adapter
     params = intent()

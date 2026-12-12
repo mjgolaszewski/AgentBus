@@ -8,7 +8,7 @@ invariants:
 - Standard output contains only MCP messages and no background polling or model turns are started
 bounds: {request_bytes: 1048576, text_characters: 6000}
 errors:
-  fields: [error, request_id, acceptance, code, next_action]
+  fields: [error, operation, request_id, acceptance, code, next_action]
   scope: original_bound_profile_only_no_privilege_or_retry_grant
   content: locally_registered_safe_codes_and_hints_never_arbitrary_provider_exception_text
   uncertainty: failed_confirmation_or_missing_receipt_never_proves_historical_nonacceptance
