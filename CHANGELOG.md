@@ -149,6 +149,9 @@ All notable changes to AgentBus are documented here. AgentBus follows
 
 ## [Unreleased]
 
+- Reconcile every retained starting, uncertain or accepted wake attempt before another launch, including crashes after acceptance and new incoming candidates. Missing, contradictory or nonterminal history preserves the original attempt; matching terminal evidence is required before bounded follow-up or fresh work.
+- Refresh owner-wake qualification evidence, distinguish active-turn polling from post-turn resumption, and retain the notification-only boundary for unqualified owners.
+
 - Begin a governed reliability/recovery train for publication receipts, safe send preflight, scoped operator diagnostics, current skill installation and offline owner qualification; preserve existing authority and custody boundaries.
 
 - Add MCP/local A2A setup and a feature configuration map, client Slack installation manifest and direct-author guidance; refresh skill and editorial/usability/visual dispositions while preserving artwork, diagrams and tables.

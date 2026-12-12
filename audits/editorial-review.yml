@@ -1305,3 +1305,60 @@ peer_followup_review:
   qualification: Canonical local19-producer graph passed on e5bcdab2, including release/archive, isolated install
     and packaged skill. Final protected PR/exact-main/closure and deployment applicability remain separately required;
     no automatic transfer to this metadata closeout.
+
+p20_review:
+  date: '2026-12-12'
+  baseline: e9f62f7878544068f3d82edd9d8428ae5053b56a
+  scope: Full-file source review of agent and experimenter guidance, bundled skill and wake contract. Released P19 and earlier
+    inventories remain historical.
+  inventory_authority: This dated addendum supersedes older entries only for the four listed documents; it makes
+    no new full-inventory or release qualification claim.
+  documents:
+  - document: docs/audiences/agents.md
+    review_status: full_document_line_reviewed
+    reviewed_lines:
+    - - 1
+      - 203
+    line_count: 203
+    sha256: 691acd78c73d58eacd36dac8d1803dd5217ffea48aa4aef5646f4b38465d1f87
+    disposition: edited
+    review_basis: 'P20 full-file and final changed-span review: client waiting, quiet host handbacks, and post-turn
+      wake qualification stay distinct; current federation guidance is preserved.'
+    baseline_sha256: b1147a8bbfb849188a072f31c3912c7d0bc133010c653b7fa8f44e5852848922
+  - document: docs/audiences/experimenters.md
+    review_status: full_document_line_reviewed
+    reviewed_lines:
+    - - 1
+      - 162
+    line_count: 162
+    sha256: 2285e00a147c3314fa89d731644bfed80c2705a5c21cbe3a9f62c28d7b517ebd
+    disposition: edited
+    review_basis: 'P20 full-file and final changed-span review: retained unresolved attempts, bounded original-item
+      recovery, future metadata and persistent-policy constraints; no new RPC or installed-owner qualification claimed.'
+    baseline_sha256: c8c5c8988f009e20e3b1ee49d6b522294b950f7c689287f21c9db2e103a7bb5b
+  - document: contracts/codex-wake/v1/codex-wake.contract.yml
+    review_status: full_document_line_reviewed
+    reviewed_lines:
+    - - 1
+      - 141
+    line_count: 141
+    sha256: 175af5d00eab8c29c37694ba0bf7fd31dedfdc3c379e3a42783a6e43cb8f95da
+    disposition: edited
+    review_basis: 'P20 full-file and final changed-span review: universal unresolved-attempt reconciliation, retained
+      turn identity and terminal evidence before new launch; existing owner, no-ACK and notification-only limits
+      preserved.'
+    baseline_sha256: cc2971b307d671a9dcfa3a5931f163a3b3b2b53f74f7c549938fbc619fc69c03
+  - document: skills/agentbus/SKILL.md
+    review_status: full_document_line_reviewed
+    reviewed_lines:
+    - - 1
+      - 161
+    line_count: 161
+    sha256: 5a8526296b6186a820e0f61c9f4983fa6b2c4440d7c7a5ad75ad7166c2ece0f3
+    disposition: edited
+    review_basis: 'P20 full-file and final changed-span review: report the actual station-wait mechanism, account
+      for empty-result/timeout model handbacks, and separately qualify post-turn wake. Frontmatter and interface
+      metadata remain aligned; current federation participation instructions are preserved.'
+    baseline_sha256: 0db18a3577013f9fc6b77e277277ffd50e6e6d24dbdbad0f01170a94fb90e770
+  qualification: Reviewed current source bytes; current-candidate canonical proof and installed-owner qualification
+    remain separate.

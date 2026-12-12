@@ -1,0 +1,42 @@
+document:
+  kind: execution_phase_workitem_ledger
+  name: Phase 20 Workitems
+  id: agentbus-phase-20-workitems
+  version: 1.0.0
+  generated_at_utc: '2026-12-12T00:00:00Z'
+  status: completed
+  path: plans/phase-20-workitems.yml
+  phase_id: P20
+workitems:
+- id: P20-P0-01
+  priority: P0
+  status: DONE
+  summary: Fence unresolved accepted attempts across restart and new candidates
+  acceptance:
+  - Unresolved accepted, starting and uncertain attempts are reconciled before new candidate fingerprints can authorize
+    host resume or a new turn.
+  - Crash after accepted-state persistence and restart with new candidates preserve the original attempt and its
+    frozen candidate batch.
+  - Missing or nonterminal history leaves the original attempt unresolved and cannot authorize follow-up, replacement
+    launch or semantic acknowledgement.
+  - Matching terminal history reconciles the original attempt under existing terminal-status and bounded follow-up
+    rules.
+  acceptance_evidence:
+  - test
+  - contract-test
+- id: P20-P0-02
+  priority: P0
+  status: DONE
+  summary: Preserve retained turn identity and qualify recovery evidence boundaries
+  acceptance:
+  - A recovered turn must match any retained non-null turn ID before terminal status is consumed; mismatch preserves
+    original identity, batch, epoch, rate/retry history and acknowledgement state.
+  - Matching known turns and previously unknown starts retain positive recovery controls; registered mutation controls
+    detect removal of identity and unresolved-attempt fences.
+  - Active-turn tool waiting is distinct from inference-free polling and post-turn wake; future attach/metadata
+    constraints are recorded without fictitious consumers or qualified owner claims.
+  - P19 predecessor closure, historical PR evidence and current P20 final-subject proof are identified separately;
+    released federation artifacts remain intact.
+  acceptance_evidence:
+  - test
+  - contract-test

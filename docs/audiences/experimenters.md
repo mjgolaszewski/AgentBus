@@ -67,6 +67,33 @@ backend/incarnation/generation, unknown-write and permission-revalidation contro
 The [research record](../../audits/owner-wake-qualification.yml) states observed
 sources and unresolved prerequisites. No production owner adapter is introduced.
 
+## Preserve recovery and execution boundaries
+
+The standalone adapter reconciles every retained starting, uncertain or accepted
+attempt before another launch. A crash after acceptance, a changed candidate batch
+or newly arrived mail cannot bypass the original attempt. Missing history, a
+different retained turn ID or a nonterminal observation leaves recovery uncertain.
+Only matching terminal evidence permits the existing bounded follow-up policy;
+it never acknowledges AgentBus work. Keep the original private attempt state
+while inspecting an unresolved outcome.
+
+The current adapter reads bounded turn headers and original item pages. It does
+not consume extracted metadata or reuse cached history across resume. A future
+adapter must treat unavailable, deferred, incomplete or stale projections as
+missing evidence, finish required pagination and recover original items. Even a
+complete result containing zero extracted facts cannot establish owner quiescence.
+Any reuse of cached history must satisfy the actual host's revision contract.
+
+The current adapter does not attach environments or send runtime policy overrides.
+Do not emulate an execution-only restriction through a persistent environment or
+thread-policy mutation. Such changes can affect later human turns and can complete
+after tool-call cancellation while the turn remains active. A future adapter must
+reconcile effective settings, preserve child grants and qualify cancellation and
+authorization at the actual owner. Native hosted-root wake in upstream source
+does not by itself qualify an external AgentBus path into an independently owned
+conversation. [Issue #75](https://github.com/mjgolaszewski/AgentBus/issues/75)
+retains the admission, policy and replay requirements for that path.
+
 ## Work offline first
 
 Use disposable trees, fake provider transports and isolated database copies.
