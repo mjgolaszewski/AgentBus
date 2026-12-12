@@ -1,14 +1,16 @@
 document:
   kind: federation_custody_retirement_contract
-  version: 1.0.0
+  version: 1.1.0
   status: active
   path: contracts/federation/v1/custody-retirement.contract.yml
 owner: federation custody; offline custodian or configured existing delivery worker
 invariants:
 - Dry-run is read-only; apply requires the exact versioned preview digest and original database scope.
-- Only acknowledged message obligations older than fourteen days with no local delivery or ancestry pin qualify.
+- Message obligations require authenticated acknowledgement and fourteen-day age; exact definitely submitted local references remain resolvable through verified archives while unresolved or conflicting references pin.
 - Destination acceptance alone is insufficient; no human declaration fabricates semantic acknowledgement.
-- Inbound custody and projection retirement are unsupported and remain pinned without a qualified consumer/replay contract.
+- Inbound messages require every original retained target explicitly handled and semantically acknowledged, authenticated origin acceptance of signed settlement, and the fourteen-day floor; missing populations remain pinned.
+- Inbound operator records require exact retained operation or result evidence; shared control targets and unread receipts remain independently retained.
+- Directory, settlement and operator transport require authenticated destination acceptance; receipt and capability housekeeping require definite provider submission with retained reference and no requested recovery. None fabricates agent ACK.
 - Preserve original identity, wire hash and origin payload hash in bounded durable replay archives.
 - Identical late retries return the original terminal outcome without allocation or provider submission; conflicting retries fail closed.
 - Archive payloads are bounded and digest-verified; corruption is recovery required, never absence.
@@ -25,6 +27,10 @@ compatibility:
   automatic: hourly bounded sampling; at most100 eligible rows;14-day minimum; no network or new daemon
   startup: disabled by default; configuration does not authorize acknowledgement or weaken pins
   progress: rotate through stable origin/message/destination keys so pinned rows cannot starve later eligible rows
+  scans: at_most1000_outbound_and1000_inbound_metadata_rows_per_tick_with_at_most100_archives_combined
+  preview_version: 2
+  archive_quota: combined_inbound_and_outbound_record_and_compressed_byte_limits
+  writer_guard: lifecycle_marker3_preserved_after_new_federation_or_retirement_custody_no_implicit_activation
   rollback: after archival apply do not open with an older binary; repair forward from backed-up current custody
   legacy: existing state without authenticated acknowledgement stays pinned; no retrospective settlement inferred
 evidence:

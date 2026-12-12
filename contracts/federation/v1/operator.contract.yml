@@ -1,6 +1,6 @@
 document:
   kind: federated_operator_contract
-  version: 1.2.0
+  version: 1.3.0
   status: active
   path: contracts/federation/v1/operator.contract.yml
 wire: {version: 4, kinds: [operator_request, operator_result], unchanged_versions: [1, 2, 3]}
@@ -14,6 +14,7 @@ results:
 - Health is an immutable sampled observation with explicit freshness and unknown outcomes
 - Broadcast keeps one shared destination control and separate exact-session read receipts
 - Private refresh and pagination expose partial results without execution or semantic ACK claims
+- Typed transport records may retire after the two-week floor with retained destination/operation proof and verified replay; shared controls and unread targets remain independently retained
 
 slack_entry:
   smart_punctuation: U+2014 em-dash equals ASCII double-hyphen only at declared option-prefix and literal-separator positions

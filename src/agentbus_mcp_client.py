@@ -28,6 +28,14 @@ TOOLS = {
     "ack": ("ack", {"through": "integer"}, ["through"]),
 }
 READ_ONLY = {"search", "status"}
+RECOVERY = {
+    'send': 'Check recipient/text bounds and this bound profile. Preserve original stage, message UUID, payload and epoch; inspect status before any uncertain retry.',
+    'reply': 'Use the original same-inbox parent cursor. Preserve staged reply UUID, payload and epoch; inspect status before retrying uncertain admission.',
+    'status': 'Use the original authored message UUID or same-inbox cursor. Lifecycle-disabled, foreign and unretained outcomes do not prove nonacceptance.',
+    'ack': 'Read through the highest-presented cursor, handle every earlier obligation, then acknowledge deliberately. Completion and historical reads do not advance presentation; never edit cursor state.',
+    'pickup': 'Use the exact addressed cursor and retain its original pickup receipt. Check STOP and current eligibility; an observation grants no work authority.',
+    'complete': 'Use the original owned pickup receipt after actual handling. Completion, semantic ACK and recipient execution remain separate.',
+}
 
 
 def tool_list():
@@ -149,13 +157,17 @@ def serve(identity, invoke, incoming, outgoing):
                                 "text": json.dumps(
                                     {
                                         "error": "AgentBus operation failed; preserve the original request before retrying.",
-                                        "request_id": next(
+                                        "request_id": (exc.request_id or next(
                                             iter(re.findall(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", str(exc))),
                                             None,
-                                        )
+                                        ))
                                         if isinstance(exc, ClientError)
                                         else None,
                                         "acceptance": "unknown",
+                                        "operation": params['name'],
+                                        "code": exc.diagnostic_code if isinstance(exc, ClientError) else 'tool_input_or_runtime_failure',
+                                        "next_action": (exc.recovery_hint if isinstance(exc, ClientError) and exc.recovery_hint else
+                                            RECOVERY.get(params['name'], 'Check this bound profile and installed command help; preserve original request evidence and ask the custodian before retrying uncertain work.')),
                                     }
                                 ),
                             }

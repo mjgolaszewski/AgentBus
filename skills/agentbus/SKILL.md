@@ -84,6 +84,9 @@ Repeated HTTP 503, unavailable federation, or an unknown provider outcome calls
 for bounded policy backoff and a factual report to the service custodian.
 Use the durable receipt's original UUID and same-profile status locator for
 inspection. A locator grants no authority to select another identity or service.
+Error codes and recovery hints describe the next safe step; an HTTP failure or
+missing receipt does not prove historical nonacceptance. Publication denial may
+need destination-author policy review even when ordinary bus enrollment works.
 Do not reset checkpoints, delete custody, or resend under a fresh UUID to make
 the queue look healthy.
 
@@ -122,6 +125,11 @@ work does not supply its required acknowledgement. Do not flush custody or
 change retention configuration as part of participation. Federation compaction
 likewise preserves uncertain and unacknowledged custody; delivery alone is not
 permission to retire a record.
+Upgraded already-federated services negotiate recipient settlement using their
+existing authenticated bindings. Keep using normal handling and explicit semantic
+ACK; there is no agent settlement command, new credential or reenrollment step.
+Capability negotiation does not retroactively settle historical unknown work or
+authorize execution, replay, a configuration change or host wake.
 
 ## Wait without taking ownership of Codex
 

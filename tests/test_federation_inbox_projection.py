@@ -14,6 +14,111 @@ from src.agentbus_federation_inbox_service import InboxProjectionError, project_
 from src.agentbus_service import MessageStore, SendMessage
 
 
+@pytest.mark.parametrize('queue_failure,late_upgrade', [(False, False), (True, False), (False, True)])
+def test_real_recipient_ack_produces_signed_settlement_and_retirement(pair, monkeypatch, queue_failure, late_upgrade):
+    from uuid import uuid4
+
+    from test_federation_bridge import negotiate
+
+    from src.agentbus_federation_inbox_service import bind_ordinary_delivery, enqueue_settlements
+    from src.agentbus_federation_retirement_service import FederationRetirement
+    from src.agentbus_message_lifecycle_service import LifecyclePolicy
+
+    monkeypatch.setattr('src.agentbus_message_lifecycle_service.time.time', lambda: 100.0)
+    bridges, stores, providers, _ = pair
+    if not late_upgrade:
+        negotiate(bridges, providers)
+    sink = stores['remote']
+    sink.channels.configure(('C123',))
+    sink.lifecycle.activate_fresh(LifecyclePolicy(), instant=100)
+    sink.participation.initialize_default_policy()
+    route, secret = 'remote:agentbus:receiver', 'settlement-test-secret'.ljust(40, 'x')
+    grant = sink.channels.issue_grant(channel='C123', repo='agentbus', route=route, actor='operator')
+    _, session, revision = sink.channels.enroll(grant, repo='agentbus', route=route,
+                                               display_name='receiver', session_secret=secret)
+    sink.participation.acknowledge_policy(session, secret, revision)
+    principal = sink.channels.principal(secret, route)
+    attach(bridges, stores)
+    bind_ordinary_delivery(bridges['remote'], sink, 'C123')
+    bridges['home'].enqueue('settlement-test', 'remote', payload())
+    asyncio.run(bridges['home'].submit_once())
+    event = next(e for e in providers['home'].events if json.loads(e['text'])['kind'] == 'message')
+    bridges['remote'].receive(event)
+    cursor = sink.read('C123').messages[0].cursor
+    assert sink._db.execute('SELECT count(*) FROM lifecycle_targets WHERE cursor=?', (cursor,)).fetchone()[0] == 1
+    if late_upgrade:
+        negotiate(bridges, providers)
+    before = sink._db.total_changes
+    enqueue_settlements(bridges['remote'], sink, 'C123')
+    assert sink._db.total_changes == before  # Empty/unchanged work causes no periodic writes.
+    # Destination delivery and mere reads produce no semantic settlement.
+    asyncio.run(bridges['remote'].submit_once())
+    assert all(json.loads(event['text'])['kind'] != 'settlement' for event in providers['remote'].events)
+    if queue_failure:
+        sink._db.execute("""CREATE TRIGGER deny_settlement BEFORE INSERT ON bridge_obligations
+            WHEN NEW.kind='settlement' BEGIN SELECT RAISE(ABORT,'injected queue failure'); END""")
+        sink._db.commit()
+    posts = len(providers['remote'].events)
+    result = sink.lifecycle.handle_batch(principal, [(cursor, str(uuid4()))], session_secret=secret)
+    assert result['handled'] == 1 and len(providers['remote'].events) == posts
+    if queue_failure:
+        assert result['federation_settlement'] == 'pending_recovery'
+        assert sink._db.execute('SELECT semantic_ack_at FROM lifecycle_targets WHERE cursor=?', (cursor,)).fetchone()[0] is not None
+        sink._db.execute('DROP TRIGGER deny_settlement')
+        sink._db.commit()
+    else:
+        assert sink._db.execute("SELECT count(*) FROM bridge_obligations WHERE kind='settlement'").fetchone()[0] == 1
+    asyncio.run(bridges['remote'].submit_once())
+    before = sink._db.total_changes
+    enqueue_settlements(bridges['remote'], sink, 'C123')
+    assert sink._db.total_changes == before
+    for event in providers['remote'].events:
+        bridges['home'].receive(event)
+    row = stores['home'].federation.obligation('home', 'settlement-test', 'remote')
+    assert row['state'] == 'acknowledged'
+    assert sink.read('C123').messages[0].sender_assurance == 'legacy'
+    monkeypatch.undo()
+    # Advance only retention time; terminal state came through real ACK and signed ingress.
+    stores['home']._db.execute("UPDATE bridge_obligations SET updated_at='2020-01-01T00:00:00+00:00' "
+                              "WHERE origin_message_id='settlement-test'")
+    stores['home']._db.commit()
+    retirement = FederationRetirement(stores['home']._db)
+    assert retirement.apply(retirement.preview(now=1_700_000_000))['archived'] == 1
+    event = next(e for e in providers['remote'].events if json.loads(e['text'])['kind'] == 'settlement')
+    bridges['home'].receive(event)
+    assert stores['home'].federation.obligation('home', 'settlement-test', 'remote')['retired']
+    # Origin receipt proves settlement reached origin; destination still cannot
+    # retire on its own semantic ACK alone.
+    assert not FederationRetirement(sink._db).preview(now=1_700_000_000)['inbound_eligible']
+    asyncio.run(bridges['home'].submit_once())
+    for original in providers['home'].events:
+        if json.loads(original['text'])['kind'] == 'receipt':
+            bridges['remote'].receive(original)
+    sink._db.execute("UPDATE federated_messages SET received_at='2020-01-01T00:00:00+00:00'")
+    sink._db.execute("UPDATE bridge_obligations SET updated_at='2020-01-01T00:00:00+00:00' WHERE kind='settlement'")
+    sink._db.commit()
+    retirement = FederationRetirement(sink._db)
+    plan = retirement.preview(now=1_700_000_000)
+    assert len(plan['inbound_eligible']) == 1
+    assert retirement.apply(plan)['inbound_archived'] == 1
+    original = next(e for e in providers['home'].events if json.loads(e['text'])['kind'] == 'message')
+    bridges['remote'].receive(original)
+    assert sink.federation.capacity()['rows']['federated_messages'] == 0
+    assert sink.federation.capacity()['rows']['federation_inbox_projection'] == 0
+    assert len(sink.read('C123').messages) == 1
+    from src.agentbus_federation_retirement_service import ArchiveIntegrityError
+    sink._db.execute("UPDATE federation_retired_inbound SET payload=x'00'")
+    sink._db.commit()
+    with pytest.raises(ArchiveIntegrityError):
+        bridges['remote'].receive(original)
+    providers['remote'].events = [original]
+    reader = 'remote/remote-publisher'
+    before = sink.federation.checkpoint(reader)
+    with pytest.raises(ArchiveIntegrityError):
+        asyncio.run(bridges['remote'].recover_once())
+    assert sink.federation.checkpoint(reader) == before
+
+
 def attach(bridges, stores):
     for name, bridge in bridges.items():
         bridge.project_message = partial(project_message, stores[name], 'C123')

@@ -81,6 +81,7 @@ def load_bridge(path: Path, store, client, token: str, bot_id: str) -> SlackFede
                                   SlackFederationProvider(client, token, data['channel']),
                                   history_limit=data.get('history_limit', 100))
     bridge.channel = data['channel']
+    bridge.auto_settlement_negotiation = True
     if 'inbox_projection' in data:
         if type(data['inbox_projection']) is not int or data['inbox_projection'] != 1:
             raise ValueError('unsupported operator inbox projection version')

@@ -101,8 +101,9 @@ Use `agentbus message-status --message-id UUID` to inspect a retained request yo
 authored, even when a lost response supplied no cursor. This read cannot resend,
 restore a missing stage, or prove nonacceptance from an unknown result. A retained
 federation custody fact refers to the exact signed frame; it does not claim a
-local session authenticated the remote sender, or that a remote agent read,
-executed or acknowledged the message. Unsupported servers fail explicitly.
+local session authenticated the remote sender or that remote work executed.
+Only separately authenticated signed recipient settlement establishes semantic
+acknowledgement for the retained population. Unsupported servers fail explicitly.
 
 The experimental [message lifecycle](../message-lifecycle.md) stages the
 original epoch and payload privately before sending. Never replace a missing

@@ -218,10 +218,9 @@ def _submit_enrollment(values, payload, identity, api):
         return api(values, "/v1/sessions", payload)
     except ClientError as exc:
         if exc.status == 403 and exc.recovery_code == "enrollment_request_expired":
-            raise ClientError(
+            raise exc.with_context(
                 "Enrollment request expired; no enrollment was redeemed. Preserve the staged request. "
                 f"Run `agentbus join --identity {identity} --new-enrollment-request` to archive it and "
                 "request fresh operator approval in the intended Slack channel.",
-                status=403, recovery_code=exc.recovery_code,
             ) from None
         raise

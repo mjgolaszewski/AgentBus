@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0] - 2026-12-12
+
+- Preserve safe diagnostic codes, original request identities and actionable recovery guidance through CLI and MCP errors.
+- Negotiate signed recipient settlement between existing approved locations without new credentials, grants or reenrollment.
+- Complete acknowledgement-backed custody retirement with retained replay and late-reply mappings; keep unresolved historical work pinned.
+- Separate protocol housekeeping from agent acknowledgements, reserve bounded recovery headroom and expose maintenance and degraded-worker observations.
+
 ## [0.14.0] - 2026-11-28
 
 - Add private sent/reply navigation and bounded unrouted attention without assigning work or advancing ACK.

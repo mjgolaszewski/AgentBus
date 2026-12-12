@@ -149,6 +149,7 @@ class OperatorFederation:
             destination_instance_id=destination,
             payload=frame,
             local_payload=body,
+            kind=kind,
         )
 
     def _authorize(self, origin, body):

@@ -59,6 +59,123 @@ def payload(text='nonce'):
                        'audience': 'direct', 'text': text, 'kind': 'status'}, sort_keys=True)
 
 
+def negotiate(bridges, providers):
+    """Exercise actual signed discovery/response and receipt delivery, not DB assignment."""
+    seen = {name: 0 for name in bridges}
+    for bridge in bridges.values():
+        bridge.announce_capabilities()
+    for _ in range(4):
+        for name, bridge in bridges.items():
+            asyncio.run(bridge.submit_once())
+            events = providers[name].events
+            for event in events[seen[name]:]:
+                destination = json.loads(event['text'])['destination_instance_id']
+                bridges[destination].receive(event)
+            seen[name] = len(events)
+    assert bridges['home'].settlement_supported('remote')
+    assert bridges['remote'].settlement_supported('home')
+
+
+def test_settlement_requires_capability_and_exact_original_payload(pair):
+    import hashlib
+
+    bridges, stores, providers, _ = pair
+    origin, remote = bridges['home'], bridges['remote']
+    origin.enqueue('settled-message', 'remote', payload())
+    asyncio.run(origin.submit_once())
+    evidence = {'origin': 'home', 'message': 'settled-message', 'destination': 'remote',
+                'payload_hash': '0' * 64, 'disposition': 'all_retained_targets_semantically_acknowledged'}
+    def event():
+        body = canonical(evidence)
+        key = 'settlement-' + hashlib.sha256(body.encode()).hexdigest()
+        return {'text': encode_frame(remote.identity, 'settlement', key, 'home', body, version=5),
+                'publisher_id': 'remote-publisher', 'ts': '9.000001'}
+    with pytest.raises(ValueError, match='capability'):
+        origin.receive(event())
+    negotiate(bridges, providers)
+    with pytest.raises(ValueError, match='payload'):
+        origin.receive(event())
+    assert stores['home'].federation.obligation('home', 'settled-message', 'remote')['state'] == 'destination_accepted'
+    frame = json.loads(stores['home'].federation.obligation('home', 'settled-message', 'remote')['payload'])
+    evidence['payload_hash'] = hashlib.sha256(frame['payload'].encode()).hexdigest()
+    origin.receive(event())
+    origin.receive(event())
+    assert stores['home'].federation.obligation('home', 'settled-message', 'remote')['state'] == 'acknowledged'
+    evidence['destination'] = 'other'
+    with pytest.raises(ValueError, match='identity'):
+        origin.receive(event())
+
+
+def test_capability_upgrade_reuses_existing_trust_and_survives_restart_without_extra_posts(pair):
+    from dataclasses import replace
+
+    bridges, stores, providers, _ = pair
+    assert not bridges['home'].settlement_supported('remote')
+    negotiate(bridges, providers)
+    old = bridges['home']
+    restored = FederationBridge(stores['home'].federation, old.identity, old.bindings,
+                                providers['home'], now=old.now)
+    restored.auto_settlement_negotiation = True
+    assert restored.settlement_supported('remote')
+    before = len(providers['home'].events)
+    asyncio.run(restored.submit_once())
+    assert len(providers['home'].events) == before
+    restored.bindings['remote'] = replace(restored.bindings['remote'],
+        public_key=Ed25519PrivateKey.generate().public_key())
+    assert not restored.settlement_supported('remote')
+    restored.bindings = old.bindings
+    restored.channel = 'other-channel'
+    assert not restored.settlement_supported('remote')
+
+
+def test_unbound_capability_identity_never_establishes_support(pair):
+    bridges, _, _, _ = pair
+    origin, remote = bridges['home'], bridges['remote']
+    frame = encode_frame(remote.identity, 'capability', 'capability-' + '0' * 64, 'home',
+                         canonical({'settlement_version': 5, 'reply_to': None}), version=5)
+    with pytest.raises(ValueError, match='identity'):
+        origin.receive({'text': frame, 'publisher_id': 'remote-publisher', 'ts': '1.000001'})
+    assert not origin.settlement_supported('remote')
+
+
+def test_failed_provider_cycle_reports_degraded_reason_and_recovers(pair):
+    bridges, _, providers, _ = pair
+    original = providers['home'].history
+    async def unavailable(_after, _limit):
+        raise ProviderUnavailable(120)
+    providers['home'].history = unavailable
+    assert asyncio.run(bridges['home'].cycle()) == 120
+    assert bridges['home'].last_error == 'provider_unavailable'
+    providers['home'].history = original
+    assert asyncio.run(bridges['home'].cycle()) == 60
+    assert bridges['home'].last_error is None
+
+
+def test_lost_destination_receipt_recovers_on_authenticated_duplicate_without_replaying_work(pair):
+    bridges, stores, providers, _ = pair
+    origin, remote = bridges['home'], bridges['remote']
+    origin.enqueue('lost-receipt', 'remote', payload())
+    asyncio.run(origin.submit_once())
+    original = providers['home'].events[0]
+    remote.receive(original)
+    asyncio.run(remote.submit_once())
+    # First receipt reached the provider but was not observed at origin.
+    assert stores['home'].federation.obligation('home', 'lost-receipt', 'remote')['state'] == 'submitted'
+    remote.now = lambda: 200.0
+    remote.receive(dict(original, ts='2.000001'))
+    pending = remote.store.pending(now=200, max_attempts=8)
+    assert len(pending) == 1 and pending[0]['kind'] == 'receipt' and pending[0]['recovery_requested'] == 1
+    asyncio.run(remote.submit_once())
+    assert providers['remote'].events[0]['text'] == providers['remote'].events[1]['text']
+    origin.receive(providers['remote'].events[-1])
+    assert stores['home'].federation.obligation('home', 'lost-receipt', 'remote')['state'] == 'destination_accepted'
+    assert len(providers['home'].events) == 1
+    assert stores['remote']._db.execute('SELECT count(*) FROM federated_messages').fetchone()[0] == 1
+    remote.receive(dict(original, ts='3.000001'))
+    asyncio.run(remote.submit_once())
+    assert len(providers['remote'].events) == 2  # Cooldown; no background receipt spam.
+
+
 def test_outage_keeps_durable_message_and_uncertain_obligation(pair):
     bridges, stores, providers, _ = pair
     origin = bridges['home']
@@ -174,8 +291,8 @@ def test_custody_capacity_serializes_independent_sqlite_writers(tmp_path, monkey
 
     monkeypatch.setattr(persistence, 'MAX_CUSTODY_ROWS', 1)
     capacity = persistence.FederationStore._custody_capacity
-    def slow_capacity(self, table):
-        capacity(self, table)
+    def slow_capacity(self, table, **kwargs):
+        capacity(self, table, **kwargs)
         time.sleep(0.02)  # Expose the count/insert race without the SQLite writer reservation.
     monkeypatch.setattr(persistence.FederationStore, '_custody_capacity', slow_capacity)
     stores = [MessageStore(tmp_path / 'shared.sqlite3') for _ in range(2)]

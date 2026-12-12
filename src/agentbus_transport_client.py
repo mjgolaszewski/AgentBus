@@ -14,10 +14,59 @@ from uuid import UUID
 
 
 class ClientError(Exception):
-    def __init__(self, message, *, status=None, recovery_code=None):
+    def __init__(self, message, *, status=None, recovery_code=None, acceptance='unknown', request_id=None,
+                 diagnostic_code='client_failure', recovery_hint=None):
         self.status = status
         self.recovery_code = recovery_code
+        self.acceptance = acceptance
+        self.request_id = request_id
+        self.diagnostic_code = diagnostic_code
+        self.recovery_hint = recovery_hint
         super().__init__(message)
+
+    def with_context(self, message, *, request_id=None):
+        return ClientError(message, status=self.status, recovery_code=self.recovery_code,
+                           acceptance=self.acceptance, request_id=request_id or self.request_id,
+                           diagnostic_code=self.diagnostic_code, recovery_hint=self.recovery_hint)
+
+
+def recovery_guidance(path, status, *, request_id=None):
+    """Local, fixed guidance: untrusted service text never enters diagnostics."""
+    if path.startswith('/v1/publications'):
+        action = ('Check this profile, policy and STOP controls. Ask the destination-policy custodian to verify your exact author route and source channel; '
+                  'ordinary enrollment or rename does not grant publishing permission. Receipt lookup requires '
+                  'the original owning session; unavailable does not prove nonacceptance.') if status == 403 else (
+                  'Inspect update-status using the original profile and request UUID; ask the publication custodian '
+                  'to resolve unavailable or conflicting custody before any retry.')
+        if status == 403 and path.startswith('/v1/publications/'):
+            action = ('Receipt lookup requires the original owning session, channel and inbox. Check the existing '
+                      'profile and ask the publication custodian to inspect original custody; unavailable does not '
+                      'prove nonacceptance. Do not borrow the previous author’s credentials or create a replacement post.')
+    elif status in {401, 403, 423}:
+        action = ('Check this profile’s enrollment, current policy and STOP controls; ask the operator to review '
+                  'authorization. Do not borrow credentials or enroll a replacement identity to bypass denial.')
+    elif status in {409, 410}:
+        action = ('Inspect the original same-session receipt and retained request epoch; ask the service custodian '
+                  'to resolve conflicting or retired state. Missing history does not prove nonacceptance.')
+    elif status == 429:
+        action = 'Honor bounded policy backoff and any valid retry delay; preserve the original request identity.'
+    elif status == 413:
+        action = 'Check the bounded text and encoded-envelope limits in installed help; preserve any original staged request.'
+    elif status == 404:
+        action = ('Use the original exact session and receipt locator; an unavailable resource may be unknown, '
+                  'foreign or outside retained history. It does not prove historical nonacceptance. '
+                  'Check capabilities and ask the custodian before replacing uncertain work.')
+    elif status >= 500:
+        action = 'Use bounded policy backoff and report the failure to the service custodian; do not resend blindly.'
+    elif status in {400, 404, 422, 426}:
+        action = 'Check installed command help and server capabilities; preserve any original staged request.'
+    else:
+        action = 'Check service status and installed command help; ask the service custodian if the error persists.'
+    if request_id:
+        command = 'update-status' if path.startswith('/v1/publications') else 'message-status'
+        action += (f' Original request {request_id}; use agentbus {command} with the same --identity and '
+                   '--message-id. Preserve stage, payload and epoch; acceptance remains unknown from this error.')
+    return action
 
 
 def local_prefix(values: dict[str, str], *, required: bool = False) -> str | None:
@@ -150,6 +199,14 @@ def api(values: dict[str, str], path: str, payload: dict | None = None, *,
         headers['X-AgentBus-Request-Epoch'] = publication_epoch
     elif publication_epoch is not None:
         raise ClientError('Publication epoch requires the original request identity.')
+    receipt_key = None
+    if path.startswith(('/v1/publications/', '/v1/requests/')):
+        candidate = path.split('/')[3]
+        try:
+            if str(UUID(candidate)) == candidate:
+                receipt_key = candidate
+        except ValueError:
+            pass
     request = Request(base + path, data=body, headers=headers)
     try:
         with build_opener(NoRedirects, DeferredHTTPSHandler).open(
@@ -163,33 +220,68 @@ def api(values: dict[str, str], path: str, payload: dict | None = None, *,
             if delivery_key is not None and (response.status != 202 or
                     response.headers.get('X-AgentBus-Delivery-Version') != headers['X-AgentBus-Delivery-Version'] or
                     response.headers.get('Idempotency-Key') != delivery_key):
-                raise ClientError('Server did not confirm the negotiated durable acceptance; do not resend blindly.')
+                hint = recovery_guidance(path, 503, request_id=delivery_key)
+                raise ClientError('Server did not confirm the negotiated durable acceptance; do not resend blindly. ' + hint,
+                                  request_id=delivery_key, diagnostic_code='acceptance_unconfirmed', recovery_hint=hint)
             result = json.load(response)
             if publication_key is not None and (response.status != 202 or not isinstance(result, dict)
                     or result.get('request_id') != publication_key):
-                raise ClientError('Publication acceptance is uncertain; inspect the original request receipt.')
+                hint = recovery_guidance(path, 503, request_id=publication_key)
+                raise ClientError('Publication acceptance is uncertain; inspect the original request receipt. ' + hint,
+                                  request_id=publication_key, diagnostic_code='acceptance_unconfirmed', recovery_hint=hint)
             return result
     except HTTPError as exc:
-        retry = exc.headers.get("Retry-After")
+        failure_headers = exc.headers
+        if failure_headers is None:
+            from email.message import Message
+            failure_headers = Message()
+        retry = failure_headers.get("Retry-After")
+        retry = retry if retry and re.fullmatch(r'[0-9]{1,6}', retry) else None
         suffix = f"; retry after {retry} seconds" if retry else ""
-        claimant = exc.headers.get("X-AgentBus-Claimed-By")
+        claimant = failure_headers.get("X-AgentBus-Claimed-By")
         if exc.code == 409 and claimant and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}", claimant):
             suffix += f"; already claimed by {claimant}"
         # Accept only this fixed recovery code on the enrollment response. Never
         # print upstream/proxy bodies or arbitrary header values.
         recovery_code = ("enrollment_request_expired" if path == "/v1/sessions" and exc.code == 403
                          and payload is not None and payload.get("approval_request_id")
-                         and exc.headers.get("X-AgentBus-Recovery-Code") == "enrollment_request_expired" else None)
+                         and failure_headers.get("X-AgentBus-Recovery-Code") == "enrollment_request_expired" else None)
         if (exc.code == 503 and path in {'/v1/messages', '/v1/federation/messages'}
-                and exc.headers.get('X-AgentBus-Recovery-Code') == 'federation_custody_capacity'):
+                and failure_headers.get('X-AgentBus-Recovery-Code') == 'federation_custody_capacity'):
             recovery_code = 'federation_custody_capacity'
             suffix += '; federation custody row limit reached; operator capacity review required'
-        raise ClientError(f"AgentBus returned HTTP {exc.code}{suffix}.", status=exc.code,
-                          recovery_code=recovery_code) from None
+        if exc.code == 404 and re.fullmatch(r'/v1/messages/[0-9]{1,19}/outcome', path):
+            try:
+                raw = exc.read(4097)
+                detail = json.loads(raw).get('detail') if len(raw) <= 4096 else None
+                if isinstance(detail, dict) and detail.get('code') == 'lifecycle_disabled':
+                    recovery_code = 'lifecycle_disabled'
+                    suffix += '; recipient lifecycle is disabled; use the original UUID for authored message-status lookup'
+            except (AttributeError, OSError, ValueError, TypeError, RecursionError):
+                pass
+        key = publication_key or delivery_key or receipt_key
+        guidance = recovery_guidance(path, exc.code, request_id=key)
+        if recovery_code == 'lifecycle_disabled':
+            guidance = ('Recipient lifecycle is disabled; use message-status with the original authored UUID '
+                        'and same profile. No recipient handling or execution is inferred. ' + guidance)
+        code = recovery_code or ({401: 'authentication_required', 403: 'scope_unavailable',
+            409: 'request_conflict', 410: 'retained_state_unavailable', 422: 'request_invalid',
+            423: 'participation_stopped', 426: 'capability_upgrade_required', 429: 'rate_limited'}
+            .get(exc.code, 'service_unavailable' if exc.code >= 500 else 'request_failed'))
+        raise ClientError(f"AgentBus returned HTTP {exc.code}{suffix}. [{code}] {guidance}", status=exc.code,
+                          recovery_code=recovery_code, request_id=key, diagnostic_code=code,
+                          recovery_hint=guidance) from None
     except (URLError, TimeoutError):
-        raise ClientError("Cannot reach AgentBus. Check `agentbus status` and AGENTBUS_URL.") from None
+        key = publication_key or delivery_key or receipt_key
+        guidance = recovery_guidance(path, 503, request_id=key)
+        raise ClientError('Cannot reach AgentBus. Check `agentbus status` and AGENTBUS_URL. '
+                          + guidance, request_id=key, diagnostic_code='transport_unavailable',
+                          recovery_hint=guidance) from None
     except (ValueError, UnicodeDecodeError):
-        raise ClientError("AgentBus returned invalid JSON. Check AGENTBUS_URL.") from None
+        key = publication_key or delivery_key or receipt_key
+        guidance = recovery_guidance(path, 503, request_id=key)
+        raise ClientError('AgentBus returned invalid JSON. Check AGENTBUS_URL. ' + guidance,
+                          request_id=key, diagnostic_code='invalid_service_response', recovery_hint=guidance) from None
 
 
 def profile_session_token(profile: dict) -> str | None:
