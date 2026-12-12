@@ -17,6 +17,30 @@ class A2ARejected(Exception):
         super().__init__(message)
 
 
+def recovery_data(code, method=None, params=None):
+    """Bounded local guidance; never echo message text, credentials or exceptions."""
+    operation = method if isinstance(method, str) and method in {'SendMessage', 'GetTask', 'ListTasks', 'CancelTask', 'GetExtendedAgentCard'} else 'unsupported'
+    key = None
+    if operation == 'SendMessage' and isinstance(params, dict) and isinstance(params.get('message'), dict):
+        candidate = params['message'].get('messageId')
+        try:
+            if isinstance(candidate, str) and str(UUID(candidate)) == candidate:
+                key = candidate
+        except ValueError:
+            pass
+    hints = {
+        -32009: 'Use A2A-Version: 1.0 with the authenticated loopback mailbox subset; do not change service or identity.',
+        -32001: 'Use the original exact session and task ID or its scoped ListTasks view. Unavailable history does not prove nonacceptance.',
+        -32002: 'Inspect the original GetTask receipt; accepted mailbox delivery cannot be revoked and recipient execution remains separate.',
+        -32003: 'Push callbacks are unsupported; use explicit scoped GetTask or ListTasks reads without adding a listener.',
+        -32004: 'Streaming is unsupported; use the bounded mailbox methods without claiming recipient execution.',
+        -32603: 'Inspect original scoped tasks, retain request evidence and use bounded backoff; ask the service custodian to review capacity.',
+    }
+    return {'code': 'a2a_' + str(abs(code)), 'operation': operation, 'acceptance': 'unknown',
+            'request_id': key, 'next_action': hints.get(code,
+                'Check the pinned method and parameter contract. Preserve original message UUID, payload and epoch; inspect scoped tasks before retrying uncertain admission.')}
+
+
 def canonical_uuid(value):
     try:
         if not isinstance(value, str) or str(UUID(value)) != value:

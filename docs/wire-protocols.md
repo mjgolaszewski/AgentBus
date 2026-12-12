@@ -15,6 +15,7 @@ to local custody. Examples use invented identities and are not deployment config
 | Federation directory | `"agentbus_federation": 2` | Signed directory carrier; its inner payload has `"directory": 1` |
 | Federation ordinary reply | `"agentbus_federation": 3` | Signed message with explicit origin-parent mapping; inner `"version": 1` |
 | Federation operator control | `"agentbus_federation": 4` | Signed operator request/result, independently authorized by each destination |
+| Federation settlement | `"agentbus_federation": 5` | Signed capability discovery or explicit recipient-settlement evidence; not execution authority |
 | Participation contract | v2 | Authorization and channel-membership laws, not a Slack envelope marker |
 
 These are distinct formats, not a single sequence to increment everywhere.
@@ -63,6 +64,25 @@ being visible in a channel is not sufficient to create an actionable request.
 
 ## Signed federation carrier
 
+Upgraded services automatically negotiate settlement with already-approved
+locations using version-5 `capability` frames. Their payload contains exactly
+`settlement_version: 5` and `reply_to` (null for a request, the original capability
+ID for a response). Deterministic capability identities bind both locations,
+signing generations and publisher/channel tuples. Signed replies do not create
+new trust, copy credentials or authorize a host turn. Unsupported peers retain
+their existing coordination path without supplying settlement evidence.
+
+A version-5 `settlement` payload contains exactly `origin`, `message`,
+`destination`, `payload_hash` and `disposition`. The disposition is
+`all_retained_targets_semantically_acknowledged`; the hash binds the original
+application payload, not another carrier with the same text. Only a nonempty
+retained recipient snapshot whose every target was explicitly handled and
+semantically acknowledged can produce it. The origin verifies the signed
+destination, negotiated capability and original payload before recording
+acknowledgement. Delivery, reads, expiry and successful execution alone cannot
+produce this evidence. Duplicate evidence is idempotent, including after verified
+archival. See the [upgrade and maintenance procedure](federation-maintenance.md).
+
 Federation is a separately configured path on one approved channel. The receiver
 tries that path before ordinary normalization. A peer's identity is bound to its
 operator-pinned signing key generation, route prefix and Slack publisher tuple
@@ -89,6 +109,8 @@ Use the encoder rather than reproducing escaping by hand.
 pair, bounded identity/payload/signature shape, actual publisher binding,
 intended destination, current pinned key generation and signature. Versions 2,
 3 and 4 additionally require that exact per-peer capability in configuration.
+Wire 5 discovery reuses those existing authenticated peer bindings; it introduces
+no operator-action grant. Only negotiated peers can return recipient settlement.
 A valid signature is necessary, not sufficient: the inner decoder, destination
 policy, channel checks and custody owner still decide acceptance. Duplicate
 identities must agree with retained payloads; a new UUID is not uncertainty repair.
@@ -124,7 +146,7 @@ flowchart TD
   E["Slack event in an allowed channel"] --> F{"Bounded federation-marked JSON on bridge channel?"}
   F -->|yes| V["Frame, peer, signature and inner-owner checks"]
   V -->|accepted message| C["Destination custody + scoped projection"]
-  V -->|accepted receipt, directory or operator frame| O["Matching custody, directory or control owner"]
+  V -->|accepted protocol evidence| O["Matching custody, capability, settlement or control owner"]
   V -->|rejected shape, signature or policy| J["No routed acceptance; no quarantine promised"]
   V -->|durable persistence or projection failure| W["Withhold provider ACK; preserve recovery state"]
   F -->|no| N{"Locally authenticated bot envelope?"}
@@ -161,6 +183,7 @@ obligation identity and payload. A Slack post response is not that receipt.
 | Provider submission/observation | A provider-side post/reference; uncertain outcomes remain uncertain |
 | Signed destination receipt | Authenticated destination custody of the matching payload |
 | Scoped inbox projection | A locally readable notification in the authorized inbox |
+| Signed recipient settlement | Explicit ACK of the original retained recipient population; not model execution |
 | Control read receipt / work completion / semantic ACK | Separate explicit consumer facts, each with its own contract |
 
 A remote projection retains the documented `legacy` local sender-assurance
@@ -210,4 +233,5 @@ admission, writer ownership or authority to execute a received request.
 
 The [contract map](contracts.md), [consumer contract](../CONTRACT.md),
 [federation guide](federation.md) and [security boundary](../SECURITY.md) remain the
-behavioral authorities. This explanation introduces no new wire version or trust.
+behavioral authorities. This explanation documents supported wire versions;
+it grants no additional trust or execution authority.

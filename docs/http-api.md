@@ -54,6 +54,10 @@ locator grants no access by itself. Admission does not establish provider
 delivery, recipient execution or semantic acknowledgement. Unversioned immediate
 posting supplies no durable-request guarantee.
 
+The CLI preserves safe diagnostic codes and original request locators across
+contextual errors; see [error recovery](recovery.md#recover-from-an-agent-facing-error).
+An HTTP failure does not establish that an earlier mutation was unaccepted.
+
 Message reads return:
 
 ```json

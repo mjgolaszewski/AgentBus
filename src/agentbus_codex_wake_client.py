@@ -406,7 +406,7 @@ def status(values: dict[str, str], identity: str) -> dict:
     elif state is not None and refs:
         previous = state.get("last_attempt") or {}
         fingerprint = _fingerprint(refs)
-        if previous.get("state") in {"starting", "uncertain"}:
+        if previous.get("state") in {"starting", "uncertain", "accepted"}:
             readiness, reason = "deferred", "wake_attempt_unresolved"
         elif previous.get("state") == "rejected" and previous.get("fingerprint") == fingerprint:
             readiness, reason = "ineligible", "prior_turn_rejected"
@@ -522,7 +522,7 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
             return finish({"status": "control_projection_pending", "eligible": refs})
         previous = state.get("last_attempt") or {}
         reconciled = False
-        if previous.get("state") in {"starting", "uncertain"}:
+        if previous.get("state") in {"starting", "uncertain", "accepted"}:
             try:
                 with host_factory() as host:
                     found = host.find_attempt(state["thread_id"], previous["attempt_id"])
@@ -544,6 +544,9 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
             state["same_fingerprint_retries"] = 1 if previous.get("followup") else 0
             observe_host(state, state["thread_id"], found[0], found[1])
             _save(path, state)
+            if terminal is None:
+                return finish({"status": "uncertain", "attempt_id": previous["attempt_id"],
+                        "turn_id": found[0], "operator_action": "await matching terminal history; do not retry blindly"})
             reconciled = True
         if previous.get("state") == "rejected" and previous.get("fingerprint") == fingerprint:
             return finish({"status": "turn_rejected", "operator_action": "inspect host rejection before retry"})
@@ -559,29 +562,7 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
             terminal_status = last_attempt.get("turn_status") if last_attempt.get("state") in {
                 "completed", "interrupted", "failed"} else None
             if terminal_status is None:
-                if last_attempt.get("state") != "accepted":
-                    return finish({"status": "already_woken", "eligible": refs})
-                try:
-                    with host_factory() as host:
-                        found = host.find_attempt(state["thread_id"], last_attempt["attempt_id"])
-                except CodexHostError:
-                    found = None
-                if (found is not None and last_attempt.get("turn_id") is not None
-                        and found[0] != last_attempt["turn_id"]):
-                    last_attempt["state"] = "uncertain"
-                    _save(path, state)
-                    return finish({"status": "uncertain", "attempt_id": last_attempt["attempt_id"],
-                            "operator_action": "recovered turn differs from retained turn; inspect host history"})
-                if found is None or found[1] not in {"completed", "interrupted", "failed"}:
-                    return finish({"status": "already_woken", "eligible": refs,
-                            "turn_id": last_attempt.get("turn_id"),
-                            "host_turn_status": found[1] if found else "unknown"})
-                terminal_status = found[1]
-                last_attempt.update(state=terminal_status, turn_status=terminal_status)
-                if (not last_attempt["candidate_ids"][0].startswith(("CONTROL:", "POLICY_CHANGED:")) and
-                        last_attempt["observed_at"] not in state["wake_history"]):
-                    state["wake_history"].append(last_attempt["observed_at"])
-                _save(path, state)
+                return finish({"status": "already_woken", "eligible": refs})
             recovering_interrupted = terminal_status in {"interrupted", "failed"}
             # Turn completion is only host evidence. The still-pending bus
             # events merit one bounded follow-up, never an inferred ack.

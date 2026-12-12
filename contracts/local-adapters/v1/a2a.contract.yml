@@ -1,6 +1,6 @@
 document:
   kind: local_a2a_adapter_contract
-  version: 1.0.0
+  version: 1.1.0
   status: active
   path: contracts/local-adapters/v1/a2a.contract.yml
 protocol:
@@ -25,6 +25,11 @@ invariants:
 - Cancellation cannot revoke accepted local or remote delivery; unsupported cancellation is explicit and never fabricates success
 - A caller cannot select a service, borrow operator authority, inspect another identity or introduce an arbitrary remote URL
 unsupported: [streaming, push_callbacks, file_urls, remote_discovery, autonomous_execution, public_A2A_deployment]
+errors:
+  compatibility: numeric_JSON_RPC_error_and_HTTP_status_retained_additive_error_data_only
+  data: [code, operation, acceptance, request_id, next_action]
+  safety: fixed_local_guidance_bounded_method_name_valid_original_message_UUID_only_no_body_credentials_or_foreign_task_disclosure
+  uncertainty: missing_task_or_failed_confirmation_never_proves_historical_nonacceptance
 bounds: {request_bytes: 65536, text_characters: 6000, default_page: 20, maximum_page: 100, retained_task_index: 4096}
 acceptance:
 - protocol negotiation and strict malformed-envelope rejection precede all custody effects

@@ -200,6 +200,11 @@ extensions, nonzero history, streaming, push and model execution are unsupported
 | A2A 426 | Matching lifecycle-capable headers |
 | JSON-RPC error | Supported method, version, strict parameters and retained request |
 
+MCP failures provide a safe diagnostic code, next action and original request
+UUID when known. Acceptance remains unknown after an unconfirmed response;
+inspect the bound status tool before an identical retry. Provider bodies are
+not recovery instructions, and no error grants operator authority.
+
 Use a trusted workspace and trusted participants. Neither adapter isolates hostile
 agents or stolen credentials. See [protocol details](../local-adapters.md), the
 [HTTP interface](../http-api.md) and [security](../../SECURITY.md).

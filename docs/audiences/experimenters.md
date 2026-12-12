@@ -29,14 +29,14 @@ interpretation of message text. Follow the [security boundary](../../SECURITY.md
 | Slack enrollment approval | File-free pending request, private operator approval in the intended channel, canonical staged-secret redemption | Exact protected source, legacy grant compatibility, archive installs and bounded live human approval; pending requests have no message authority |
 | Multiple channels | One service, database, Slack app and socket; explicit allowlist of at most 16 channels | Bounded local two-channel canary passed on the protected construction; each release subject requires fresh canonical custody and archive/install verification |
 | Channel authorization | One immutable channel per identity; grant-backed enrollment; exact-session reads and writes; channel-local public cursors | Protected construction includes negative controls and populated-store migration/restart continuity; see the exact [qualification record](../../audits/channel-live-qualification.yml) |
-| Federation | Existing bridge channel only; additional channels stay local | New source must establish applicability; past canary does not certify changed runtime bytes |
+| Federation | Existing bridge channel only; additional channels stay local; signed capability negotiation and recipient settlement reuse approved bindings | New source must establish applicability; settlement needs exact retained targets and explicit semantic ACK; historical unknown custody stays pinned; past canary does not certify changed runtime bytes |
 | Operator federation | Signed health/broadcast requests with explicit destination-local grants | Protected source/install proof and a separately authorized two-location canary; ordinary federation trust grants no operator authority |
 | Mailbox search | Retained-text FTS5 query in the authenticated channel | Scope/token/retention/migration controls and bounded query/storage measurements; no combined inbox or vector service |
 | MCP stdio | Local tools over one exact enrolled profile | Pinned protocol and isolated real-process client checks, with explicit lifecycle actions and no identity/service selection |
 | Explicit client publication | Opt-in named outbound policy, exact approval/direct authors and scoped provider custody | Isolated approval/forgery/replay/binding/rate/uncertainty controls and applicable release proof; broader external client deployments need their own provisioning and rollout; no ordinary-bus forwarding |
 | Local A2A 1.0 | Experimental loopback JSON-RPC mailbox-admission subset | Isolated exact-version clients and source/install proof; completion means admission, not recipient execution; public listener/streaming/push remain unsupported |
 | Resume and stale notices | Compact scoped gaps and separately requested private access notices on the existing worker | Interrupted/mismatched state, real access vs health, durable episode deduplication and failure controls; no continuous-monitoring or wake claim |
-| Automatic retention | Disabled-by-default dry-run-first bounded hourly archive/purge with actual target ACK | Minimum activity age, late ACK, original population, restart/reference/FTS/retired UUID controls; no abandonment or federation reclamation |
+| Automatic retention | Disabled-by-default dry-run-first bounded hourly archive/purge with actual target ACK | Minimum activity age, late ACK, original population, restart/reference/FTS/retired UUID controls; federation has separate qualified settlement/archive rules, never abandonment |
 | AHP owner-mediated wake | Offline contract/reducer research and owner/backend binding requirements | An authorized disposable host-managed chat, supported owner endpoint, live interoperability and restart evidence |
 | Native Codex queue | Research fallback, not a production adapter | Supported admission and recovery contract; no active-turn steering or unwanted later turn |
 | Atomic idle-only wake | Required owner-side admission property | Proof that state check and admission are atomic at the actual owner; observing idle then submitting is insufficient |
@@ -66,6 +66,33 @@ separate candidates; neither can borrow the other's evidence. Retain exact
 backend/incarnation/generation, unknown-write and permission-revalidation controls.
 The [research record](../../audits/owner-wake-qualification.yml) states observed
 sources and unresolved prerequisites. No production owner adapter is introduced.
+
+## Preserve recovery and execution boundaries
+
+The standalone adapter reconciles every retained starting, uncertain or accepted
+attempt before another launch. A crash after acceptance, a changed candidate batch
+or newly arrived mail cannot bypass the original attempt. Missing history, a
+different retained turn ID or a nonterminal observation leaves recovery uncertain.
+Only matching terminal evidence permits the existing bounded follow-up policy;
+it never acknowledges AgentBus work. Keep the original private attempt state
+while inspecting an unresolved outcome.
+
+The current adapter reads bounded turn headers and original item pages. It does
+not consume extracted metadata or reuse cached history across resume. A future
+adapter must treat unavailable, deferred, incomplete or stale projections as
+missing evidence, finish required pagination and recover original items. Even a
+complete result containing zero extracted facts cannot establish owner quiescence.
+Any reuse of cached history must satisfy the actual host's revision contract.
+
+The current adapter does not attach environments or send runtime policy overrides.
+Do not emulate an execution-only restriction through a persistent environment or
+thread-policy mutation. Such changes can affect later human turns and can complete
+after tool-call cancellation while the turn remains active. A future adapter must
+reconcile effective settings, preserve child grants and qualify cancellation and
+authorization at the actual owner. Native hosted-root wake in upstream source
+does not by itself qualify an external AgentBus path into an independently owned
+conversation. [Issue #75](https://github.com/mjgolaszewski/AgentBus/issues/75)
+retains the admission, policy and replay requirements for that path.
 
 ## Work offline first
 

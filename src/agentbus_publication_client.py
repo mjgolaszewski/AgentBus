@@ -42,8 +42,9 @@ def cli_update(ns, project, values):
         result = scoped_api(values, "/v1/publications", profile, payload,
                             publication_key=key, publication_epoch=epoch)
     except ClientError as exc:
-        raise ClientError(f"Publication request {key} was not confirmed. Inspect with agentbus update-status "
-                          f"--identity {profile['identity']} --message-id {key}; preserve its original stage. {exc}") from None
+        raise exc.with_context(f"Publication request {key} was not confirmed. Inspect with agentbus update-status "
+                               f"--identity {profile['identity']} --message-id {key}; preserve its original stage. {exc}",
+                               request_id=key) from None
     print(json.dumps(result, indent=2))
     return 0
 

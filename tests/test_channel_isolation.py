@@ -622,7 +622,8 @@ def test_authored_request_lookup_is_scoped_nonmutating_and_absence_is_unknown(ch
         assert store._db.total_changes == before
 
 
-def test_authored_federation_status_requires_retained_exact_frame_not_current_binding(channel_service):
+@pytest.mark.parametrize('transport_state,expected_ack', [('destination_accepted','unknown'), ('acknowledged','authenticated')])
+def test_authored_federation_status_requires_retained_exact_frame_not_current_binding(channel_service, transport_state, expected_ack):
     import hashlib
     from uuid import uuid4
 
@@ -636,14 +637,15 @@ def test_authored_federation_status_requires_retained_exact_frame_not_current_bi
     digest = hashlib.sha256(b'exact-retained-signed-frame').hexdigest()
     with store._lock, store._db:
         store._db.execute("UPDATE local_delivery_obligations SET federation_frame_hash=? WHERE channel='C111' AND request_id=?", (digest,key))
-        store._db.execute("INSERT INTO bridge_obligations (origin_instance_id,origin_message_id,destination_instance_id,state,payload,payload_hash,updated_at,kind) VALUES ('origin',?,'destination','acknowledged','retained',?,'now','message')", (key,'0'*64))
+        store._db.execute("INSERT INTO bridge_obligations (origin_instance_id,origin_message_id,destination_instance_id,state,payload,payload_hash,updated_at,kind) VALUES ('origin',?,'destination',?,'retained',?,'now','message')", (key,transport_state,'0'*64))
     route = f'/v1/requests/{key}/outcome'
     assert client.get(route, headers=a[1]).json()['destination_custody'] == 'unknown'
     with store._lock, store._db:
         store._db.execute('UPDATE bridge_obligations SET payload_hash=? WHERE origin_message_id=?', (digest,key))
     result = client.get(route, headers=a[1]).json()
     assert result['destination_custody'] == 'authenticated'
-    assert result['execution'] == result['semantic_acknowledgement'] == 'unknown'
+    assert result['execution'] == 'unknown'
+    assert result['semantic_acknowledgement'] == expected_ack
     assert client.get(route, headers=b[1]).json()['known'] is False
     with store._lock, store._db:
         store._db.execute('DELETE FROM local_delivery_obligations WHERE request_id=?', (key,))

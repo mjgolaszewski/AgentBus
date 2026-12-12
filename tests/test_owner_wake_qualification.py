@@ -7,7 +7,7 @@ from test_codex_wake_client import message, put
 from test_codex_wake_client import setup as setup
 
 from src import agentbus_codex_wake_client as wake
-from src.agentbus_codex_rpc_client import CodexHostRejected, TurnCompletionUncertain, TurnStartUncertain
+from src.agentbus_codex_rpc_client import CodexHostError, CodexHostRejected, TurnCompletionUncertain, TurnStartUncertain
 
 
 def test_idle_observation_does_not_supply_atomic_admission(setup, monkeypatch):
@@ -139,4 +139,119 @@ def test_reconciliation_preserves_matching_or_previously_unknown_turn(setup, mon
     assert after["last_attempt"]["candidate_ids"] == ["MESSAGE:1"]
     assert host.calls == [("find", "thread-one")]
     assert len(host.prompts) == 1
+    assert profile.get("ack_cursor", 0) == 0
+
+
+@pytest.mark.parametrize("history", ["absent", "unknown", "queued", "inProgress", "unavailable"])
+def test_accepted_crash_cannot_replay_with_unresolved_history_and_new_mail(setup, monkeypatch, history):
+    """Restart must reconcile persisted acceptance even before last_fingerprint was saved."""
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+
+    def crash_after_acceptance(*_args, **_kwargs):
+        raise RuntimeError("simulated client crash after persisted acceptance")
+
+    monkeypatch.setattr(host, "await_turn_terminal", crash_after_acceptance)
+    with pytest.raises(RuntimeError, match="simulated client crash"):
+        wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    state_path = wake._state_path(values, profile["chat_id"])
+    original = json.loads(state_path.read_text())
+    assert original["last_attempt"]["state"] == "accepted"
+    assert original["last_attempt"]["turn_id"] == "turn-one"
+    assert original["last_fingerprint"] is None
+    monkeypatch.setattr(wake, "profile_session_token", lambda _profile: "fake-session-proof")
+    monkeypatch.setattr(wake, "_worker_pid", lambda _path: 123)
+    monkeypatch.setattr(wake, "worker_running", lambda _path: True)
+    raw_state = state_path.read_bytes()
+    assert wake.status({**values, "AGENTBUS_API_TOKEN": "fake"}, identity)["reason"] == "wake_attempt_unresolved"
+    assert state_path.read_bytes() == raw_state
+    monkeypatch.setattr(wake, "_rate_result", lambda _state: None)
+
+    for cursor in (2, 3):
+        put(path, profile, message(cursor))
+        replacement = type(host)()
+        if history == "unavailable":
+            def unavailable(thread_id, _attempt_id):
+                replacement.calls.append(("find", thread_id))
+                raise CodexHostError("history is unavailable")
+            monkeypatch.setattr(replacement, "find_attempt", unavailable)
+        else:
+            replacement.found = None if history == "absent" else ("turn-one", history)
+        result = wake.run_once(values, identity, live=True, host_factory=lambda: replacement)
+        after = json.loads(state_path.read_text())
+        assert result["status"] == "uncertain"
+        for field in ("attempt_id", "turn_id", "candidate_ids", "fingerprint", "wake_epoch", "observed_at"):
+            assert after["last_attempt"][field] == original["last_attempt"][field]
+        assert after["last_attempt"]["state"] in {"accepted", "uncertain"}
+        assert after["wake_intent"]["candidate_ids"] == ["MESSAGE:1"]
+        for field in ("wake_epoch", "wake_history", "same_fingerprint_retries"):
+            assert after[field] == original[field]
+        assert replacement.calls == [("find", "thread-one")]
+        assert not replacement.prompts
+    assert len(host.prompts) == 1
+    assert profile.get("ack_cursor", 0) == 0
+
+
+@pytest.mark.parametrize("history", ["unknown", "inProgress"])
+def test_recovered_nonterminal_start_cannot_fall_through_to_new_mail(setup, monkeypatch, history):
+    """Discovering an accepted turn is insufficient evidence to admit another one."""
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    host.failure = TurnStartUncertain("start response lost")
+    assert wake.run_once(values, identity, live=True, host_factory=lambda: host)["status"] == "uncertain"
+    state_path = wake._state_path(values, profile["chat_id"])
+    original = json.loads(state_path.read_text())
+    assert original["last_attempt"]["turn_id"] is None
+    monkeypatch.setattr(wake, "_rate_result", lambda _state: None)
+
+    for cursor in (2, 3):
+        put(path, profile, message(cursor))
+        replacement = type(host)()
+        replacement.found = ("recovered-turn", history)
+        result = wake.run_once(values, identity, live=True, host_factory=lambda: replacement)
+        after = json.loads(state_path.read_text())
+        assert result["status"] == "uncertain"
+        assert after["last_attempt"]["attempt_id"] == original["last_attempt"]["attempt_id"]
+        assert after["last_attempt"]["turn_id"] == "recovered-turn"
+        assert after["last_attempt"]["candidate_ids"] == ["MESSAGE:1"]
+        assert after["wake_intent"]["candidate_ids"] == ["MESSAGE:1"]
+        assert after["wake_epoch"] == original["wake_epoch"]
+        assert after["wake_history"] == [original["last_attempt"]["observed_at"]]
+        assert replacement.calls == [("find", "thread-one")]
+        assert not replacement.prompts
+    assert len(host.prompts) == 1
+    assert profile.get("ack_cursor", 0) == 0
+
+
+def test_accepted_crash_recovers_terminal_before_one_bounded_followup(setup, monkeypatch):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+
+    def crash_after_acceptance(*_args, **_kwargs):
+        raise RuntimeError("simulated client crash after persisted acceptance")
+
+    monkeypatch.setattr(host, "await_turn_terminal", crash_after_acceptance)
+    with pytest.raises(RuntimeError, match="simulated client crash"):
+        wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    state_path = wake._state_path(values, profile["chat_id"])
+    original = json.loads(state_path.read_text())
+    replacement = type(host)()
+    replacement.found = ("turn-one", "completed")
+    monkeypatch.setattr(wake, "_rate_result", lambda _state: None)
+    recovered = wake.run_once(values, identity, live=True, host_factory=lambda: replacement)
+    after = json.loads(state_path.read_text())
+    assert recovered["status"] == "already_woken"
+    assert after["last_attempt"]["attempt_id"] == original["last_attempt"]["attempt_id"]
+    assert after["last_attempt"]["state"] == "completed"
+    assert replacement.calls == [("find", "thread-one")]
+    assert not replacement.prompts
+    assert wake.run_once(values, identity, live=True, host_factory=lambda: replacement)["status"] == "turn_completed"
+    assert wake.run_once(values, identity, live=True, host_factory=lambda: replacement)["status"] == "pending_after_followup"
+    assert len(host.prompts) == len(replacement.prompts) == 1
     assert profile.get("ack_cursor", 0) == 0

@@ -265,8 +265,9 @@ p16_addendum:
   decision: Issue75 remains open; installed owners remain notification-only. No owner writer-lock, credential, host-mode
     or wake-preference change.
 
-p19_addendum:
+prior_recovery_candidate_2026_12_07:
   observed_at_utc: '2026-12-07'
+  historical_scope: Unmerged PR131 originally used P19; released federation P19 is a separate phase. This evidence is prior-subject only.
   construction_base: 37a2db6279e91783fb49a59986770be16274d935
   normative_authority: https://github.com/mjgolaszewski/AgentBus/issues/75
   research_archive: https://github.com/mjgolaszewski/AgentBus/issues/128
@@ -331,3 +332,53 @@ p19_addendum:
     - No new authenticated owner, backend, generation or atomic idle admission proof.
     - No automatic replay authorization from source correlation fields or queue acceptance.
   decision: Continue native-mailbox research; native queue requires independent qualification and production wake remains blocked.
+
+p20_addendum:
+  observed_at_utc: '2026-12-12'
+  construction_base: e9f62f7878544068f3d82edd9d8428ae5053b56a
+  predecessor:
+    phase: P19
+    predicate: phase_closed
+    conclusion: success
+    release: v0.15.0
+    source: https://github.com/mjgolaszewski/AgentBus/actions/runs/48938653324/artifacts/16602105166
+    truth_sha256: 1d5c831ac1f5c4b3d9dc33472a62d731acf0c1aef5b1005f3e377b5073fb1366
+    applicability: Released federation predecessor only; no transfer to the P20 candidate.
+  normative_authority: https://github.com/mjgolaszewski/AgentBus/issues/75
+  prior_pr_proof:
+    head: d71b49939fcffa8ab5178993ed14737265c41858
+    tree: d2de039af971594f3ff6ed84f7bf0420338be11d
+    predicate: pull_request_progress_valid
+    source: https://github.com/mjgolaszewski/AgentBus/actions/runs/47927830605
+    applicability: Historical pre-integration recovery candidate; P20 requires fresh exact-subject proof.
+  actual_adapter_scope:
+    - Existing RPCs read bounded turn summaries and original item pages; malformed data raises a host error and a bounded no-match remains inconclusive.
+    - No environment attachment, runtime policy overrides, extracted-metadata reads, output deferral or cross-resume history cache exists in this adapter.
+    - Every persisted unresolved attempt must be reconciled independently of candidate fingerprint; matching nonterminal history cannot fall through to a new launch.
+    - Preserve original attempt identity, retained turn, candidate batch, epoch and acknowledgement; matching terminal evidence only unlocks existing bounded recovery policy.
+  reproduced_gap:
+    cases:
+      - A crash after accepted state persistence leaves the completion fingerprint absent; prior code skipped history and launched another turn.
+      - No-match or unknown accepted history followed by new mail bypassed the same-fingerprint branch and replaced the original attempt.
+      - Starting or uncertain attempts resolving to a nonterminal turn could also fall through when the candidate batch changed.
+    evidence_class: Disposable local state and inert fake host; no live owner or provider connection.
+    evidence: tests/test_owner_wake_qualification.py
+  future_adapter_constraints:
+    upstream_source: 75c7d2613f3473b35b72bd0aae2ab3725563f72f
+    evidence_class: Primary source and authored regression coverage inspected; upstream tests and installed runtimes not executed.
+    persistent_environment:
+      source: https://github.com/openai/codex/commit/6ee6193ecb0bd3fc4ed7175c17c8aeee36298a4c
+      requirement: Environment attachment changes current and future selections and may complete after tool cancellation; it cannot implement execution-only wake restrictions. Reconcile effective policy and preserve child grants.
+    history_projection:
+      source: https://github.com/openai/codex/commit/342ed2d7056a53e9788f3badb9be21beb825b0d9
+      requirement: Null metadata, unavailable turns, unfinished cursors, extraction gaps and stale projections require original-item recovery; zero extracted facts cannot establish no accepted work.
+    history_revision:
+      source: https://github.com/openai/codex/commit/5fdd47d46090cf95a551b93382718a9cf9d6afc2
+      requirement: Cache reuse needs three non-null equal revisions before reads, from resume, and after reads/resume/continuations, with fresh headers and unchanged ordered turn identities/options; this is not an admission revision.
+    deferred_output:
+      source: https://github.com/openai/codex/commit/f3de87a2ab0c1f90c235aa32793ffb1e94140389
+      requirement: A successful original-item read may still defer output or images; omit output deferral for required saved output and retain bounded-preview limitations.
+    native_wake:
+      source: https://github.com/openai/codex/commit/09b89d53da91d1fc6705e469441caa81d4181064
+      requirement: Hosted-root native wake exists in source; it does not establish authenticated predecessor/grant/policy-fenced AgentBus admission into an independently owned host.
+  decision: Repair existing deterministic recovery and preserve notification-only fallback; no new RPC surface, live wake, owner takeover, release or deployment is supplied by this phase.

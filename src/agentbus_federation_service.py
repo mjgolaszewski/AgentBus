@@ -102,6 +102,8 @@ class FederationStore:
                 self._db.execute("ALTER TABLE bridge_obligations ADD COLUMN payload TEXT NOT NULL DEFAULT ''")
             if "kind" not in columns:
                 self._db.execute("ALTER TABLE bridge_obligations ADD COLUMN kind TEXT NOT NULL DEFAULT 'message'")
+            if 'recovery_requested' not in columns:
+                self._db.execute('ALTER TABLE bridge_obligations ADD COLUMN recovery_requested INTEGER NOT NULL DEFAULT 0')
             # Older installations persisted receipt frames without a frame-kind
             # column. Recover that distinction before the worker projects them
             # into the new retry policy. Repeat this scan on every construction so
@@ -115,13 +117,20 @@ class FederationStore:
                 try:
                     frame = json.loads(row["payload"])
                     is_receipt = _looks_like_signed_receipt_frame(frame)
+                    operator_kind = (frame.get('kind') if isinstance(frame, dict)
+                        and frame.get('agentbus_federation') == 4
+                        and frame.get('kind') in {'operator_request', 'operator_result'}
+                        and all(frame.get(key) == row[key] for key in (
+                            'origin_instance_id', 'origin_message_id', 'destination_instance_id'))
+                        and _looks_like_signed_receipt_frame({**frame, 'agentbus_federation': 1, 'kind': 'receipt'}) else None)
                 except (RecursionError, TypeError, ValueError):
                     is_receipt = False
-                if is_receipt:
+                    operator_kind = None
+                if is_receipt or operator_kind:
                     self._db.execute(
-                        "UPDATE bridge_obligations SET kind='receipt' WHERE origin_instance_id=? "
+                        "UPDATE bridge_obligations SET kind=? WHERE origin_instance_id=? "
                         "AND origin_message_id=? AND destination_instance_id=?",
-                        (row["origin_instance_id"], row["origin_message_id"],
+                        (operator_kind or 'receipt', row["origin_instance_id"], row["origin_message_id"],
                          row["destination_instance_id"]),
                     )
             if "provider_ref" not in columns:
@@ -157,6 +166,10 @@ class FederationStore:
                 origin_instance_id TEXT NOT NULL, origin_message_id TEXT NOT NULL,
                 payload TEXT NOT NULL, payload_hash TEXT NOT NULL,
                 PRIMARY KEY(origin_instance_id, origin_message_id))""")
+            inbound_columns = {row['name'] for row in self._db.execute('PRAGMA table_info(federated_messages)')}
+            if 'kind' not in inbound_columns:
+                self._db.execute("ALTER TABLE federated_messages ADD COLUMN kind TEXT NOT NULL DEFAULT 'message'")
+            self._db.execute('CREATE INDEX IF NOT EXISTS federation_inbound_kind_age ON federated_messages(kind,received_at)')
             self._db.execute('''CREATE TABLE IF NOT EXISTS federation_inbox_projection (
                 origin_instance_id TEXT NOT NULL, origin_message_id TEXT NOT NULL,
                 destination_instance_id TEXT NOT NULL, cursor INTEGER NOT NULL UNIQUE,
@@ -188,7 +201,7 @@ class FederationStore:
         _check_id(destination_instance_id, INSTANCE_RE, "destination instance")
         if not isinstance(origin_message_id, str) or not 1 <= len(origin_message_id) <= 128:
             raise ValueError("invalid federation origin message")
-        if kind not in {"message", "receipt", "directory"}:
+        if kind not in {"message", "receipt", "directory", "settlement", "capability", "operator_request", "operator_result"}:
             raise ValueError("invalid federation frame kind")
         raw = payload.encode() if isinstance(payload, str) else payload
         if not isinstance(raw, bytes) or not raw or len(raw) > MAX_PAYLOAD:
@@ -224,9 +237,12 @@ class FederationStore:
             if obligation and obligation['payload_hash'] != digest:
                 raise ValueError('conflicting federation payload for obligation')
             if origin is None:
-                self._custody_capacity('federation_origin_messages')
+                self._custody_capacity('federation_origin_messages', recovery=kind in {'receipt', 'settlement'})
             if obligation is None:
-                self._custody_capacity('bridge_obligations')
+                self._custody_capacity('bridge_obligations', recovery=kind in {'receipt', 'settlement'})
+            if kind in {'settlement', 'capability', 'operator_request', 'operator_result'}:
+                from src.agentbus_federation_retirement_service import protect_custody_version
+                protect_custody_version(self._db)
             self._db.execute('INSERT OR IGNORE INTO federation_origin_messages VALUES (?, ?, ?, ?)',
                              (origin_instance_id, origin_message_id, local, local_hash))
             existing = self._db.execute('SELECT payload_hash FROM federation_origin_messages WHERE origin_instance_id=? AND origin_message_id=?',
@@ -280,7 +296,14 @@ class FederationStore:
             rows = {table: self._db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0]
                     for table in ('bridge_obligations', 'federation_origin_messages',
                                   'federated_messages', 'federation_inbox_projection')}
+            from src.agentbus_federation_retirement_service import MAX_BYTES, MAX_ROWS
+            archived = [self._db.execute(f'SELECT count(*),coalesce(sum(length(payload)),0) FROM {table}').fetchone()
+                        for table in ('federation_retired_obligations', 'federation_retired_inbound')]
+            archive = (sum(row[0] for row in archived), sum(row[1] for row in archived))
             return {'per_table_limit': self.custody_row_limit, 'rows': rows,
+                    'replay_archive': {'rows': archive[0], 'row_limit': MAX_ROWS,
+                                      'compressed_bytes': archive[1], 'compressed_byte_limit': MAX_BYTES},
+                    'recovery_reserved_rows': min(32, self.custody_row_limit // 16),
                     'remaining': {table:max(0, self.custody_row_limit - count) for table,count in rows.items()},
                     'approaching_limit': [table for table,count in rows.items()
                                           if count * 5 >= self.custody_row_limit * 4],
@@ -291,10 +314,11 @@ class FederationStore:
         if not self._db.in_transaction:
             self._db.execute('BEGIN IMMEDIATE')
 
-    def _custody_capacity(self, table: str) -> None:
+    def _custody_capacity(self, table: str, *, recovery: bool = True) -> None:
         if table not in {'bridge_obligations', 'federation_origin_messages', 'federated_messages', 'federation_inbox_projection'}:
             raise ValueError('invalid custody table')
-        if self._db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0] >= self.custody_row_limit:
+        reserve = 0 if recovery else min(32, self.custody_row_limit // 16)
+        if self._db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0] >= self.custody_row_limit - reserve:
             raise CustodyCapacityError('federation custody capacity requires operator archival')
 
     def transition(self, origin_instance_id: str, origin_message_id: str,
@@ -340,8 +364,10 @@ class FederationStore:
 
     def accept_destination(self, *, origin_instance_id: str, publisher_id: str,
                            origin_message_id: str, destination_instance_id: str,
-                           payload: bytes | str) -> dict[str, Any]:
+                           payload: bytes | str, kind: str = 'message') -> dict[str, Any]:
         """Persist one authenticated destination message exactly once."""
+        if kind not in {'message', 'operator_request', 'operator_result'}:
+            raise ValueError('Unsupported inbound federation kind')
         if not self.verify_origin(origin_instance_id=origin_instance_id,
                                   publisher_id=publisher_id):
             raise ValueError("untrusted federation origin publisher")
@@ -359,18 +385,27 @@ class FederationStore:
             raise ValueError("invalid federation origin message")
         with self._lock, self._db:
             self._custody_writer()
+            from src.agentbus_federation_retirement_service import retired_inbound
+            retired = retired_inbound(self._db, origin_instance_id, origin_message_id, destination_instance_id)
+            if retired is not None:
+                if retired['payload_hash'] != digest:
+                    raise ValueError('conflicting retired destination federation payload')
+                return retired
             existing = self._db.execute('''SELECT payload_hash FROM federated_messages
                 WHERE origin_instance_id=? AND origin_message_id=? AND destination_instance_id=?''',
                 (origin_instance_id, origin_message_id, destination_instance_id)).fetchone()
             if existing is None:
                 self._custody_capacity('federated_messages')
+            if kind != 'message':
+                from src.agentbus_federation_retirement_service import protect_custody_version
+                protect_custody_version(self._db)
             self._db.execute(
                 """INSERT OR IGNORE INTO federated_messages
                 (origin_instance_id, origin_message_id, destination_instance_id,
-                 payload, payload_hash, received_at)
-                VALUES (?, ?, ?, ?, ?, ?)""",
+                 payload, payload_hash, received_at, kind)
+                VALUES (?, ?, ?, ?, ?, ?, ?)""",
                 (origin_instance_id, origin_message_id, destination_instance_id,
-                 encoded, digest, _now()),
+                 encoded, digest, _now(), kind),
             )
             row = self._db.execute(
                 """SELECT * FROM federated_messages
@@ -660,17 +695,28 @@ class FederationStore:
         with self._lock:
             rows = self._db.execute("""SELECT * FROM bridge_obligations
                 WHERE state IN ('origin_accepted','submitted','uncertain')
-                AND (kind IN ('message', 'directory') OR (kind = 'receipt' AND state IN ('origin_accepted', 'uncertain')))
+                AND (kind IN ('message', 'directory', 'settlement', 'capability', 'operator_request', 'operator_result')
+                    OR (kind='receipt' AND (state IN ('origin_accepted','uncertain') OR recovery_requested=1)))
                 AND attempts < ? AND next_attempt_at <= ? AND (? = 0 OR attempts = 0)
                 ORDER BY updated_at LIMIT ?""",
                 (max_attempts, now, unattempted_only, limit)).fetchall()
         return [dict(row) for row in rows]
 
+    def request_receipt_recovery(self, origin, message, destination, *, now, max_attempts):
+        with self._lock, self._db:
+            from src.agentbus_federation_retirement_service import protect_custody_version
+            changed = self._db.execute("UPDATE bridge_obligations SET recovery_requested=1 "
+                "WHERE origin_instance_id=? AND origin_message_id=? AND destination_instance_id=? "
+                "AND kind='receipt' AND state='submitted' AND recovery_requested=0 AND attempts<? AND next_attempt_at<=?",
+                (origin, message, destination, max_attempts, now)).rowcount
+            if changed:
+                protect_custody_version(self._db)
+
     def reserve_submission(self, origin: str, message: str, destination: str, *,
                            now: float, delay: float, max_attempts: int) -> bool:
         with self._lock, self._db:
             result = self._db.execute("""UPDATE bridge_obligations
-                SET state='uncertain', attempts=attempts+1, next_attempt_at=?, updated_at=?
+                SET state='uncertain', attempts=attempts+1, next_attempt_at=?, updated_at=?, recovery_requested=0
                 WHERE origin_instance_id=? AND origin_message_id=? AND destination_instance_id=?
                 AND state IN ('origin_accepted','submitted','uncertain')
                 AND attempts < ? AND next_attempt_at <= ?""",

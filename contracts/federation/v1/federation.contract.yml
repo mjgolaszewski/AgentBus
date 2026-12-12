@@ -1,7 +1,7 @@
 document:
   kind: agentbus_federation_contract
   id: agentbus-federation-v1
-  version: 1.2.0
+  version: 1.3.0
   status: active
   path: contracts/federation/v1/federation.contract.yml
   source: https://github.com/mjgolaszewski/AgentBus/issues/48
@@ -34,6 +34,11 @@ invariants:
   - {id: FB-INV-012, rule: "A complete directory snapshot is bounded, validated before atomic commit, and revisioned monotonically per origin across routes; malformed input, duplicate routes, conflicting revisions, and stale snapshots cannot purge valid entries. Missing routes withdraw only on a complete newer snapshot. Gaps retain last valid metadata, block delta promotion, and clear only through a complete snapshot at or beyond the observed gap revision. Stale results retain the decoded directory schema. Complete owner snapshots contain only current or withdrawn entries; an explicit non-active registration cannot be current. The metadata limit retains compact JSON encoding compatibility. Directory allocation is bounded to 1024 retained routes per origin (including withdrawal tombstones) and 65 origins; capacity rejects new allocation atomically, preserves existing updates and replay, and never deletes history to make space."}
 
 primitives:
+  recovery_diagnostic:
+    identity: operation_plus_registered_safe_code
+    owner: client_transport
+    direct_HTTP: existing_status_and_detail_retained_explicit_rejections_add_fixed_Recovery_Action_and_unknown_Acceptance_headers_no_arbitrary_upstream_text
+    semantics: Error output supplies bounded recovery guidance without echoing arbitrary provider bodies. Mutation failure preserves original staged UUID, digest, epoch and exact profile. HTTP failure alone does not establish historical nonacceptance. Publication authorization remains distinct from ordinary enrollment; unknown and foreign receipts remain non-disclosing. Recovery never grants reenrollment, credential sharing, automatic retry or capacity escalation.
   local_message: {identity: origin_instance_id_plus_origin_message_id, owner: local_store}
   bridge_obligation: {identity: origin_instance_id_plus_origin_message_id_plus_destination_instance, states: [origin_accepted, submitted, uncertain, provider_blocked, destination_accepted, acknowledged], owner: local_store}
   directory_revision: {identity: origin_instance_id_plus_monotonic_revision, states: [absent, snapshotting, current, stale, gap, resync_required, withdrawn], owner: local_store}
@@ -42,6 +47,31 @@ primitives:
   execution_correlation: {identity: wake_intent_id_plus_turn_id, owner: conversation_host}
 
 contracts:
+  recipient_settlement:
+    version: 5
+    peer_approval: automatic_signed_capability_exchange_using_existing_approved_publisher_channel_and_key_bindings
+    transport: signed_settlement_frame_on_existing_provider_and_worker
+    identity: authenticated_origin_destination_original_message_payload_hash_and_signing_generation
+    producer: negotiated_peer_with_nonempty_snapshot_captured_at_first_authenticated_projection_and_all_targets_handled_with_explicit_semantic_ack
+    consumer: original_origin_obligation_with_matching_payload_hash
+    transition: destination_accepted_then_acknowledged
+    provenance: projection_remains_legacy_for_host_wake_exclusion_and_never_claims_local_session_or_human_authorship
+    uncertainty: older_peers_missing_snapshots_unhandled_expired_or_unknown_targets_remain_pinned
+    retries: deterministic_settlement_identity_and_retained_replay_archive_no_new_work_submission
+    receipt_recovery: authenticated_duplicate_original_carrier_may_request_same_receipt_identity_after_cooldown_with_existing_attempt_and_provider_budgets_no_business_replay
+    compatibility: existing_message_directory_and_operator_frames_unchanged_legacy_peer_coordination_retained_without_claiming_settlement
+    upgrade: custodian_software_rollout_only_no_new_tokens_grants_reenrollment_or_agent_settlement_command
+    capability_revalidation: peer_and_local_signing_generation_plus_existing_channel_scope_invalidate_cached_negotiation
+  housekeeping_retirement:
+    minimum_age_seconds: 1209600
+    messages: explicit_recipient_semantic_ack_required
+    directory_settlement_and_operator_frames: authenticated_destination_acceptance_required_control_read_receipts_remain_separate
+    receipts: definite_provider_submission_with_retained_provider_reference_no_receipt_of_receipt
+    preservation: exact_payload_hash_original_state_and_replay_identity_retained_in_bounded_archive
+    references: exact_submitted_local_frame_bindings_remain_resolvable_through_verified_archive_unresolved_or_conflicting_references_pin
+    inbound: all_retained_targets_semantically_acknowledged_and_origin_accepted_settlement_plus_14_day_floor_verified_replay_archive_preserves_parent_lookup
+    exclusions: uncertain_records_missing_original_target_populations_and_unprojected_inbound_protocol_records_remain_pinned
+    capacity: reserve_up_to_32_existing_slots_for_receipt_and_settlement_admission_without_increasing_total_limit
   ordinary_local_custody:
     version: 1
     request_capability: X-AgentBus-Delivery-Version_1
@@ -111,7 +141,7 @@ contracts:
     payload_bytes_per_row: 48000
     exhaustion: reject_new_allocation_without_deletion_or_false_acceptance
     existing_rows: preserve_exact_retry_receipts_and_state_recovery_even_if_legacy_over_capacity
-    archive: operator_owned_no_automatic_pruning
+    archive: operator_owned_opt_in_bounded_qualified_retirement_preserves_replay_unknown_custody_pinned
     exclusions: not_a_global_sqlite_disk_quota_or_provider_retention_guarantee
   destination_acceptance: {requires: [authenticated_origin, valid_route, schema_valid_payload, deduplicated_persistence], provider_receipt_is_not_acceptance: true}
   inbox_projection:

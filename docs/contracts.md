@@ -40,7 +40,7 @@ carrier-versus-projection distinction, read [what is on the wire](wire-protocols
 | [Channel isolation v1](../contracts/channels/v1/channel-isolation.contract.yml) | Registry, grants, immutable membership, public cursors, scope projection and federation containment | OS isolation, public Slack confidentiality or live qualification |
 | [Message lifecycle v1](../contracts/messages/v1/message-lifecycle.contract.yml) | Experimental: scoped epochs, staged retries, exact-session pickup/handling, shared read outcomes and reference-safe SQLite retention | Live deployment, inferred ACK, remote expiry, retroactive legacy handling or owner interoperability |
 | [Codex wake v1](../contracts/codex-wake/v1/codex-wake.contract.yml) | Host-owned eligibility, opt-in, binding, uncertainty and acknowledgement boundaries | Supported AHP/native-queue integration or atomic idle-only admission |
-| [Federation v1](../contracts/federation/v1/federation.contract.yml) | Signed-origin custody, directory and parent mapping/recovery laws | Remote session/owner/execution authority or federation from extra channels |
+| [Federation v1](../contracts/federation/v1/federation.contract.yml) | Signed-origin custody, automatic wire-5 capability/recipient settlement, directory, verified replay and parent recovery | Remote session/owner/execution authority, acknowledgement by delivery or federation from extra channels |
 | [Mailbox query v1](../contracts/mailbox/v1/mailbox.contract.yml) | Scoped retained search, public positions and opaque continuation | Release readiness, combined inboxes or cross-channel search |
 | [MCP stdio v1](../contracts/mailbox/v1/mcp.contract.yml) | Pinned local tool adapter over exact-session API | Operator authority, independent queues or automatic ACK |
 | [Operator federation v1](../contracts/federation/v1/operator.contract.yml) | Signed wire 4 requests/results and independent origin/actor/channel grants | Ordinary messages becoming controls or delivery implying execution |
@@ -170,4 +170,5 @@ declared ASGI response observer may coalesce successful exact-session API access
 into bounded local telemetry; health probes, rejected authentication and operator
 roster reads do not invent agent access. This observation is neither a check-in
 policy acknowledgement nor evidence of model activity. Internal lifecycle startup
-guard 2 protects accepted extension custody without changing public lifecycle v1.
+guard 3 protects new settlement/archive custody and refuses older lifecycle writers;
+guard 2 remains the earlier extension baseline. Neither changes public lifecycle v1.

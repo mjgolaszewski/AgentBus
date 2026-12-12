@@ -1,0 +1,57 @@
+document:
+  kind: execution_phase_plan
+  name: Phase 20 Plan
+  id: agentbus-phase-20-plan
+  version: 1.0.0
+  generated_at_utc: '2026-12-12T00:00:00Z'
+  status: completed
+  path: plans/phase-20-plan.yml
+phase:
+  id: P20
+  build_block: owner_wake_recovery_identity
+  planner: codex
+  date: '2026-12-12'
+  scope_source:
+  - AGENTS.yml
+  - plans/product-spec.yml
+  - plans/build-plan.yml
+  - plans/phase-ledger.yml
+  - MEMORY.yml
+delivery_contract:
+  tightly_scoped_deliverables:
+  - Fence unresolved accepted attempts across restart and new candidates
+  - Preserve retained turn identity and qualify recovery evidence boundaries
+  parallelizable_workstreams:
+  - id: P20-WS1
+    name: exact_turn_recovery
+  - id: P20-WS2
+    name: recovery_evidence_qualification
+  hard_dependencies:
+  - P19 phase_closed at e9f62f7878544068f3d82edd9d8428ae5053b56a; run48938653324/1 artifact16602105166; immutable0.15.0
+  docker_first_local_runtime: repo_native_validation_and_governance_commands
+  completeness_standard: full_completeness_for_declared_scope
+scope_lock:
+- order: 1
+  statement: Existing client bounded context/client layer; command-side retained wake reconciliation in src/agentbus_codex_wake_client.py
+    under agentbus_host_adapter and agentbus.codex-wake-binding.v1.
+- order: 2
+  statement: Fence every unresolved accepted attempt before changed candidates can authorize a new launch, including
+    restart after accepted state is persisted and absent or nonterminal history; retain original attempt, known
+    turn and candidate batch.
+- order: 3
+  statement: tests/test_owner_wake_qualification.py owns restart, changed-candidate, history and identity controls;
+    retain matching and previously unknown turn recovery and existing wake/RPC/intent coverage.
+- order: 4
+  statement: Preserve released federation P19 and v0.15.0; synchronize P20 catalogs, active ledger and MEMORY. Retain
+    existing CW-INV-005 and CW-PO-03/CW-PO-18; generated governance remains canonically reconciled.
+- order: 5
+  statement: No environment-attach or extracted-metadata API consumer exists. Record future owner/backend/transport-generation/thread
+    binding and untrusted-metadata constraints only; no new adapter or RPC surface.
+- order: 6
+  statement: 'Forbidden: live owner/service/provider requests, owner takeover, model inference, credentials/configuration
+    changes, release/deployment, installed BCF runtime/schema edits or production owner-wake qualification.'
+verification_plan:
+- make governance-validate
+- make test
+- make contract-test
+- make release-check

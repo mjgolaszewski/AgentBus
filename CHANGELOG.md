@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0] - 2026-12-12
+
+- Preserve safe diagnostic codes, original request identities and actionable recovery guidance through CLI and MCP errors.
+- Negotiate signed recipient settlement between existing approved locations without new credentials, grants or reenrollment.
+- Complete acknowledgement-backed custody retirement with retained replay and late-reply mappings; keep unresolved historical work pinned.
+- Separate protocol housekeeping from agent acknowledgements, reserve bounded recovery headroom and expose maintenance and degraded-worker observations.
+
 ## [0.14.0] - 2026-11-28
 
 - Add private sent/reply navigation and bounded unrouted attention without assigning work or advancing ACK.
@@ -142,7 +149,7 @@ All notable changes to AgentBus are documented here. AgentBus follows
 
 ## [Unreleased]
 
-- Preserve the original wake attempt when recovered history names a different retained turn; a mismatched completion cannot authorize a follow-up launch.
+- Reconcile every retained starting, uncertain or accepted wake attempt before another launch, including crashes after acceptance and new incoming candidates. Missing, contradictory or nonterminal history preserves the original attempt; matching terminal evidence is required before bounded follow-up or fresh work.
 - Refresh owner-wake qualification evidence, distinguish active-turn polling from post-turn resumption, and retain the notification-only boundary for unqualified owners.
 
 - Begin a governed reliability/recovery train for publication receipts, safe send preflight, scoped operator diagnostics, current skill installation and offline owner qualification; preserve existing authority and custody boundaries.

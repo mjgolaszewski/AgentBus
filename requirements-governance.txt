@@ -3,6 +3,7 @@ certifi==2026.10.19
 cryptography==50.0.2
 cyclonedx-bom==7.4.0
 fastapi==0.141.1
+filelock==4.3.0
 httpx==0.28.1
 jsonschema==4.26.0
 mypy==2.3.1

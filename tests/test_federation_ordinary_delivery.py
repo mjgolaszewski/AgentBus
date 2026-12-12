@@ -316,6 +316,53 @@ def test_versioned_duplex_reply_maps_origin_parent_not_foreign_cursor(pair):
     assert stores['home'].federation.obligation('home', root_key, 'remote')['state'] != 'acknowledged'
 
 
+def test_late_versioned_reply_uses_verified_retired_outbound_parent(pair):
+    import hashlib
+
+    from test_federation_bridge import negotiate
+
+    from src.agentbus_federation_retirement_service import FederationRetirement
+    from src.agentbus_federation_wire_service import canonical, encode_frame
+
+    bridges, stores, providers, events = ordinary_network(pair)
+    negotiate(bridges, providers)
+    owner_store = stores['home']
+    owner_store.channels.configure((CHANNEL,))
+    owner_store.participation.initialize_default_policy()
+    route, secret = 'home:agentbus:sender', 'late-parent-owner-secret'.ljust(40, 'x')
+    grant = owner_store.channels.issue_grant(channel=CHANNEL, repo='agentbus', route=route, actor='operator')
+    _, session, revision = owner_store.channels.enroll(grant, repo='agentbus', route=route,
+        display_name='sender', session_secret=secret)
+    owner_store.participation.acknowledge_policy(session, secret, revision)
+    principal = owner_store.channels.principal(secret, route)
+    root_key, root = accept_remote(bridges, stores)
+    asyncio.run(bridges['home'].submit_once())
+    root_event = next(e for e in events if json.loads(e['text'])['origin_message_id'] == root_key)
+    bridges['remote'].receive(root_event)
+    remote_root = stores['remote'].read(CHANNEL).messages[-1]
+    original = json.loads(root_event['text'])
+    evidence = canonical({'origin': 'home', 'message': root_key, 'destination': 'remote',
+        'payload_hash': hashlib.sha256(original['payload'].encode()).hexdigest(),
+        'disposition': 'all_retained_targets_semantically_acknowledged'})
+    key = 'settlement-' + hashlib.sha256(evidence.encode()).hexdigest()
+    proof = encode_frame(bridges['remote'].identity, 'settlement', key, 'home', evidence, version=5)
+    bridges['home'].receive({'text': proof, 'publisher_id': 'remote-publisher', 'ts': '99.000001'})
+    stores['home']._db.execute("UPDATE bridge_obligations SET updated_at='2020-01-01T00:00:00+00:00' WHERE origin_message_id=?", (root_key,))
+    stores['home']._db.commit()
+    owner = FederationRetirement(stores['home']._db)
+    plan = owner.preview(now=1_700_000_000)
+    assert any(item['origin_message_id'] == root_key for item in plan['eligible'])
+    owner.apply(plan)
+    assert stores['home'].federation.obligation('home', root_key, 'remote')['retired']
+    receipt = owner_store.lifecycle.request_outcome(principal, root_key)
+    assert receipt['semantic_acknowledgement'] == 'authenticated' and receipt['execution'] == 'unknown'
+    reply_key, _ = accept_reply(stores['remote'], bridges['remote'], remote_root, 'remote:agentbus:receiver')
+    asyncio.run(bridges['remote'].submit_once())
+    reply_event = next(e for e in events if json.loads(e['text'])['origin_message_id'] == reply_key)
+    bridges['home'].receive(reply_event)
+    assert stores['home'].read(CHANNEL).messages[-1].reply_to_cursor == root.cursor
+
+
 def test_unobserved_local_parent_retains_remote_reply_without_receipt_until_recovery(pair):
     from src.agentbus_federation_inbox_service import InboxProjectionError
     bridges, stores, providers, events = ordinary_network(pair)

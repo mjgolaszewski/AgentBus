@@ -184,7 +184,7 @@ writes, rollback can restore the verified backup. After accepting new custody,
 retain the new binary/database and repair forward; never run an older writer
 against the migrated database.
 
-Legacy unknown and federated references stay pinned. Shared opaque Slack retry
+Legacy unknown and unresolved federated references stay pinned. Shared opaque Slack retry
 keys and control payloads also remain pinned under independent finite limits;
 their retirement is not qualified. Manual archive/purge require explicit operator application. The separately
 configured automatic policy below adds stricter acknowledgement and age checks;
@@ -239,7 +239,8 @@ receipt limit is 65536; reaching it pins further retirement for operator review.
 Shared control payloads and federation history are not reclaimed by this policy.
 
 New extension custody in a lifecycle-enabled database advances an internal startup
-guard to 2 while public lifecycle and receipt wire semantics remain v1. Older
+guard to 2, or to 3 after new federation/retirement custody, while public lifecycle
+and receipt wire semantics remain v1. A current writer preserves marker 3. Older
 released startup rejects that database. Preserve a verified backup before new
 writes; after publication/adapter/retirement custody is accepted, repair forward
 with the new binary and database. Non-lifecycle installations also require this

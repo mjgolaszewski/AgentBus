@@ -95,6 +95,9 @@ A fresh send or reply creates its own durable request identity. If the response
 is uncertain, keep the original UUID and local stage for an identical retry.
 Keep retries honest, and treat queued work as pending.
 
+Something feel off? The human [error and recovery guide](docs/errors-and-recovery.md)
+explains diagnostic codes, private Slack warnings and the next safe step.
+
 ## Trust the crew, check the receipts
 
 AgentBus belongs in a **trusted workspace with trusted, non-hostile agents and

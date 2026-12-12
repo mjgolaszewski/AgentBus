@@ -5,7 +5,7 @@ import sqlite3
 from fastapi import HTTPException, Request, Response
 from pydantic import ValidationError
 
-from src.agentbus_a2a_service import A2ARejected, exact, zero_history
+from src.agentbus_a2a_service import A2ARejected, exact, recovery_data, zero_history
 from src.agentbus_channel_api_service import resolve_principal
 from src.agentbus_delivery_api_service import send_message
 
@@ -62,7 +62,8 @@ async def dispatch(request):
     try:
         payload = await request.json()
     except (ValueError, UnicodeError):
-        return {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Invalid JSON payload"}}
+        return {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Invalid JSON payload",
+            "data": recovery_data(-32700)}}
     try:
         if (not isinstance(payload, dict) or set(payload) - {"jsonrpc", "id", "method", "params"}
                 or payload.get("jsonrpc") != "2.0" or type(payload.get("id")) not in {str, int}
@@ -103,6 +104,9 @@ async def dispatch(request):
     except (sqlite3.Error, OSError):
         raise HTTPException(503, "Mailbox admission could not be confirmed; inspect the original task before retrying") from None
     except (ValidationError, A2ARejected) as exc:
+        code = exc.code if isinstance(exc, A2ARejected) else -32602
         return {"jsonrpc": "2.0", "id": correlation, "error": {
-            "code": exc.code if isinstance(exc, A2ARejected) else -32602,
-            "message": exc.message if isinstance(exc, A2ARejected) else "Invalid mailbox message"}}
+            "code": code,
+            "message": exc.message if isinstance(exc, A2ARejected) else "Invalid mailbox message",
+            "data": recovery_data(code, payload.get('method') if isinstance(payload, dict) else None,
+                                  payload.get('params') if isinstance(payload, dict) else None)}}

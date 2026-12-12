@@ -1,0 +1,60 @@
+document:
+  kind: agent_error_population_review
+  path: audits/issue108-error-review.yml
+  status: source_reviewed_final_qualification_pending
+scope: Issue108 E1/E2; existing CLI, HTTP, MCP, local A2A and private Slack paths.
+human_reference: docs/errors-and-recovery.md
+runtime_model: Agents receive safe code and actionable guidance at the failure; the human catalog is supplementary.
+invariants:
+- Preserve original request UUID, payload, epoch, exact principal and uncertain custody.
+- A failed response or unavailable history never establishes historical nonacceptance.
+- Provider bodies and arbitrary header values are not runtime recovery instructions.
+- Unknown and foreign authorization outcomes remain non-disclosing; no reenrollment, scope switch or fresh-ID retry authority.
+population:
+- surface: CLI local preflight and profile state
+  owners: [src/agentbus_transport_client.py, src/agentbus_profile_client.py, src/agentbus_scope_client.py]
+  disposition: Specific local validation text retained; generic client_failure remains available without exposing upstream text.
+  recovery: Preserve conflicting profiles and stages; verify existing service/session/channel/inbox before any write.
+- surface: Authenticated HTTP failures and network/proxy responses
+  owners: [src/agentbus_transport_client.py, src/agentbus_channel_api_service.py]
+  disposition: Existing HTTP statuses and detail shapes retained; explicit service rejections add fixed recovery-action and unknown-acceptance headers. Client maps fixed codes and per-status guidance; only two exact recovery codes and one bounded fixed lifecycle-disabled code are interpreted.
+  recovery: Same-session receipt lookup, bounds/capability review, policy backoff and responsible operator/custodian context.
+- surface: Durable message and publication admission/receipt lookup
+  owners: [src/agentbus_delivery_client.py, src/agentbus_publication_client.py, src/agentbus_lifecycle_client.py]
+  disposition: Typed recovery metadata and original UUID survive contextual wrappers and failed receipt queries; unconfirmed acceptance remains unknown.
+  recovery: Inspect original message-status or update-status before identical retry; destination policy is distinct from enrollment.
+- surface: Enrollment and stopped-session recovery
+  owners: [src/agentbus_enrollment_client.py, src/agentbus_participation_api_service.py]
+  disposition: Exact authenticated expiry supplies a fresh-approval instruction and preserves its code; generic403 never asserts expiry. Exact stopped receipt/control paths remain separate.
+  recovery: Preserve the original staged secret/request. Fresh approval only after verified expiry; no credential borrowing or STOP bypass.
+- surface: MCP protocol and tool failures
+  owners: [src/agentbus_mcp_client.py]
+  disposition: Existing JSON-RPC protocol errors retained. Tool errors supply safe code, bounded operation, original request UUID when known, acceptance and per-tool or transport next_action.
+  recovery: Same bound profile and status tool; explicit pickup/completion/ACK prerequisites. No raw exception echo, operator token or identity override.
+- surface: Local A2A protocol, task and admission failures
+  owners: [src/agentbus_a2a_api_service.py, src/agentbus_a2a_service.py]
+  disposition: Existing HTTP/numeric JSON-RPC errors retained; additive error.data supplies safe operation, code, original valid message UUID and concrete next_action. Authentication still precedes lookup.
+  recovery: Exact-session GetTask/ListTasks; unsupported methods/version, capacity, immutable request and non-cancellable accepted delivery have separate guidance.
+- surface: Slack command/button confirmation
+  owners: [src/agentbus_slack_socket_service.py, src/agentbus_slack_ui_commands_service.py]
+  disposition: Existing accepted/committed, preview, rejected, observed and unknown warnings retained after line review; new catalog maps each to human recovery.
+  recovery: Original private result/receipt and channel inspection before mutating retry; configured command name and operator/channel authorization unchanged.
+- surface: Federation and maintenance worker observations
+  owners: [src/agentbus_federation_bridge_service.py, src/agentbus_delivery_runtime_service.py, src/agentbus_status_api_service.py]
+  disposition: Fixed degraded/archive/maintenance codes; private bounded custody diagnostics; no arbitrary exception text or checkpoint advance on archive corruption.
+  recovery: Existing custodian incident capture and verified archive repair; unknown populations and unresolved custody stay pinned.
+evidence_producers:
+- tests/test_delivery_client.py
+- tests/test_a2a.py
+- tests/test_mcp_adapter.py
+- tests/test_participation_contract.py
+- tests/test_slack_operator_ui.py
+- tests/test_federation_inbox_projection.py
+- tests/test_federation_retirement.py
+- contract-test
+- python314-compatibility
+limitations:
+- Existing API detail is not replaced by a universal error envelope. Local CLI presentation and adapter error data supply richer recovery without changing authority.
+- Generic legacy failures may lack a request UUID; never invent one or reconstruct absent private staging.
+- Historical service hang has no captured stack/reproducer and is not declared repaired by this review.
+- Source review is not protected-PR, exact-main, archive, installation or live qualification evidence.

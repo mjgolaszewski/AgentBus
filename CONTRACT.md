@@ -227,7 +227,10 @@ gain fresh allocation authority. Explicit session-owned pickup/handling receipts
 remain distinct from reads, posting and wake admission. Unclaimed expiry becomes
 a queryable sender outcome; previously picked-up work becomes recovery-required.
 Reference-safe archive/purge controls preserve cursor and replay boundaries.
-Legacy unknown and federated custody stays pinned. See the
+Legacy unknown and unresolved federated custody stays pinned. Separately
+negotiated signed settlement can prove every retained recipient's explicit
+semantic ACK; qualified federation retirement preserves replay and parent
+lookup without claiming execution. See the
 [lifecycle and migration guide](docs/message-lifecycle.md) for current limits.
 Experimental lifecycle qualification remains bound to
 the exact source and deployment rather than established by this contract alone.

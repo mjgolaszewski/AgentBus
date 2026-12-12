@@ -82,13 +82,35 @@ def service_dashboard(settings, store, *, socket=None, bridge=None, version=None
         checkpoints = store._db.execute('SELECT count(*) FROM federation_checkpoints').fetchone()[0]
         custody_capacity = store.federation.capacity()
         custody_capacity['observed_at'] = time.time()
+        compact = store._db.execute("SELECT value FROM metadata WHERE key='federation_compaction_latest_v1'").fetchone()
+        retirement: dict = {}
+        maintenance_error = None
+        try:
+            retirement = json.loads(compact[0]) if compact else {}
+            if (not isinstance(retirement, dict) or not isinstance(retirement.get('pinned', {}), dict)
+                    or len(retirement.get('pinned', {})) > 8
+                    or any(not isinstance(key, str) or len(key) > 64 or type(value) is not int or value < 0
+                           for key, value in retirement.get('pinned', {}).items())
+                    or retirement.get('observed_at') is not None and (
+                        type(retirement['observed_at']) not in (int, float) or not 0 < retirement['observed_at'] <= time.time() + 1)
+                    or retirement.get('eligible_sample') is not None and (
+                        type(retirement['eligible_sample']) is not int or not 0 <= retirement['eligible_sample'] <= 100)):
+                raise ValueError()
+        except (ValueError, TypeError, RecursionError):
+            retirement, maintenance_error = {}, 'custody_observation_unavailable_no_retirement_authorized'
+        settlement_probe = getattr(bridge, 'settlement_supported', lambda _name: False)
+        settlement_peers = {name: ('negotiated_not_live_qualified' if settlement_probe(name) else 'awaiting_peer_upgrade_or_negotiation')
+                            for name in bridge.bindings} if bridge is not None else {}
     auto = store._db.execute("SELECT value FROM metadata WHERE key='automatic_retention_latest_v1'").fetchone()
-    compact = store._db.execute("SELECT value FROM metadata WHERE key='federation_compaction_latest_v1'").fetchone()
     configured_prefix = settings.local_prefix
     bridge_prefix = getattr(getattr(bridge, 'identity', None), 'route_prefix', None)
     from src.agentbus_identity_management_service import identity_capacity
     return {'federation_compaction': {'enabled': settings.federation_auto_compact,
-                'latest': json.loads(compact[0]) if compact else None}, 'version':version, 'workers': workers,'identity_management':identity_capacity(store),
+                'latest': retirement or None,
+                'eligible_sample': retirement.get('eligible_sample'), 'pinned_sample': retirement.get('pinned', {}),
+                'partial': retirement.get('partial', True), 'observed_at': retirement.get('observed_at'),
+                'error': maintenance_error,
+                'settlement_peers': settlement_peers}, 'version':version, 'workers': workers,'identity_management':identity_capacity(store),
             'location': {'value': configured_prefix or bridge_prefix,
                          'source': 'configured_prefix' if configured_prefix else 'federation' if bridge_prefix else 'not_configured',
                          'conflict': bool(configured_prefix and bridge_prefix and configured_prefix != bridge_prefix)},
@@ -114,6 +136,7 @@ def service_dashboard(settings, store, *, socket=None, bridge=None, version=None
                     if access_owner is not None else {}},
             'protocol_version':2,'participation_version':2,
             'federation':{'configured':settings.federation_config is not None,'initialized':bridge is not None,
+                          'supported_settlement_versions':[5],
                           'channel':getattr(bridge,'channel',None),
                           'origins':sorted(bridge.bindings) if bridge is not None else [],
                           'remote_health':'not_observed','custody':custody,'checkpoints':checkpoints,

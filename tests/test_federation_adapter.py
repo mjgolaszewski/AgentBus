@@ -94,6 +94,12 @@ def test_enqueue_is_disabled_without_explicit_configuration(tmp_path):
 
 
 def test_enqueue_requires_exact_session_and_is_durable_idempotent_and_local_only(tmp_path, monkeypatch):
+    from src.agentbus_federation_bridge_service import FederationBridge
+
+    async def defer_transport(self):
+        return 60
+    # Isolate admission from the independently scheduled provider/capability tick.
+    monkeypatch.setattr(FederationBridge, 'cycle', defer_transport)
     posts = []
     async def respond(request):
         if request.url.path.endswith('auth.test'):

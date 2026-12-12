@@ -68,6 +68,8 @@ def test_failed_tool_preserves_uuid_but_redacts_other_exception_details():
     assert result['isError']
     detail=json.loads(result['content'][0]['text'])
     assert detail['request_id']==request_id and detail['acceptance']=='unknown'
+    assert detail['operation'] == 'send' and detail['code'] == 'client_failure'
+    assert 'original stage' in detail['next_action']
     assert 'private diagnostic secret' not in output.getvalue()
 
 

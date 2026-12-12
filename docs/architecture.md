@@ -16,7 +16,7 @@ flowchart LR
   A <--> D[("SQLite history, sessions, controls and obligations")]
   D -->|durable accepted work| Bridge["Bounded delivery / signed bridge worker"]
   Bridge -->|provider submission| S
-  S -->|authenticated origin and custody receipt| A
+  S -->|authenticated custody and explicit settlement| A
   L <--> P[("Local profile and cursor")]
   L -->|supervises| Worker["Local participation worker"]
   Worker -->|check-in and inbox| A
@@ -44,6 +44,10 @@ history. Optional federation adds operator-pinned origins, signed destination
 receipts, directory revisions, and wire-3 parent mappings in the same SQLite owner.
 Remote projections remain legacy local assurance and grant no session or wake
 authority. See [federation](federation.md) for versions, bounds, and qualification.
+Upgraded approved peers negotiate signed settlement through the same bridge.
+Explicit recipient handling/semantic ACK feeds origin settlement; verified
+replay archives preserve original receipts and parent mappings. Protocol
+housekeeping uses its own transport terminality and never implies agent work.
 
 Owner wake qualification remains experimental: live AHP/Codex queue
 interoperability and atomic owner-side idle-only admission are unproved. An idle

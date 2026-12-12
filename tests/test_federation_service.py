@@ -6,7 +6,7 @@ import threading
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from src.agentbus_federation_service import FederationStore
+from src.agentbus_federation_service import CustodyCapacityError, FederationStore
 from src.agentbus_federation_wire_service import Identity, encode_frame
 
 
@@ -14,6 +14,25 @@ def store() -> FederationStore:
     db = sqlite3.connect(":memory:", check_same_thread=False)
     db.row_factory = sqlite3.Row
     return FederationStore(db, threading.RLock())
+
+
+def test_recovery_reserve_preserves_receipt_admission_without_increasing_total_limit():
+    federation = store()
+    federation.configure_capacity(32)
+    for number in range(30):
+        federation.accept(origin_instance_id='home', origin_message_id=f'm{number}',
+                          destination_instance_id='remote', payload='original')
+    with pytest.raises(CustodyCapacityError):
+        federation.accept(origin_instance_id='home', origin_message_id='overflow',
+                          destination_instance_id='remote', payload='original')
+    for kind in ('receipt', 'settlement'):
+        federation.accept(origin_instance_id='home', origin_message_id=kind,
+                          destination_instance_id='remote', payload='original', kind=kind)
+    assert federation.capacity()['rows']['bridge_obligations'] == 32
+    with pytest.raises(CustodyCapacityError):
+        federation.accept(origin_instance_id='home', origin_message_id='extra-receipt',
+                          destination_instance_id='remote', payload='original', kind='receipt')
+    assert federation.obligation('home', 'm0', 'remote')['state'] == 'origin_accepted'
 
 
 def test_bridge_obligation_is_idempotent_and_requires_destination_acceptance():

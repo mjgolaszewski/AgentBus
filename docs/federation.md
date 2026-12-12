@@ -39,6 +39,14 @@ shared; Slack tokens and signing keys remain local. An absent configuration
 keeps the adapter disabled. Distinct origins require distinct publisher IDs
 and route prefixes.
 
+Already-approved locations on settlement-capable software negotiate signed
+recipient settlement automatically after the ordinary custodian upgrade. No new
+peer grant, token, reenrollment or agent command is required. Existing older peers
+continue coordinating, but cannot supply settlement evidence. Inspect private
+health for local capability and negotiated peer status; a configured or negotiated
+capability is not live qualification. The [maintenance guide](federation-maintenance.md)
+explains the two-week floor, historical pinned custody and phased verification.
+
 The optional trusted `history_limit` setting selects an exact integer from 1
 through 1,000 events to admit per recovery batch; the default remains 100.
 The recovery batch is independent of provider backlog size. Each worker
@@ -95,8 +103,9 @@ One SQLite transaction stores the origin message and outbound obligation.
 Before a provider attempt, a durable reservation records uncertainty, increments
 the attempt count, and sets the retry deadline. A provider receipt records only
 submission. A signed destination receipt binds the original identity and
-payload hash after destination persistence; only that receipt advances the
-origin obligation to destination acceptance. It never acknowledges agent work.
+payload hash after destination persistence. Negotiated signed settlement can
+also establish destination custody and the distinct explicit recipient ACK.
+A delivery receipt alone never acknowledges agent work.
 The default budget is eight attempts, with exponential delays from 60 to 600
 seconds; Slack Retry-After can extend the deadline. Exhausted uncertain entries
 remain inspectable for operator reconciliation.
@@ -113,8 +122,10 @@ lookup. A destination custody result is exposed only for the retained message
 UUID and exact signed-frame hash; it never borrows a current binding's assurance.
 An unknown result can mean absent, foreign or previously retired history without
 a retained receipt; it does not prove submission failed. New scoped retirement
-receipts explicitly report retained acceptance with retired history. Remote execution and semantic acknowledgement remain
-unknown to this transport query. Historical remote rows are not relabelled as
+receipts explicitly report retained acceptance with retired history. Verified
+settlement can report authenticated semantic acknowledgement, including through
+an archive; remote execution remains unknown. Without that evidence, ACK stays
+unknown. Historical remote rows are not relabelled as
 locally session-authenticated senders.
 
 Recovery admits only a completely scanned oldest prefix before advancing its
@@ -174,8 +185,10 @@ must state which bounded observations actually apply.
 Receipt frames are durable obligations with `kind: receipt`, separate from
 ordinary message obligations. A receipt retries while its provider submission
 is origin-accepted or uncertain. Once the provider confirms submission, the
-receipt is terminal and is not selected for another publish attempt; there is
-no receipt-of-receipt exchange. This prevents recurring receipt JSON in the
+receipt is not selected again during ordinary idle cycles. An authenticated
+duplicate original carrier can request recovery of the same retained receipt
+after its cooldown, within the existing attempt and provider budgets. No new
+business request or receipt-of-receipt exchange is created. This prevents recurring receipt JSON in the
 shared Slack channel while retaining crash recovery for an uncertain publish.
 
 The additive SQLite migration classifies legacy rows only when their payload
@@ -268,9 +281,11 @@ remain possible. Capacity checks and allocation reserve the same SQLite writer,
 including across processes. New local enqueue receives 503 with Retry-After.
 Failed inbound allocation creates no custody receipt and advances no checkpoint.
 Optional [custody compaction](federation-maintenance.md) supports explicit offline
-preview/apply and opt-in hourly maintenance for acknowledged, unreferenced outbound
-messages after fourteen days. Inbound, unresolved and referenced custody stays
-pinned; capacity recovery remains operator-owned. Raising a reviewed row bound does not delete
+preview/apply and opt-in hourly maintenance after fourteen days. Messages require
+explicit recipient semantic ACK; qualified inbound projections also require
+origin acceptance of that settlement. Verified replay archives preserve submitted
+references and late-parent lookup. Unknown or unresolved custody stays pinned;
+capacity recovery remains operator-owned. Raising a reviewed row bound does not delete
 or rebind any accepted identity, payload or checkpoint.
 
 An installation may opt into normal inbox notification projection with
@@ -292,10 +307,14 @@ frames and restarts reuse the notification. The original origin/message/destinat
 identity remains unchanged. A changed, truncated, assured, or routed raw record
 does not qualify for this exception. A projection/storage failure still withholds
 receipts and checkpoint progress; do not delete raw history or reset checkpoints.
-The additive mapping is capped at 1,024 rows and is never automatically pruned.
+The mapping shares the configured bounded inbound custody capacity. Unknown or
+unsettled populations remain pinned; qualified settlement-backed retirement
+preserves their replay identity and parent mapping in the verified archive.
 
 The [exact-source qualification record](../audits/rc7-projection-docs.yml)
-retains the bounded recovery evidence. This mapping requires no schema migration. Preserve the latest database after accepting new custody. If restoring
+retains the bounded raw-carrier recovery evidence. That recovery alone required
+no schema migration; settlement and retirement add custody metadata and archives.
+Preserve the latest database after accepting new custody. If restoring
 older code that cannot reconcile a raw-carrier collision, keep its bridge disabled
 and retain the raw record, notification mapping and checkpoint for repair forward.
 An unchanged schema does not authorize deleting history or rewinding recovery.
@@ -318,8 +337,9 @@ and local cursor history; do not reset checkpoints to manufacture backfill.
 This section describes delivery v1 for compatibility. The
 [experimental message lifecycle](message-lifecycle.md) also supports delivery v2 with
 original channel/inbox epochs after explicit offline cutover. It does not change
-signed federation wire versions, qualify remote expiry/retirement, or infer
-destination handling from silence. Federation references remain pinned.
+signed message wire versions or infer destination handling from silence.
+Settlement-backed retirement has separate [maintenance requirements](federation-maintenance.md);
+unresolved federation references remain pinned.
 
 `GET /v1/info` advertises delivery v1 without lifecycle cutover or delivery v2 with
 original request epochs, alongside exact session/channel capabilities. This
@@ -407,7 +427,8 @@ are separate from bridge limits and global disk capacity; see the configured
 Default admission-only stores do not automatically prune. Optional
 [acknowledgement-safe retention](message-lifecycle.md) requires lifecycle cutover,
 a matching dry run and its stricter work/ACK/reference guards. Federation history
-stays pinned. Preserve tables, original identities and pending references during
+with unresolved references stays pinned. Qualified federation retirement uses its
+separate settlement and archive guards. Preserve original identities and pending references during
 recovery; installation and repair-forward qualification remain separate gates.
 
 

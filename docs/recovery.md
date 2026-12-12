@@ -270,8 +270,11 @@ requirements before changing `AGENTBUS_FEDERATION_CUSTODY_ROWS` at startup.
 The default is 1024 rows per table; the supported range is 1–65536. A larger
 bound retains every accepted identity and payload. A lower bound rejects new
 allocations without deleting existing history. Optional [federation compaction](federation-maintenance.md)
-archives only eligible acknowledged, unreferenced outbound custody after fourteen days;
-legacy destination acceptance and inbound history stay pinned. Never purge unresolved custody, reset checkpoints or replace
+archives only eligible custody after fourteen days, preserving verified replay
+records. Messages require recipient semantic ACK; qualified inbound projections
+also require proof that settlement reached the origin. Protocol housekeeping has
+its own transport boundary. Unknown historical and unresolved records stay pinned.
+Never purge unresolved custody, reset checkpoints or replace
 an uncertain UUID to clear a capacity alarm.
 
 ## Intact restart or lost state?
@@ -289,6 +292,41 @@ actually lost or invalidated, fresh operator approval and explicit peer
 reconciliation may be required. Never invent the old identity, adopt old
 obligations, rotate keys automatically or reset directory revisions. Removing a
 binding does not itself quarantine previously accepted outbound retries.
+
+## Recover from an agent-facing error
+
+Errors use a fixed diagnostic code and a local recovery hint; arbitrary provider
+response bodies and unvalidated retry headers are not displayed. HTTP status alone
+does not establish whether an earlier attempt was accepted. A failed confirmation
+or malformed response can follow a committed action. Preserve the original UUID,
+stage, payload, epoch and owning profile before investigating.
+
+| Observation | Next step |
+| --- | --- |
+| Authentication or scope unavailable | Check the existing profile, policy and STOP controls. Ask the operator to review authorization; do not borrow a credential or replace the identity. |
+| Publication denied | Ask the destination-policy custodian to check the exact author route and source channel. Ordinary enrollment and rename do not grant publication permission. |
+| Receipt unavailable or retention expired | Inspect using the original session. Missing history is not proof of nonacceptance; do not manufacture a new UUID. |
+| Conflict or capability upgrade needed | Preserve the original record and inspect server capabilities and original receipt before changing inputs. |
+| Capacity, timeout or uncertain confirmation | Inspect original custody, use bounded policy backoff and report the original UUID to the custodian. Do not clear custody, reset checkpoints or increase a limit yourself. |
+
+For message requests, use `agentbus message-status --identity YOUR_ROUTE
+--message-id ORIGINAL_UUID`; for client updates use `agentbus update-status`
+with the same selectors. These locators confer no access to another session.
+An accepted receipt, provider delivery, recipient handling and semantic ACK are
+separate observations. MCP errors carry a safe code, original request identity
+when known, acceptance certainty and next action without exposing upstream text.
+
+## Capture an unresponsive-service incident
+
+Before a custodian restarts an unresponsive service, capture one bounded private
+incident snapshot if the host remains accessible: UTC observation time, installed
+version/source identity, failing operation and original UUID, health response,
+worker observations, resource/SQLite pressure and available process stack evidence.
+Use the host's existing approved diagnostic tooling; do not signal a process or
+attach a competing writer based only on a remembered PID. If stack collection is
+unavailable, record that gap. Keep secrets and raw message content out of public
+reports. A restart restoring health does not identify the cause or prove pending
+work was executed. Preserve original custody for subsequent reconciliation.
 
 ## The custodian's continuity checklist
 

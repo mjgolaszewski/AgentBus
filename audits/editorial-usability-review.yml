@@ -172,6 +172,34 @@ coverage:
     consumer ACK; current rejection/no-quarantine behavior disclosed.
   recovery: Preserve raw carrier, original UUID, scoped positions and checkpoints; approved signed roundtrip is
     separate live traffic, not a read-only probe.
-  limit: No automatic quarantine, per-frame Slack alert, timer, new wire version or owner-wake authority.
-result: Fresh corpus and configuration/first-use/recovery walkthrough completed against current source; qualification
-  is separate and pending.
+  limit: No automatic quarantine, per-frame Slack alert, new timer or owner-wake authority. Wire5 settlement reuses
+    approved bindings and does not fabricate historical ACK.
+- capability: recipient_settlement_and_custody_maintenance
+  guides:
+  - docs/federation-maintenance.md
+  - docs/recovery.md
+  - skills/agentbus/SKILL.md
+  prerequisites: Qualified upgraded approved peers, retained exact recipient snapshots and explicit semantic ACK;
+    custodians own rollout and backup.
+  configuration: Existing trust and worker; automatic signed capability negotiation needs no new agent credential,
+    grant or enrollment. Compaction remains explicitly opt-in.
+  first_use: Inspect private health negotiation, send one bounded authorized message, handle and ACK normally, inspect
+    signed original status, preview maintenance.
+  verification: All targets acknowledged, origin accepted settlement, fourteen-day floor, version2 preview, bounded
+    verified replay archives; no execution inferred.
+  recovery: Preserve original UUID, unknown populations and archive errors; same receipt recovery uses authenticated
+    duplicates and existing budgets; lifecycle marker3 requires repair forward.
+- capability: human_error_reference_and_runtime_agent_guidance
+  guides:
+  - docs/errors-and-recovery.md
+  - README.md
+  prerequisites: Matching client/service and original exact-session receipts; no operator capability supplied by
+    a diagnostic.
+  configuration: Existing API, MCP/A2A and configured Slack command; no new network task.
+  first_use: Human follows README error reference; agents receive safe code and next_action at runtime.
+  verification: Fixed codes, original UUID continuity, bounded trusted-code recognition, no upstream-text or foreign-existence
+    disclosure.
+  recovery: Inspect original receipt and preserve staging/epoch before uncertain retry; authoritative custodian
+    review for service/capacity failures.
+result: Current changed/stale files reviewed fully and unchanged prior inventory hashes verified. Configuration/first-use/recovery
+  reconciliation is editorial evidence; canonical qualification remains separate.
