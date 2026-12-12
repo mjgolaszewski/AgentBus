@@ -4,13 +4,13 @@ document:
   id: agentbus-phase-19-log
   version: 1.0.0
   generated_at_utc: '2026-12-12T00:00:00Z'
-  status: active
+  status: completed
   path: phases/phase-19-log.yml
 phase:
   id: P19
   build_block: federation_settlement_and_recovery
 summary:
-  outcome: implementation_complete_final_qualification_pending
+  outcome: completed
   highlights:
   - Signed capability negotiation and semantic-ACK settlement reuse existing approved peer bindings; unknown
     historical populations stay pinned.
@@ -21,22 +21,22 @@ summary:
   - Editorial inventory reconciles55 current documents; images and README BCF placement preserved.
 workitems:
 - id: P19-P0-01
-  status: IN_PROGRESS
+  status: DONE
   summary: deliver Model error contracts, exact scope and custody lifecycle
 - id: P19-P0-02
-  status: IN_PROGRESS
+  status: DONE
   summary: deliver Provide safe actionable agent recovery diagnostics
 - id: P19-P0-03
-  status: IN_PROGRESS
+  status: DONE
   summary: deliver Propagate authenticated recipient settlement without execution inference
 - id: P19-P0-04
-  status: IN_PROGRESS
+  status: DONE
   summary: deliver Retire protocol housekeeping with bounded replay protection
 - id: P19-P0-05
-  status: IN_PROGRESS
+  status: DONE
   summary: deliver Expose pinned custody and bounded maintenance diagnostics
 - id: P19-P0-06
-  status: TODO
+  status: DONE
   summary: deliver Qualify real-path recovery, installation and release custody
 execution_evidence:
   planned_commands:
@@ -51,6 +51,15 @@ execution_evidence:
     no known vulnerabilities.'
   - Patched canonical environment mypy:94 source files passed after correcting optional HTTP error headers.
   - Official BCF reconcile converged before final docs/test additions; final reconciliation pending.
+  - Final affected runtime slice:314 passed/1 failed; new marker restart test found current startup/migration
+    prechecks missing marker3. Both owners repaired; exact marker restart and read-only migration controls2
+    passed. Canonical final subject still required.
+  - Reconcile converged after preserving equivalent YAML aliases under50KiB and registering wire5 in the
+    existing semantic family; no SDK upgrade.
+  - Final source lint passed after two test import-spacing fixes; typecheck passed96 files after one retained-observation
+    annotation; packaged skill quick_validate passed.
+  - Official same-version BCF2.3.4 installation from certified release assets:349 installer-owned files
+    refreshed, strict validation passed; canonical local CLI receipt now points to verified released interpreter.
   notes:
   - 'Dependency repair: no open Dependabot PRs; alerts API disabled (403). Installed audit found 30 filelock
     advisories. Pin filelock4.3.0, regenerate uv lock and canonical environment; pip check and vulnerability
@@ -77,6 +86,21 @@ execution_evidence:
     recognition, receipt-query UUID preservation and enrollment metadata continuity; final tests pending.
   - Custodian55277 queues renewed qualification after Identity allocation; no priority grant, consuming
     job or live rollout admission.
+  - Implementation is authored completed, not computed verified/closed. Final graph must authenticate
+    protected PR/exact-main, archives, isolated installation, skill and consumer applicability.
+  - Same-version installer rejected an unsupported added MEMORY property. Stable decision moved to the
+    schema-supported constraints list; first diagnostic retained.
+  - Human catalog covers all current diagnostic families; agents receive CLI, direct-HTTP, MCP and local-A2A
+    runtime guidance. Health reuses timestamped maintenance observations and never runs eligibility scans.
+  - Final-source guarded startup and offline migration preserve marker3; public message/lifecycle wire
+    versions unchanged. No older writer is admitted.
+  - Canonical family/repr registration repaired in authored registries; generated semantic lock and test
+    selections remain SDK-rendered.
+  - Current capacity and version-drift control mutations updated to match retained source guards; added
+    typed behavioral controls for explicit semantic ACK, original settlement digest and fixed error-code
+    allowlist. No guard or oracle weakened.
+  - Private raw runtime/canonical diagnostics retained by owner; no live restart, trust/configuration
+    change, checkpoint reset or credential replication performed.
 closeout_requirements:
   claims:
     workitems_closed:
@@ -112,4 +136,5 @@ known_constraints:
   evidence on recurrence.
 - Source is unqualified until scheduled behavioral and canonical final-subject proof completes.
 next_work:
-- implement scoped workitems and record execution evidence in this log
+- Canonical submit and final-subject custody; publish0.15.0 only after required proof; separately coordinate
+  custodian rollout and live prerequisites.

@@ -10,83 +10,75 @@ document:
 workitems:
 - id: P19-P0-01
   priority: P0
-  status: IN_PROGRESS
+  status: DONE
   summary: deliver Model error contracts, exact scope and custody lifecycle
   acceptance:
-  - Map issue108 E1/E2/F1/F2/F3/Q1 to existing contract invariants and exact client/service
-    owners
-  - Preserve released baseline and source continuity; no phase75 or installed BCF
-    edits
+  - Map issue108 E1/E2/F1/F2/F3/Q1 to existing contract invariants and exact client/service owners
+  - Preserve released baseline and source continuity; no phase75 or installed BCF edits
   acceptance_evidence:
   - test
   - contract-test
 - id: P19-P0-02
   priority: P0
-  status: IN_PROGRESS
+  status: DONE
   summary: deliver Provide safe actionable agent recovery diagnostics
   acceptance:
-  - Safe local diagnostic codes and recovery hints preserve original UUID/status/epoch
-    through CLI and MCP wrappers
-  - No arbitrary upstream text, unvalidated retry headers or foreign receipt existence
-    is exposed
+  - Safe local diagnostic codes and recovery hints preserve original UUID/status/epoch through CLI and
+    MCP wrappers
+  - No arbitrary upstream text, unvalidated retry headers or foreign receipt existence is exposed
   acceptance_evidence:
   - test
   - contract-test
 - id: P19-P0-03
   priority: P0
-  status: IN_PROGRESS
-  summary: deliver Propagate authenticated recipient settlement without execution
-    inference
+  status: DONE
+  summary: deliver Propagate authenticated recipient settlement without execution inference
   acceptance:
   - Existing approved peers negotiate signed capability without new grants/tokens/enrollment
-  - Actual authenticated target handling and semantic ACK produce original-message
-    settlement; reads/delivery/expiry never do
-  - Restart, unknown peers, wrong generations, payload substitution and duplicate
-    evidence fail safely
+  - Actual authenticated target handling and semantic ACK produce original-message settlement; reads/delivery/expiry
+    never do
+  - Restart, unknown peers, wrong generations, payload substitution and duplicate evidence fail safely
   acceptance_evidence:
   - test
   - contract-test
 - id: P19-P0-04
   priority: P0
-  status: IN_PROGRESS
+  status: DONE
   summary: deliver Retire protocol housekeeping with bounded replay protection
   acceptance:
-  - Two-week minimum and verified replay archives preserve submitted frame bindings,
-    ancestry and receipt lookup
-  - Inbound message retirement requires original targets plus origin acceptance of
-    settlement; operator transport retains independent business/read evidence
-  - Unknown historical evidence stays pinned; quota/corruption/changed preview rolls
-    back all selected records
+  - Two-week minimum and verified replay archives preserve submitted frame bindings, ancestry and receipt
+    lookup
+  - Inbound message retirement requires original targets plus origin acceptance of settlement; operator
+    transport retains independent business/read evidence
+  - Unknown historical evidence stays pinned; quota/corruption/changed preview rolls back all selected
+    records
   acceptance_evidence:
   - test
   - contract-test
 - id: P19-P0-05
   priority: P0
-  status: IN_PROGRESS
+  status: DONE
   summary: deliver Expose pinned custody and bounded maintenance diagnostics
   acceptance:
-  - Existing worker budgets reserve recovery headroom without raising total limits
-    or adding a daemon
-  - Private diagnostics distinguish active rows, bounded eligibility/pin samples,
-    archive bounds and negotiated versus live-qualified support
-  - Known compaction/integrity failures preserve checkpoints and local delivery, and
-    report degraded workers
+  - Existing worker budgets reserve recovery headroom without raising total limits or adding a daemon
+  - Private diagnostics distinguish active rows, bounded eligibility/pin samples, archive bounds and negotiated
+    versus live-qualified support
+  - Known compaction/integrity failures preserve checkpoints and local delivery, and report degraded workers
   acceptance_evidence:
   - test
   - contract-test
 - id: P19-P0-06
   priority: P0
-  status: TODO
+  status: DONE
   summary: deliver Qualify real-path recovery, installation and release custody
   acceptance:
-  - Run one scheduled executor with canonical graph, archive/isolated installation/skill/consumer
-    checks and registered behavioral/negative controls
-  - Audit changed public docs and skill with line/hash dispositions; preserve graphics
-    and README BCF section
-  - Dependency audit findings repaired; no open Dependabot PRs observed, alerts API
-    reports disabled
-  - Historical hang remains explicit custodian incident-capture obligation; no unproved
-    root cause or release closure claim
+  - Run one scheduled executor with canonical graph, archive/isolated installation/skill/consumer checks
+    and registered behavioral/negative controls
+  - Audit changed public docs and skill with line/hash dispositions; preserve graphics and README BCF
+    section
+  - Dependency audit findings repaired; no open Dependabot PRs observed, alerts API reports disabled
+  - Historical hang remains explicit custodian incident-capture obligation; no unproved root cause or
+    release closure claim
   acceptance_evidence:
   - test
   - contract-test

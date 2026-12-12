@@ -83,7 +83,8 @@ def service_dashboard(settings, store, *, socket=None, bridge=None, version=None
         custody_capacity = store.federation.capacity()
         custody_capacity['observed_at'] = time.time()
         compact = store._db.execute("SELECT value FROM metadata WHERE key='federation_compaction_latest_v1'").fetchone()
-        retirement, maintenance_error = {}, None
+        retirement: dict = {}
+        maintenance_error = None
         try:
             retirement = json.loads(compact[0]) if compact else {}
             if (not isinstance(retirement, dict) or not isinstance(retirement.get('pinned', {}), dict)

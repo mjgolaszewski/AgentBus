@@ -1665,6 +1665,10 @@ def test_extension_custody_marks_internal_rollback_guard_without_wire_change(lif
     from src.agentbus_channel_migration_service import check_startup
     path = store._db.execute('PRAGMA database_list').fetchone()['file']
     check_startup(path)
+    from src.agentbus_lifecycle_migration_service import migrate_lifecycle
+    before = store._db.total_changes
+    assert migrate_lifecycle(__import__('pathlib').Path(path))['already_enabled']
+    assert store._db.total_changes == before
     reopened = MessageStore(__import__('pathlib').Path(path))
     try:
         assert reopened.lifecycle.enabled
