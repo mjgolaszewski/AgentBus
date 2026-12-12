@@ -7,6 +7,58 @@ from src.agentbus_parser_client import parse_args
 from src.agentbus_transport_client import ClientError
 
 
+@pytest.mark.parametrize('path,status,expected', [
+    ('/v1/publications', 403, 'ordinary enrollment or rename does not grant publishing permission'),
+    ('/v1/publications/original', 409, 'original profile'),
+    ('/v1/messages', 403, 'Do not borrow credentials'),
+    ('/v1/messages', 410, 'Missing history does not prove nonacceptance'),
+    ('/v1/messages', 503, 'do not resend blindly'),
+])
+def test_transport_safe_recovery_has_action_without_echoing_untrusted_details(monkeypatch, path, status, expected):
+    import io
+    from urllib.error import HTTPError
+
+    from src import agentbus_transport_client as transport
+
+    class Opener:
+        def open(self, *_args, **_kwargs):
+            raise HTTPError('http://localhost', status, 'secret-provider-reason',
+                            {'Retry-After': 'secret-header-value', 'X-AgentBus-Recovery-Code': 'secret-code'},
+                            io.BytesIO(b'secret-response-body'))
+    monkeypatch.setattr(transport, 'build_opener', lambda *_: Opener())
+    with pytest.raises(ClientError) as caught:
+        transport.api({'AGENTBUS_URL': 'http://localhost', 'AGENTBUS_API_TOKEN': 'secret-token'}, path)
+    assert expected in str(caught.value)
+    assert 'secret-' not in str(caught.value)
+    assert caught.value.acceptance == 'unknown'
+
+
+def test_error_context_preserves_structured_recovery_without_replacing_request():
+    key = '11111111-1111-4111-8111-111111111111'
+    original = ClientError('safe failure', status=503, recovery_code='federation_custody_capacity',
+        request_id=key, diagnostic_code='federation_custody_capacity', recovery_hint='Ask the custodian; preserve original custody.')
+    contextual = original.with_context('same failure with command context')
+    assert contextual.status == 503 and contextual.request_id == key
+    assert contextual.recovery_code == contextual.diagnostic_code == 'federation_custody_capacity'
+    assert contextual.acceptance == 'unknown' and contextual.recovery_hint == original.recovery_hint
+    assert str(original) == 'safe failure'
+
+
+def test_missing_error_headers_still_give_safe_recovery(monkeypatch):
+    from urllib.error import HTTPError
+
+    from src import agentbus_transport_client as transport
+
+    class Opener:
+        def open(self, *_args, **_kwargs):
+            raise HTTPError('http://localhost', 503, 'untrusted error', None, None)
+    monkeypatch.setattr(transport, 'build_opener', lambda *_: Opener())
+    with pytest.raises(ClientError) as caught:
+        transport.api({'AGENTBUS_URL': 'http://localhost', 'AGENTBUS_API_TOKEN': 'private-token'}, '/v1/info')
+    assert caught.value.diagnostic_code == 'service_unavailable'
+    assert 'service custodian' in str(caught.value) and 'untrusted' not in str(caught.value)
+
+
 def test_joined_send_negotiates_durable_custody_and_reports_retry_identity(monkeypatch):
     from src.agentbus_delivery_client import send_command
 

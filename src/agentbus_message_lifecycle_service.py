@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import secrets
+import sqlite3
 import time
 from dataclasses import dataclass
 from uuid import UUID
@@ -79,7 +80,7 @@ class MessageLifecycleStore:
             if 'semantic_ack_at' not in columns:
                 owner._db.execute('ALTER TABLE lifecycle_targets ADD COLUMN semantic_ack_at REAL')
         marker = owner._db.execute("SELECT value FROM metadata WHERE key='message_lifecycle_version'").fetchone()
-        if marker is not None and marker[0] not in {'1', '2'}:
+        if marker is not None and marker[0] not in {'1', '2', '3'}:
             raise ValueError('Unsupported message lifecycle version')
         self.enabled = marker is not None
         if self.enabled:
@@ -179,7 +180,7 @@ class MessageLifecycleStore:
                             'BEGIN SELECT agentbus_message_lifecycle_v1(); END')
             self.policy = policy
             prior = self.owner._db.execute("SELECT value FROM metadata WHERE key='message_lifecycle_version'").fetchone()
-            version = '2' if prior is not None and prior[0] == '2' else '1'
+            version = prior[0] if prior is not None and prior[0] in {'2', '3'} else '1'
             self.owner._db.execute("INSERT OR REPLACE INTO metadata VALUES ('message_lifecycle_version',?)", (version,))
             self.owner._db.execute("INSERT OR REPLACE INTO metadata VALUES ('message_lifecycle_policy',?)",
                                    (json.dumps(vars(policy), sort_keys=True),))
@@ -197,7 +198,7 @@ class MessageLifecycleStore:
     def protect_extensions(self):
         """Caller transaction owns first accepted extension custody; wire remainsv1."""
         if self.enabled:
-            self.owner._db.execute("UPDATE metadata SET value='2' WHERE key='message_lifecycle_version'")
+            self.owner._db.execute("UPDATE metadata SET value='2' WHERE key='message_lifecycle_version' AND value='1'")
 
     def now(self, instant=None, *, persist=False):
         current = time.time() if instant is None else instant
@@ -265,7 +266,7 @@ class MessageLifecycleStore:
             self.owner._db.execute('INSERT INTO lifecycle_requests VALUES (?,?,?,?,?)',
                                    (channel, key, epoch, cursor, current + self.policy.replay_seconds))
 
-    def register(self, channel, cursor, message, *, ttl=None, instant=None):
+    def register(self, channel, cursor, message, *, ttl=None, instant=None, federation_authenticated=False):
         if not self.enabled:
             return
         current = self.now(instant, persist=True)
@@ -278,9 +279,11 @@ class MessageLifecycleStore:
         if message.reply_to_cursor is not None:
             self.owner._db.execute('INSERT OR IGNORE INTO lifecycle_edges VALUES (?,?)',
                                    (cursor, message.reply_to_cursor))
-        if message._sender_assurance not in {'session', 'slack-human'}:
+        if message._sender_assurance not in {'session', 'slack-human'} and not federation_authenticated:
             self.owner._db.execute('UPDATE lifecycle_payloads SET legacy_unknown=1 WHERE cursor=?', (cursor,))
             return
+        if federation_authenticated:
+            self.owner._db.execute('UPDATE lifecycle_payloads SET legacy_unknown=0 WHERE cursor=?', (cursor,))
         if message.audience == 'broadcast':
             targets = self.owner._db.execute('SELECT DISTINCT s.chat_id FROM participation_sessions s '
                 "JOIN chat_channels c USING(chat_id) WHERE c.channel=? AND s.state!='stopped'", (channel,)).fetchall()
@@ -348,10 +351,18 @@ class MessageLifecycleStore:
             if row['federation_frame_hash'] is not None:
                 facts = self.owner._db.execute('SELECT state FROM bridge_obligations WHERE origin_message_id=? '
                     "AND payload_hash=? AND kind='message'", (request_id, row['federation_frame_hash'])).fetchall()
+                from src.agentbus_federation_retirement_service import retired_obligation
+                archives = self.owner._db.execute('SELECT origin_instance_id,destination_instance_id '
+                    'FROM federation_retired_obligations WHERE origin_message_id=? AND payload_hash=? LIMIT 2',
+                    (request_id, row['federation_frame_hash'])).fetchall()
+                facts = list(facts) + [retired_obligation(self.owner._db, old['origin_instance_id'],
+                    request_id, old['destination_instance_id']) for old in archives]
                 if len(facts) == 1:
                     result['federation_transport_state'] = facts[0]['state']
                     if facts[0]['state'] in {'destination_accepted', 'acknowledged'}:
                         result['destination_custody'] = 'authenticated'
+                    if facts[0]['state'] == 'acknowledged':
+                        result['semantic_acknowledgement'] = 'authenticated'
             return result
 
     def outcome(self, principal, cursor):
@@ -470,6 +481,17 @@ class MessageLifecycleStore:
                 self.owner._db.execute('UPDATE lifecycle_targets SET semantic_ack_at=COALESCE(semantic_ack_at,?) WHERE cursor=? AND chat_id=?',
                                        (current, cursor, principal.chat_id))
                 result['handled'] += 1
+        notify = getattr(self.owner, 'federation_settlement_on_ack', None)
+        if notify is not None and principal.channel == getattr(self.owner, 'federation_settlement_channel', None):
+            from src.agentbus_federation_inbox_service import InboxProjectionError
+            from src.agentbus_federation_retirement_service import ArchiveIntegrityError
+            from src.agentbus_federation_service import CustodyCapacityError
+            try:
+                notify(cursors=[cursor for cursor, _ in receipts])
+            except (ArchiveIntegrityError, CustodyCapacityError, InboxProjectionError, ValueError, sqlite3.Error):
+                # Semantic ACK already committed. The durable targets allow the
+                # existing bounded worker to recover the original settlement.
+                return {**result, 'federation_settlement': 'pending_recovery'}
         return result
 
     def actionable(self, channel, cursor, chat_id, instant=None):

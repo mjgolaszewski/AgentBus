@@ -149,13 +149,16 @@ def serve(identity, invoke, incoming, outgoing):
                                 "text": json.dumps(
                                     {
                                         "error": "AgentBus operation failed; preserve the original request before retrying.",
-                                        "request_id": next(
+                                        "request_id": (exc.request_id or next(
                                             iter(re.findall(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", str(exc))),
                                             None,
-                                        )
+                                        ))
                                         if isinstance(exc, ClientError)
                                         else None,
                                         "acceptance": "unknown",
+                                        "code": exc.diagnostic_code if isinstance(exc, ClientError) else 'tool_input_or_runtime_failure',
+                                        "next_action": (exc.recovery_hint if isinstance(exc, ClientError) and exc.recovery_hint else
+                                            'Check this bound profile and installed command help; preserve original request evidence and ask the custodian before retrying uncertain work.'),
                                     }
                                 ),
                             }

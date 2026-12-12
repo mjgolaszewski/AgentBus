@@ -111,6 +111,9 @@ def health_text(snapshot):
                                                for table,count in sorted(custody_capacity['rows'].items()))
         if 'observed_at' in custody_capacity:
             capacity_note += f"\nSample timestamp `{custody_capacity['observed_at']}`; retained rows, not active calls."
+        if archive := custody_capacity.get('replay_archive'):
+            capacity_note += (f"\nReplay archive `{archive['rows']}/{archive['row_limit']}` records; "
+                              f"compressed bytes `{archive['compressed_bytes']}/{archive['compressed_byte_limit']}`.")
         warnings = [table for table,count in custody_capacity['rows'].items()
                     if count*5 >= custody_capacity['per_table_limit']*4]
         if warnings:
@@ -120,6 +123,15 @@ def health_text(snapshot):
         f"retained obligations `{sum(federation['custody'].values())}`{capacity_note}\nRemote health: not observed",
         '*Qualification*\nProvider delivery, destination custody and semantic ACK are distinct. '
         'Owner interoperability and atomic idle-only wake remain unqualified.'])
+    if compaction := snapshot.get('federation_compaction'):
+        pinned = '; '.join(f'{reason} `{count}`' for reason, count in compaction.get('pinned_sample', {}).items())
+        peers = '; '.join(f'{peer}: {capability}' for peer, capability in compaction.get('settlement_peers', {}).items())
+        sections.append('*Custody maintenance*\n' +
+            f"Automatic compaction `{compaction['enabled']}`; eligible sample `{compaction.get('eligible_sample', 0)}`; "
+            f"partial `{compaction.get('partial', False)}`\nPinned sample: {pinned or 'not sampled'}\n"
+            f"Recipient settlement: {peers or 'no peers'}\nMinimum retention: 14 days; delivery is not semantic ACK.")
+        if compaction.get('error'):
+            sections.append('Custody preview unavailable; preserve records and ask the custodian to inspect archive integrity. No retirement authorized.')
     if adapters := snapshot.get('optional_adapters'):
         notices = '; '.join(f"{key} `{value}`" for key, value in sorted(adapters['private_notice_states'].items())) or 'none'
         publication = '; '.join(f"{key} `{value}`" for key, value in sorted(adapters['publication_states'].items())) or 'none'

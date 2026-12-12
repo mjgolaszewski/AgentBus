@@ -1652,18 +1652,24 @@ def test_automatic_retention_policy_change_invalidates_dry_run(lifecycle):
     assert changed.last_report["state"] == "blocked_matching_dry_run_required"
 
 
-def test_extension_custody_marks_internal_rollback_guard_without_wire_change(lifecycle):
+@pytest.mark.parametrize('federation_custody', [False, True])
+def test_extension_custody_marks_internal_rollback_guard_without_wire_change(lifecycle, federation_custody):
     store, _ = lifecycle
+    expected = '3' if federation_custody else '2'
+    if federation_custody:
+        store.federation.accept(origin_instance_id='home', origin_message_id='capability-guard',
+            destination_instance_id='peer', payload='{"retained":"capability"}', kind='capability')
     with store._lock, store._db:
         store.lifecycle.protect_extensions()
-    assert store._db.execute("SELECT value FROM metadata WHERE key='message_lifecycle_version'").fetchone()[0] == '2'
+    assert store._db.execute("SELECT value FROM metadata WHERE key='message_lifecycle_version'").fetchone()[0] == expected
     from src.agentbus_channel_migration_service import check_startup
     path = store._db.execute('PRAGMA database_list').fetchone()['file']
     check_startup(path)
     reopened = MessageStore(__import__('pathlib').Path(path))
     try:
         assert reopened.lifecycle.enabled
-        assert reopened._db.execute("SELECT value FROM metadata WHERE key='message_lifecycle_version'").fetchone()[0] == '2'
+        reopened.lifecycle.activate_fresh(reopened.lifecycle.policy, instant=100)
+        assert reopened._db.execute("SELECT value FROM metadata WHERE key='message_lifecycle_version'").fetchone()[0] == expected
     finally:
         reopened.close()
 

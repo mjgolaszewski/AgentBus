@@ -36,6 +36,7 @@ def service_dashboard(settings, store, *, socket=None, bridge=None, version=None
     import json
     import os
     import platform
+    import sqlite3
     import time
     import tomllib
     from pathlib import Path
@@ -82,13 +83,26 @@ def service_dashboard(settings, store, *, socket=None, bridge=None, version=None
         checkpoints = store._db.execute('SELECT count(*) FROM federation_checkpoints').fetchone()[0]
         custody_capacity = store.federation.capacity()
         custody_capacity['observed_at'] = time.time()
+        from src.agentbus_federation_retirement_service import ArchiveIntegrityError, FederationRetirement
+        try:
+            retirement = FederationRetirement(store._db).preview()
+        except (ValueError, ArchiveIntegrityError, sqlite3.Error):
+            retirement = {'eligible': [], 'inbound_eligible': [], 'pinned': {}, 'partial': True,
+                          'as_of': time.time(), 'error': 'custody_preview_unavailable_no_retirement_authorized'}
+        settlement_probe = getattr(bridge, 'settlement_supported', lambda _name: False)
+        settlement_peers = {name: ('negotiated_not_live_qualified' if settlement_probe(name) else 'awaiting_peer_upgrade_or_negotiation')
+                            for name in bridge.bindings} if bridge is not None else {}
     auto = store._db.execute("SELECT value FROM metadata WHERE key='automatic_retention_latest_v1'").fetchone()
     compact = store._db.execute("SELECT value FROM metadata WHERE key='federation_compaction_latest_v1'").fetchone()
     configured_prefix = settings.local_prefix
     bridge_prefix = getattr(getattr(bridge, 'identity', None), 'route_prefix', None)
     from src.agentbus_identity_management_service import identity_capacity
     return {'federation_compaction': {'enabled': settings.federation_auto_compact,
-                'latest': json.loads(compact[0]) if compact else None}, 'version':version, 'workers': workers,'identity_management':identity_capacity(store),
+                'latest': json.loads(compact[0]) if compact else None,
+                'eligible_sample': len(retirement['eligible']) + len(retirement['inbound_eligible']), 'pinned_sample': retirement['pinned'],
+                'partial': retirement['partial'], 'observed_at': retirement['as_of'],
+                'error': retirement.get('error'),
+                'settlement_peers': settlement_peers}, 'version':version, 'workers': workers,'identity_management':identity_capacity(store),
             'location': {'value': configured_prefix or bridge_prefix,
                          'source': 'configured_prefix' if configured_prefix else 'federation' if bridge_prefix else 'not_configured',
                          'conflict': bool(configured_prefix and bridge_prefix and configured_prefix != bridge_prefix)},
@@ -114,6 +128,7 @@ def service_dashboard(settings, store, *, socket=None, bridge=None, version=None
                     if access_owner is not None else {}},
             'protocol_version':2,'participation_version':2,
             'federation':{'configured':settings.federation_config is not None,'initialized':bridge is not None,
+                          'supported_settlement_versions':[5],
                           'channel':getattr(bridge,'channel',None),
                           'origins':sorted(bridge.bindings) if bridge is not None else [],
                           'remote_health':'not_observed','custody':custody,'checkpoints':checkpoints,

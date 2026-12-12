@@ -459,7 +459,9 @@ assigning work. Both views report bounded coverage and change no ACK or claim.
 
 [Federation maintenance](../federation-maintenance.md) explains capacity headroom,
 optional private threshold notices, offline previews and opt-in hourly compaction.
-Only acknowledged, unreferenced outbound message custody at least fourteen days
-old qualifies. Unresolved, merely destination-accepted and inbound records stay
-pinned. Compacted replay archives remain retained; this is not a physical erasure
+Messages require explicit recipient acknowledgement and fourteen-day retention;
+protocol housekeeping has separate transport settlement rules. Verified submitted
+references and qualified inbound projections remain recoverable through bounded
+replay archives. Unknown or unresolved custody stays pinned; see the linked rules.
+Compacted replay archives remain retained; this is not a physical erasure
 or an automatic capacity increase.

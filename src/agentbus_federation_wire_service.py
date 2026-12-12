@@ -67,6 +67,18 @@ class OperatorFrame(BaseModel):
     signature: str
 
 
+class SettlementFrame(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    agentbus_federation: Literal[5]
+    kind: Literal['settlement', 'capability']
+    origin_instance_id: str
+    origin_message_id: str
+    destination_instance_id: str
+    key_generation: str = Field(pattern=r'^[0-9a-f]{64}$')
+    payload: str
+    signature: str
+
+
 @dataclass(frozen=True)
 class Binding:
     instance_id: str
@@ -130,7 +142,9 @@ def encode_frame(identity: Identity, kind: str, message_id: str,
 
 
 def _validate(frame: dict) -> None:
-    if frame.get('agentbus_federation') == 4:
+    if frame.get('agentbus_federation') == 5:
+        SettlementFrame(**frame)
+    elif frame.get('agentbus_federation') == 4:
         OperatorFrame(**frame)
     elif frame.get('agentbus_federation') == 3:
         OrdinaryFrame(**frame)
@@ -138,9 +152,9 @@ def _validate(frame: dict) -> None:
         DirectoryFrame(**frame)
     else:
         SignedFrame(**frame)
-    if set(frame) != FIELDS or type(frame['agentbus_federation']) is not int or frame['agentbus_federation'] not in {1, 2, 3, 4}:
+    if set(frame) != FIELDS or type(frame['agentbus_federation']) is not int or frame['agentbus_federation'] not in {1, 2, 3, 4, 5}:
         raise ValueError('unsupported federation frame')
-    if frame['kind'] not in {'message', 'receipt', 'directory', 'operator_request', 'operator_result'}:
+    if frame['kind'] not in {'message', 'receipt', 'directory', 'operator_request', 'operator_result', 'settlement', 'capability'}:
         raise ValueError('unsupported federation frame kind')
     for key in ('origin_instance_id', 'destination_instance_id'):
         if not isinstance(frame[key], str) or not INSTANCE.fullmatch(frame[key]):

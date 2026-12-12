@@ -78,6 +78,13 @@ def outgoing_parent(store, channel: str, message, origin: str, destination: str)
         JOIN federated_messages f USING(origin_instance_id,origin_message_id,destination_instance_id)
         WHERE p.cursor=? AND p.origin_instance_id=? AND p.destination_instance_id=?''',
         (message.reply_to_cursor, destination, origin)).fetchone()
+    if row is None:
+        from src.agentbus_federation_retirement_service import retired_inbound
+        archived = store._db.execute('SELECT origin_message_id FROM federation_retired_inbound '
+            'WHERE cursor=? AND origin_instance_id=? AND destination_instance_id=? AND channel=?',
+            (message.reply_to_cursor, destination, origin, channel)).fetchone()
+        if archived is not None:
+            row = retired_inbound(store._db, destination, archived['origin_message_id'], origin)
     if row is None or hashlib.sha256(row['payload'].encode()).hexdigest() != row['payload_hash']:
         raise ValueError('ordinary parent requires matching committed origin projection')
     decode_ordinary(row['payload'])
@@ -89,11 +96,12 @@ def incoming_parent(store, channel: str, origin: str, destination: str, parent: 
 
     if parent.origin_instance_id != destination or parent.destination_instance_id != origin:
         raise ValueError('ordinary parent is outside the exact origin/destination pair')
-    row = store._db.execute('''SELECT o.local_cursor,o.federation_frame_hash,b.payload,b.payload_hash
-        FROM local_delivery_obligations o JOIN bridge_obligations b
-        ON b.origin_message_id=o.request_id AND b.origin_instance_id=? AND b.destination_instance_id=?
-        WHERE o.channel=? AND o.request_id=?''',
-        (destination, origin, channel, parent.origin_message_id)).fetchone()
+    local_binding = store._db.execute('''SELECT local_cursor,federation_frame_hash
+        FROM local_delivery_obligations WHERE channel=? AND request_id=?''',
+        (channel, parent.origin_message_id)).fetchone()
+    retained = store.federation.obligation(destination, parent.origin_message_id, origin)
+    row = ({**dict(local_binding), 'payload': retained['payload'], 'payload_hash': retained['payload_hash']}
+           if local_binding is not None and retained is not None else None)
     if (row is None or row['federation_frame_hash'] is None
             or row['federation_frame_hash'] != row['payload_hash']
             or hashlib.sha256(row['payload'].encode()).hexdigest() != row['payload_hash']):

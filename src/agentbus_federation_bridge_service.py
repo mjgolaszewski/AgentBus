@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Callable, Protocol
 from src.agentbus_federation_directory_service import DirectorySynchronizer, decode_directory
 from src.agentbus_federation_inbox_service import InboxProjectionError
 from src.agentbus_federation_ordinary_service import decode_ordinary, encode_ordinary
+from src.agentbus_federation_retirement_service import ArchiveIntegrityError
 from src.agentbus_federation_service import CustodyCapacityError, DirectoryCapacityError, FederationStore
 from src.agentbus_federation_wire_service import (
     MAX_FRAME_BYTES,
@@ -23,6 +24,7 @@ from src.agentbus_federation_wire_service import (
     canonical,
     decode_frame,
     encode_frame,
+    key_generation,
 )
 from src.agentbus_message_assurance_service import route_parts
 
@@ -105,6 +107,8 @@ class FederationBridge:
             raise ValueError('invalid federation attempt budget')
         self.store, self.identity, self.bindings, self.provider = store, identity, dict(bindings), provider
         self.now, self.max_attempts = now, max_attempts
+        self.auto_settlement_negotiation = False
+        self.last_error: str | None = None
         self._recovery_complete = False
         self._recovery_attempts: dict[tuple[str, str, str], int] | None = None
         self.operator: OperatorFederation | None = None
@@ -169,6 +173,11 @@ class FederationBridge:
 
     async def submit_once(self, *, retry_uncertain: bool = True,
                           covered_attempts: dict[tuple[str, str, str], int] | None = None) -> None:
+        if getattr(self, 'auto_settlement_negotiation', False):
+            self.announce_capabilities()
+        settle = getattr(self, 'enqueue_settlements', None)
+        if settle is not None:
+            settle()
         for row in self.store.pending(now=self.now(), max_attempts=self.max_attempts,
                                       unattempted_only=not retry_uncertain):
             key = (row['origin_instance_id'], row['origin_message_id'], row['destination_instance_id'])
@@ -242,6 +251,15 @@ class FederationBridge:
             return
         frame = decode_frame(event['text'], event['publisher_id'], self.identity.instance_id, self.bindings)
         origin, message_id = frame['origin_instance_id'], frame['origin_message_id']
+        if frame['agentbus_federation'] == 5:
+            if frame['kind'] == 'capability':
+                self._capability(frame)
+            else:
+                if not self.settlement_supported(origin):
+                    raise ValueError('settlement peer capability is not negotiated')
+                self._settlement(frame)
+            self._delivery_receipt(frame)
+            return
         if frame['agentbus_federation'] == 4:
             if self.operator is None:
                 raise ValueError('Operator federation is not enabled')
@@ -249,7 +267,8 @@ class FederationBridge:
             with self.store._lock, atomic(self.store._db):
                 self.operator.receive(frame)
                 self.store.accept_destination(origin_instance_id=origin, publisher_id=event['publisher_id'],
-                    origin_message_id=message_id, destination_instance_id=self.identity.instance_id, payload=frame['payload'])
+                    origin_message_id=message_id, destination_instance_id=self.identity.instance_id,
+                    payload=frame['payload'], kind=frame['kind'])
                 self._delivery_receipt(frame)
             return
         if frame['kind'] == 'receipt':
@@ -264,6 +283,8 @@ class FederationBridge:
             sent = json.loads(row['payload'])
             if receipt['payload_hash'] != hashlib.sha256(sent['payload'].encode()).hexdigest():
                 raise ValueError('conflicting destination receipt payload')
+            if row.get('retired'):
+                return
             if row['state'] not in {'destination_accepted', 'acknowledged'}:
                 self.store.transition(receipt['origin'], receipt['message'], origin, 'destination_accepted')
             return
@@ -289,6 +310,82 @@ class FederationBridge:
                 self.project_message(origin, message_id, self.identity.instance_id, payload, event.get('ts'), event['text'])
         self._delivery_receipt(frame, payload)
 
+    def settlement_supported(self, origin):
+        peer = self.bindings.get(origin)
+        if peer is None:
+            return False
+        with self.store._lock:
+            row = self.store._db.execute('SELECT value FROM metadata WHERE key=?',
+                                        ('federation_settlement_peer_v1:' + origin,)).fetchone()
+            expected = canonical([key_generation(peer.public_key),
+                key_generation(self.identity.private_key.public_key()), getattr(self, 'channel', None)])
+            return row is not None and row[0] == expected
+
+    def _announce_capability(self, destination, *, reply_to=None):
+        body = canonical({'settlement_version': 5, 'reply_to': reply_to})
+        key = 'capability-' + hashlib.sha256(canonical([self.identity.instance_id, destination,
+            key_generation(self.identity.private_key.public_key()), key_generation(self.bindings[destination].public_key),
+            self.identity.publisher_id, self.bindings[destination].publisher_id, body]).encode()).hexdigest()
+        frame = encode_frame(self.identity, 'capability', key, destination, body, version=5)
+        self.store.accept(origin_instance_id=self.identity.instance_id, origin_message_id=key,
+                          destination_instance_id=destination, payload=frame, kind='capability')
+
+    def announce_capabilities(self):
+        if getattr(self, '_capabilities_announced', False):
+            return
+        try:
+            for peer in self.bindings:
+                if peer != self.identity.instance_id:
+                    self._announce_capability(peer)
+        except CustodyCapacityError:
+            # Discovery must not prevent recovery of already accepted work.
+            return
+        self._capabilities_announced = True
+
+    def _capability(self, frame):
+        body = json.loads(frame['payload'])
+        if (not isinstance(body, dict) or set(body) != {'settlement_version', 'reply_to'}
+                or type(body['settlement_version']) is not int or body['settlement_version'] != 5
+                or (body['reply_to'] is not None and (not isinstance(body['reply_to'], str)
+                    or not re.fullmatch(r'capability-[0-9a-f]{64}', body['reply_to'])))):
+            raise ValueError('invalid settlement capability advertisement')
+        origin = frame['origin_instance_id']
+        expected = 'capability-' + hashlib.sha256(canonical([origin, self.identity.instance_id,
+            frame['key_generation'], key_generation(self.identity.private_key.public_key()),
+            self.bindings[origin].publisher_id, self.identity.publisher_id, canonical(body)]).encode()).hexdigest()
+        if frame['origin_message_id'] != expected:
+            raise ValueError('capability identity does not bind the current peer generations and channel')
+        if body['reply_to'] is None:
+            self._announce_capability(frame['origin_instance_id'], reply_to=frame['origin_message_id'])
+        with self.store._lock, self.store._db:
+            self.store._db.execute('INSERT OR REPLACE INTO metadata(key,value) VALUES(?,?)',
+                ('federation_settlement_peer_v1:' + frame['origin_instance_id'], canonical([
+                    frame['key_generation'], key_generation(self.identity.private_key.public_key()),
+                    getattr(self, 'channel', None)])))
+
+    def _settlement(self, frame):
+        if frame['origin_message_id'] != 'settlement-' + hashlib.sha256(frame['payload'].encode()).hexdigest():
+            raise ValueError('invalid federation settlement identity')
+        evidence = json.loads(frame['payload'])
+        if (not isinstance(evidence, dict) or set(evidence) != {'origin', 'message', 'destination', 'payload_hash', 'disposition'}
+                or evidence['origin'] != self.identity.instance_id
+                or evidence['destination'] != frame['origin_instance_id']
+                or not isinstance(evidence['message'], str) or not 1 <= len(evidence['message']) <= 128
+                or not isinstance(evidence['payload_hash'], str) or not re.fullmatch('[0-9a-f]{64}', evidence['payload_hash'])
+                or evidence['disposition'] != 'all_retained_targets_semantically_acknowledged'):
+            raise ValueError('invalid federation settlement identity or disposition')
+        row = self.store.obligation(evidence['origin'], evidence['message'], evidence['destination'])
+        if row is None or row['kind'] != 'message':
+            raise ValueError('unknown federation settlement message')
+        sent = json.loads(row['payload'])
+        if evidence['payload_hash'] != hashlib.sha256(sent['payload'].encode()).hexdigest():
+            raise ValueError('conflicting federation settlement payload')
+        if row['state'] == 'acknowledged':
+            return
+        if row['state'] != 'destination_accepted':
+            self.store.transition(evidence['origin'], evidence['message'], evidence['destination'], 'destination_accepted')
+        self.store.transition(evidence['origin'], evidence['message'], evidence['destination'], 'acknowledged')
+
     def _delivery_receipt(self, frame, payload=None):
         origin, message_id = frame['origin_instance_id'], frame['origin_message_id']
         payload = frame['payload'] if payload is None else payload
@@ -298,6 +395,8 @@ class FederationBridge:
         signed = encode_frame(self.identity, 'receipt', receipt_id, origin, receipt)
         self.store.accept(origin_instance_id=self.identity.instance_id, origin_message_id=receipt_id,
                           destination_instance_id=origin, payload=signed, kind='receipt')
+        self.store.request_receipt_recovery(self.identity.instance_id, receipt_id, origin,
+                                           now=self.now(), max_attempts=self.max_attempts)
 
     async def recover_once(self, limit: int = 100) -> None:
         limit = _recovery_limit(limit)
@@ -337,6 +436,7 @@ class FederationBridge:
 
     async def cycle(self) -> float:
         delay = 60.0
+        self.last_error = None
         try:
             if self.operator is not None:
                 self.operator.refresh()
@@ -346,10 +446,15 @@ class FederationBridge:
             await self.submit_once(retry_uncertain=self._recovery_complete,
                                    covered_attempts=self._recovery_attempts)
         except ProviderUnavailable as exc:
+            self.last_error = 'provider_unavailable'
             delay = max(delay, exc.retry_after)
             LOGGER.warning('Federation provider unavailable; durable custody retained')
+        except ArchiveIntegrityError:
+            self.last_error = 'custody_archive_integrity'
+            LOGGER.warning('Federation archive integrity requires custodian recovery; checkpoint retained')
         except (TimeoutError, OSError, ValueError, sqlite3.Error, DirectoryCapacityError, CustodyCapacityError,
                 InboxProjectionError):
+            self.last_error = 'federation_cycle_incomplete'
             LOGGER.warning('Federation cycle incomplete; durable custody retained')
         return delay
 

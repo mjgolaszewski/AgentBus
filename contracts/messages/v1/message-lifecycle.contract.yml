@@ -1,6 +1,6 @@
 document:
   kind: message_lifecycle_contract
-  version: 1.1.0
+  version: 1.2.0
   status: active
   path: contracts/messages/v1/message-lifecycle.contract.yml
 contract:
@@ -60,6 +60,8 @@ states:
   return: canonical_queryable_outcome_not_a_recursive_ordinary_message
   late_transition: no_resurrection_of_expired_or_handled_target
   semantic_acknowledgement: complete_marks_handled_only; explicit_handled_batch_records_separate_semantic_ACK_time_for_automatic_retention
+  federated_recipient_snapshot: first_authenticated_projection_registers_exact_local_targets_without_promoting_sender_assurance; peer_negotiation_gates_return_settlement_not_population_capture; unknown_historical_populations_remain_unclassified
+  federated_ack_effect: semantic_ACK_commits_before_bounded_settlement_queue_attempt; queue_failure_reports_pending_recovery_without_rolling_back_ACK; durable_targets_feed_existing_worker_recovery
   observation_is_not_pickup: [inbox_read, polling, presentation_cleanup, provider_submission, wake_queue_acceptance]
   shared_payload: broadcasts_and_polls_keep_fixed_target_snapshot_with_independent_receipts_and_outcomes
   shared_read_states: [unread, read_acknowledged, expired_unread]
@@ -83,7 +85,7 @@ retention:
   pressure: warning_before_exhaustion_then_fail_closed_no_silent_deletion_of_unknown_custody
   automatic_policy: contracts/retention/v1/automatic-retention.contract.yml
   retired_request_receipt: exact_author_chat_channel_inbox_UUID_lookup_distinguishes_retired_from_unknown; no_retry_authority
-  internal_extension_marker: version2_after_extension_custody_or_retirement_receipts; public_wire_remains_v1
+  internal_extension_marker: version2_retains_earlier_extensions; version3_after_new_federation_or_retirement_custody_refuses_old_lifecycle_writer_and_never_downgrades; public_wire_remains_v1
 operator_controls:
   authorization: existing_privileged_operator_authority_only
   inspection: distinct_transport_recipient_retention_counts_without_implied_ACK

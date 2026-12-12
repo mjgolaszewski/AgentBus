@@ -18,48 +18,48 @@ request:
   completion_rule: Line review is an editorial claim only; canonical protected PR/exact-main/archive/install and
     approved acceptance remain independently required.
 baseline_review:
-  source: 89eb2e35f040741a5031e1255edbdb0d695c128d
+  source: 37a2db6279e91783fb49a59986770be16274d935
   inventory: audits/editorial-review.yml
-  sha256: 6e25f4b8b777b0d140300842273ec5a8c61873bc3c3520854332b6019a3c4628
+  sha256: 2f89152ed0f49f3f48cc099514ec8378beda0809aad114697162c07a5ef468e9
 experimental_claims:
-  candidate: P16 source has protected progress certification; final phase closure and release custody remain separately
-    required. Existing released 0.11.1 custody applies only to its own subject.
+  candidate: 0.15.0 source candidate; canonical protected PR, exact-main, archive/install and release custody remain
+    required. Historical evidence applies only to its authenticated subject.
   AHP_native_queue: Live interoperability and atomic idle-only admission remain unqualified.
   publication: Explicit optional named-destination policy only; production-client canary waived by operator in favor
     of approved two-location substitution, with isolated provider controls; broader client deployments not inferred.
   A2A: Opt-in loopback-only 1.0 mailbox subset; completion means admission. Public deployment, streaming and push
     unsupported.
-  retention: Off by default, dry-run-first, real target semantic ACK and custody/reference pins; no automatic federation
-    retirement.
+  retention: Optional bounded federation retirement uses explicit recipient settlement or typed protocol terminality,
+    fourteen-day floor and verified replay archives; unknown and unresolved custody remains pinned. No live deployment
+    inferred.
   monitoring: Bounded actual-access observations and explicitly requested private notices; no continuous-monitoring
     or execution guarantee.
 summary:
-  documents: 52
-  state: fresh_full_scope_read_and_protocol_addendum_reconciled
+  documents: 54
+  state: changed_and_stale_files_fully_reviewed_unchanged_hash_verified
   dispositions:
-    reviewed: 24
-    added: 2
-    edited: 26
-    combined: 0
-    removed: 0
+    edited: 21
+    reviewed: 33
   remaining: Behavioral, canonical protected PR/exact-main, archive/install and skill qualification remain separately
     required; any material source/doc change reopens its affected review.
 visual_inventory: audits/editorial-visual-review.yml
-review_continuity: All current in-scope files received fresh full reading in this sweep; final changed spans were
-  reread after implementation reconciliation. Prior inventories remain historical, never a substitute for reading.
+review_continuity: Every changed or previously stale record below received full current-source line review in this
+  recovery. Unchanged records explicitly reuse the prior line review only after exact hash equality. Images remain
+  unchanged; prior image inspection is retained, not repeated or relabelled as current rendering proof.
 usability_inventory: audits/editorial-usability-review.yml
 prior_documents:
 - document: .env.example
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 73
-  line_count: 73
-  sha256: 0645cc21ca7d83f600486a5d30ef9b07a26b542531b3302729cf104085c2a6f4
-  baseline_sha256: 0645cc21ca7d83f600486a5d30ef9b07a26b542531b3302729cf104085c2a6f4
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+    - 80
+  line_count: 80
+  sha256: 33c41375be36317b84f53b102190c2cf3a7dafa7d088b52043bd0d6cdb988850
+  baseline_sha256: 45552aace82e07d9608e45c3bc3aa6874f961d20d9c1484d3404607557270400
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: LICENSE
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -68,31 +68,34 @@ prior_documents:
   line_count: 21
   sha256: 4b5bd93700515293f29d5306cd65526f71b89dfa8cf72ed4a0bdf4ca4a4a68d8
   baseline_sha256: 4b5bd93700515293f29d5306cd65526f71b89dfa8cf72ed4a0bdf4ca4a4a68d8
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: README.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
     - 232
   line_count: 232
-  sha256: b63c759710ce26dc647d73f131fe26f1da4a90d44fc1b397d3b4694f088faedc
-  baseline_sha256: 60b3b30f06ca7dce13f1e7a349cb5fc33eb63813c75ba1dd67e70bdb215a8a8b
-  disposition: updates
-  review_basis: Changed document reviewed line by line for current capability, setup, scope, recovery and public
-    privacy; original release proof remains tied to its original subject.
+  sha256: 60c1a43795c655a63774a2ba4ac0e64f811fe27921a948e40df1c4e0a22dc388
+  baseline_sha256: 60c1a43795c655a63774a2ba4ac0e64f811fe27921a948e40df1c4e0a22dc388
+  disposition: reviewed
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: CONTRACT.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 261
-  line_count: 261
-  sha256: f82232c553aa7f8ce5af8a64861c64f57d6dabedfc6f05abf6d460c25b554689
-  baseline_sha256: f82232c553aa7f8ce5af8a64861c64f57d6dabedfc6f05abf6d460c25b554689
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+    - 276
+  line_count: 276
+  sha256: d5c0e9a8805f9f992d5adde010e380068984a97e060ee552d3c9a6b9bc775251
+  baseline_sha256: a100ceff8b5384ab17d82435ea21fc786f6677429a4a2ffbba7515264e938c3e
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: CONTRIBUTING.md
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -101,9 +104,10 @@ prior_documents:
   line_count: 26
   sha256: 655c8b006fe35d4742d5db91714eb882532df94d09e02d65566c7a6a32f95369
   baseline_sha256: 655c8b006fe35d4742d5db91714eb882532df94d09e02d65566c7a6a32f95369
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: SECURITY.md
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -112,9 +116,10 @@ prior_documents:
   line_count: 117
   sha256: e7f012607adf9b109f11c3d092cc7bad883f76408bb4f1f5caddc347223fdbc2
   baseline_sha256: e7f012607adf9b109f11c3d092cc7bad883f76408bb4f1f5caddc347223fdbc2
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: audits/README.md
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -122,10 +127,11 @@ prior_documents:
     - 18
   line_count: 18
   sha256: 84127d9dedf25034cd7b658eec9b5980ee2267c410d5287cca55df45c0e8f1f5
-  baseline_sha256: 0ba88d4a188dd1618b6d40cc259ff799c1bb0b4dd5b8a019455dfd9e8e29b522
-  disposition: updates
-  review_basis: Changed document reviewed line by line for current capability, setup, scope, recovery and public
-    privacy; original release proof remains tied to its original subject.
+  baseline_sha256: 84127d9dedf25034cd7b658eec9b5980ee2267c410d5287cca55df45c0e8f1f5
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: audits/2026-09-29-external-product-review.md
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -134,32 +140,34 @@ prior_documents:
   line_count: 26
   sha256: 6776a3d816f485e7437d45ed0eb8b1a9dff56c60846f76c127ad033fbc7acf65
   baseline_sha256: 6776a3d816f485e7437d45ed0eb8b1a9dff56c60846f76c127ad033fbc7acf65
-  disposition: retained
-  review_basis: 'Every current line reviewed, with changed spans rechecked: pinned historical review bytes preserved
-    outside applicability notices; local A2A follows pinned proto/ADR object shapes and discloses strict profile
-    and finite index. Editorial review does not establish release qualification.'
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: docs/OPERATIONS.md
-  review_status: application_sections_line_reviewed
+  review_status: full_document_line_reviewed
   reviewed_lines:
-  - - 254
-    - 287
-  line_count: 341
-  sha256: 6c6e5e7482e4e2028f7880a00ae08cc345c453ea3294955b6c992bf6b861ce0f
-  baseline_sha256: 6c6e5e7482e4e2028f7880a00ae08cc345c453ea3294955b6c992bf6b861ce0f
-  disposition: retained
-  review_basis: Application channel/recovery/diagnostic section reviewed; BCF-owned release/helper/resource machinery
-    excluded.
+  - - 1
+    - 342
+  line_count: 342
+  sha256: 4a27b719fa739cae3eaca6dc622e1dff7bac5bc66f41f74241990da118d3b1db
+  baseline_sha256: 4a27b719fa739cae3eaca6dc622e1dff7bac5bc66f41f74241990da118d3b1db
+  disposition: reviewed
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: docs/README.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 98
-  line_count: 98
-  sha256: 3f2eae71ec87697d84f154cd98f0b52b7eeca05737a724d0c451580d9106bad3
-  baseline_sha256: cab047a87bd57c7e27a1efea4971b38b63e87e60bec840e980132d6ff5805f0d
-  disposition: updates
-  review_basis: Changed document reviewed line by line for current capability, setup, scope, recovery and public
-    privacy; original release proof remains tied to its original subject.
+    - 103
+  line_count: 103
+  sha256: 8e4c8435c93874114e73a37f736634ea31eed7f4cbc051973b7a6291c7c7efa1
+  baseline_sha256: 8e4c8435c93874114e73a37f736634ea31eed7f4cbc051973b7a6291c7c7efa1
+  disposition: reviewed
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: docs/adoption-measurements.md
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -168,20 +176,22 @@ prior_documents:
   line_count: 152
   sha256: 3a9060633da64b0a963bd9bb9c0456bfe73f7e0e1291b738834c25a667809664
   baseline_sha256: 3a9060633da64b0a963bd9bb9c0456bfe73f7e0e1291b738834c25a667809664
-  disposition: retained
-  review_basis: Historical record retained with explicit applicability; superseded authorization is overridden by
-    the current versioned contract.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: docs/architecture.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 199
-  line_count: 199
-  sha256: 4cac0aaac4bd69d9c1a5b8f55219bae4c78e9253bba86d31bae5c23e75cf88cb
-  baseline_sha256: 4cac0aaac4bd69d9c1a5b8f55219bae4c78e9253bba86d31bae5c23e75cf88cb
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+    - 215
+  line_count: 215
+  sha256: d5a0ff2053e68b58b83067dd81b199150927ba356cc81f371ed4fac491989781
+  baseline_sha256: 3290e042ddd1c2dc3f5d36767b78a1d7bed67082d8efcb9ff1e35582b7094f8f
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: docs/audiences/adapter-users.md
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -190,53 +200,58 @@ prior_documents:
   line_count: 187
   sha256: 566e4be06b1819e098d381ee1162a1d28c4c4a4d135b073c3b71ea4ce1eadb6b
   baseline_sha256: 566e4be06b1819e098d381ee1162a1d28c4c4a4d135b073c3b71ea4ce1eadb6b
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: docs/audiences/agents.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 181
-  line_count: 181
-  sha256: fd45f5a2f26f9e8a5e409dce614eb6233b5e79ade4dd577d8dce733b9039d38c
-  baseline_sha256: fd45f5a2f26f9e8a5e409dce614eb6233b5e79ade4dd577d8dce733b9039d38c
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+    - 195
+  line_count: 195
+  sha256: b1147a8bbfb849188a072f31c3912c7d0bc133010c653b7fa8f44e5852848922
+  baseline_sha256: a3b0e1a02df6d7e8bc5aa876fa8f3888e00c1624dc6c12612922d14aad53933e
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: docs/audiences/experimenters.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 118
-  line_count: 118
-  sha256: b7d47959342edee8556ab0401b0d845c88bc6c3e321db086c4a294598598cfbd
-  baseline_sha256: b7d47959342edee8556ab0401b0d845c88bc6c3e321db086c4a294598598cfbd
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+    - 135
+  line_count: 135
+  sha256: c8c5c8988f009e20e3b1ee49d6b522294b950f7c689287f21c9db2e103a7bb5b
+  baseline_sha256: 43e5d9fb67e03e55ea58f64277e92d838af57220258610c2bea8f486be05e57d
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: docs/audiences/hippiebots.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
     - 86
   line_count: 86
-  sha256: 5249bab938f9d1a01fa948f3ed5607b6ba79e33935da7329be524b91e1195c24
-  baseline_sha256: 5249bab938f9d1a01fa948f3ed5607b6ba79e33935da7329be524b91e1195c24
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  sha256: 00dec5823dc8be15908a9609fe752f34851ea66d6c256e2e8915d7082aabaab4
+  baseline_sha256: 00dec5823dc8be15908a9609fe752f34851ea66d6c256e2e8915d7082aabaab4
+  disposition: reviewed
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: docs/audiences/humans.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 94
-  line_count: 94
-  sha256: b19f81eec39010100a471f13b8ea7ca0abdf591bb76dffae610c4f736a8a42f3
-  baseline_sha256: b19f81eec39010100a471f13b8ea7ca0abdf591bb76dffae610c4f736a8a42f3
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+    - 102
+  line_count: 102
+  sha256: 1148d08bae4f3c488da44221f179db51bd961eb4925fa8fe4ebf9c6455a3d64f
+  baseline_sha256: 1148d08bae4f3c488da44221f179db51bd961eb4925fa8fe4ebf9c6455a3d64f
+  disposition: reviewed
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: docs/audiences/maintainers.md
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -245,20 +260,22 @@ prior_documents:
   line_count: 40
   sha256: 785c8c12a9f2a5a91b070dd968b20875fd85b24cfd33babd562ba00a0913f015
   baseline_sha256: 785c8c12a9f2a5a91b070dd968b20875fd85b24cfd33babd562ba00a0913f015
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: docs/audiences/operators.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 363
-  line_count: 363
-  sha256: 915beb26c573a37f95066f010e6d1700ccce37d57d23075a3d4e129eba66e5c2
-  baseline_sha256: 915beb26c573a37f95066f010e6d1700ccce37d57d23075a3d4e129eba66e5c2
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+    - 467
+  line_count: 467
+  sha256: 9651aa36d0a91ed322696506ba956b90e008c30c05c8802bf31592167cbda5fb
+  baseline_sha256: 4f56316f0d545b2df5bbfe91e491334f9e6c9960bf9804a0d1aa0b3158d5e780
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: docs/audiences/security-reviewers.md
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -267,9 +284,10 @@ prior_documents:
   line_count: 81
   sha256: 241f0de1a6ea2ca120044e4e1aa9bd9c965adb597c835d0a66020bd17b6319e3
   baseline_sha256: 241f0de1a6ea2ca120044e4e1aa9bd9c965adb597c835d0a66020bd17b6319e3
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: docs/channel-migration.md
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -278,20 +296,22 @@ prior_documents:
   line_count: 89
   sha256: c928e36f2c9a518d77c9f4637e8cb00c8062986b6af691cdd8ee86266f3c155e
   baseline_sha256: c928e36f2c9a518d77c9f4637e8cb00c8062986b6af691cdd8ee86266f3c155e
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: docs/client-publishing.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 216
-  line_count: 216
-  sha256: ac8de7a1b534fb9edfcd631207e6dcb1eebc4b289ea970302280503b07f42339
-  baseline_sha256: c7aca5d3a6260167493b0621ee35ec0d18cbbcd34886fe1987dda7162c62816f
-  disposition: updates
-  review_basis: Full current document reviewed line by line for audience preflight, bounded receipt reasons, scope
-    and honest recovery; matching release proof remains required.
+    - 223
+  line_count: 223
+  sha256: c3a05216954a4b25d87828f56b62970dede2999f3bbd2731824fbec28d8f6576
+  baseline_sha256: c3a05216954a4b25d87828f56b62970dede2999f3bbd2731824fbec28d8f6576
+  disposition: reviewed
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: docs/codex-skill.md
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -300,31 +320,34 @@ prior_documents:
   line_count: 37
   sha256: 1ae97adf87f8bd9d99cc5c99cfe063a9075664d3f32931e3d49db546544b00a1
   baseline_sha256: 1ae97adf87f8bd9d99cc5c99cfe063a9075664d3f32931e3d49db546544b00a1
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: docs/contracts.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 164
-  line_count: 164
-  sha256: 567c1bc556a5fa22dce9adc6b9a450490049d0bb1ac6c62bbfe91896496efeb9
-  baseline_sha256: 567c1bc556a5fa22dce9adc6b9a450490049d0bb1ac6c62bbfe91896496efeb9
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+    - 174
+  line_count: 174
+  sha256: 2578b7ecb476cc003ead46aa9640cc9a8c90c452c3388a7db38c4b60783c20b4
+  baseline_sha256: 845f1300e3708b905f0be00f62c4c968d8aaae635f5e6f277b669055414cfbc5
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: docs/federation.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 420
-  line_count: 420
-  sha256: 7b95c78a01f7aee059c8f8bd0612e79caf8b520f241a4e55bda06991bcf7de3d
-  baseline_sha256: 7b95c78a01f7aee059c8f8bd0612e79caf8b520f241a4e55bda06991bcf7de3d
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+    - 446
+  line_count: 446
+  sha256: 01f8f19638a767e7e2310944432ff94b625476b2a33c2ab93fb42c156b77e4fb
+  baseline_sha256: 09a6108ccae6e1252cd9dc5a07f5343b86cbd085cae9279ee34e56ccf489a590
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: docs/governance-model.md
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -333,20 +356,22 @@ prior_documents:
   line_count: 64
   sha256: 1e5f60fce0342269b6953dce27cd63d38bc782d1a2bd802d7fd85f1f7be8f400
   baseline_sha256: 1e5f60fce0342269b6953dce27cd63d38bc782d1a2bd802d7fd85f1f7be8f400
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: docs/http-api.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 86
-  line_count: 86
-  sha256: 83cc033b1eda58cfd66732c2b78e542b8604c487ad83cb05064f2097fb98ecb2
-  baseline_sha256: 83cc033b1eda58cfd66732c2b78e542b8604c487ad83cb05064f2097fb98ecb2
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+    - 112
+  line_count: 112
+  sha256: 91e016a50da02358417851f24f6e07c5e6e98135368bb76a9901ffe10f215e11
+  baseline_sha256: ad26189f1d47f34b868c17770464b95fd12ae523b20b77210bd7d8ca3bb93911
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: docs/local-adapters.md
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -354,65 +379,71 @@ prior_documents:
     - 113
   line_count: 113
   sha256: 7710900646c383dce478b87ab4487af42a71492350dc0ae2367392d15b39468f
-  baseline_sha256: 2a5230966107ea44d1245cecb382fedbb01cc94106303c0b59d3d6e2c0ee503e
-  disposition: updates
-  review_basis: Changed document reviewed line by line for current capability, setup, scope, recovery and public
-    privacy; original release proof remains tied to its original subject.
+  baseline_sha256: 7710900646c383dce478b87ab4487af42a71492350dc0ae2367392d15b39468f
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: docs/message-lifecycle.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 246
-  line_count: 246
-  sha256: 7d3fb4a4421478d05ddf5a92fff0f53edd1c864a2c52b9f62dbf993b6d747e22
-  baseline_sha256: 7d3fb4a4421478d05ddf5a92fff0f53edd1c864a2c52b9f62dbf993b6d747e22
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+    - 256
+  line_count: 256
+  sha256: d2a0fdd69c94d98ada0526c1104d4a0a290644d0256c5e09a0aff9190350a7ee
+  baseline_sha256: 49d93813dee5711fa5e71aa8cb61b2439c2d46a8b87d82c5d7119bdd351ffad1
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: docs/operator-federation.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 152
-  line_count: 152
-  sha256: 891adc15adfef495508bdaaa33dee05f1b8c6c8fc9ba47b830209e3745ae047b
-  baseline_sha256: c38d1940a8c14bdc2ccb2957a763bf36b57df7394456b00caba78a6908a2b004
-  disposition: updates
-  review_basis: Changed document reviewed line by line for current capability, setup, scope, recovery and public
-    privacy; original release proof remains tied to its original subject.
+    - 171
+  line_count: 171
+  sha256: aeeecd70f15ef8073f74efa4e1d0c7dd3975471773b9b53867246eec256f1b51
+  baseline_sha256: b00fdac75b0651fb302fb630a311a41cb98a46a71a479e27f394fc99d92ef0a6
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: docs/recovery.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 198
-  line_count: 198
-  sha256: 2d8e87a5ada699599cc67bb67d473609cf8ce9fb9a59b9cea24b2ef5bf62ffb4
-  baseline_sha256: 373df2ff2d66a2243c4fea7b314d0dfdccb7db58d3b27c4bcd22e185aa443935
-  disposition: updates
-  review_basis: Full current document reviewed line by line for bounded diagnosis, audience admission, immutable
-    custody and non-authorizing recovery; qualified release proof remains separate.
+    - 370
+  line_count: 370
+  sha256: 7811d0407b4424a70e7dbd2f4c47ebce46243e63f0b7a51482b13e41cb3c2850
+  baseline_sha256: 8b46d9fb9604c4ac5b62c3ffa097b732ebc023aa08dfaee43b6156dc17dd0b48
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: skills/agentbus/SKILL.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 126
-  line_count: 126
-  sha256: 7fe60f206b6725b55298a27894dd2f7fd63952fbcf83ab5be706fb4f805412fb
-  baseline_sha256: 353201627faf0efed4a9f98211eaab00498827440b7f1620c4709d3ad0be7b3f
-  disposition: updates
-  review_basis: Changed document reviewed line by line for current capability, setup, scope, recovery and public
-    privacy; original release proof remains tied to its original subject.
+    - 154
+  line_count: 154
+  sha256: 0db18a3577013f9fc6b77e277277ffd50e6e6d24dbdbad0f01170a94fb90e770
+  baseline_sha256: 982baa395f3ffb1a56c069ef9bcc7656aa7f0d1cfe03fcf2da71a836d146d43a
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: skills/agentbus/references/participation.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 226
-  line_count: 226
-  sha256: 10ad5d86752a231bc8e38898bf133284c3d9309fc2db30458ed5a51041a6734d
-  baseline_sha256: e0a8b2df362ed7fc2f5c6408040369d89175443b1416443233f7b560bd17db3d
-  disposition: updates
-  review_basis: Full current document reviewed line by line for audience preflight, bounded receipt reasons, scope
-    and honest recovery; matching release proof remains required.
+    - 262
+  line_count: 262
+  sha256: aaec9df2ef9e3c49b96e89f8f1a7aedb4786e465056c2864f018ec6b292604db
+  baseline_sha256: aaec9df2ef9e3c49b96e89f8f1a7aedb4786e465056c2864f018ec6b292604db
+  disposition: reviewed
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: skills/agentbus/agents/openai.yaml
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -421,9 +452,10 @@ prior_documents:
   line_count: 4
   sha256: 38348111fa4b23ffff099cca3fed276cf7fdd910fcfd2c144b5afd876b39ba8f
   baseline_sha256: 38348111fa4b23ffff099cca3fed276cf7fdd910fcfd2c144b5afd876b39ba8f
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: contracts/channels/v1/channel-isolation.contract.yml
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -432,9 +464,10 @@ prior_documents:
   line_count: 72
   sha256: 4327bdecdfa070191b16728231890ecd12436b15f5429c2232e943f8bf730001
   baseline_sha256: 4327bdecdfa070191b16728231890ecd12436b15f5429c2232e943f8bf730001
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: contracts/codex-wake/v1/codex-wake.contract.yml
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -443,31 +476,34 @@ prior_documents:
   line_count: 141
   sha256: cc2971b307d671a9dcfa3a5931f163a3b3b2b53f74f7c549938fbc619fc69c03
   baseline_sha256: cc2971b307d671a9dcfa3a5931f163a3b3b2b53f74f7c549938fbc619fc69c03
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: contracts/federation/v1/federation.contract.yml
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 208
-  line_count: 208
-  sha256: 081c3b28ca09a4d22bec655f21b436a929c96db46956fa3660aad15a1e86244a
+    - 237
+  line_count: 237
+  sha256: 4fa1ebd9a9d66901c6e81a37df26b444f321577344aa6ce4ab5f1e47506c68ac
   baseline_sha256: 081c3b28ca09a4d22bec655f21b436a929c96db46956fa3660aad15a1e86244a
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: contracts/federation/v1/operator.contract.yml
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 22
-  line_count: 22
-  sha256: 5d527427afa06ec900b8c1160a5b3a953dd12c89398e12849f8a59c4e7e0180f
-  baseline_sha256: 5d527427afa06ec900b8c1160a5b3a953dd12c89398e12849f8a59c4e7e0180f
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+    - 29
+  line_count: 29
+  sha256: 99e628e8351c7a9b6cf79590a4216e3d46425005cf9b0a077aad00b4d0cd2fe1
+  baseline_sha256: ab94bee60c805de06432411568f391e53657ca6f810a999e4cfd2417e0b20f28
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: contracts/local-adapters/v1/a2a.contract.yml
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -476,10 +512,10 @@ prior_documents:
   line_count: 33
   sha256: 8d1104f4f3a9ae83edebd2f9ff878af8dcd60b9cde91ee4a9c47bdceb83b7882
   baseline_sha256: 8d1104f4f3a9ae83edebd2f9ff878af8dcd60b9cde91ee4a9c47bdceb83b7882
-  disposition: retained
-  review_basis: 'Every current line reviewed, with changed spans rechecked: pinned historical review bytes preserved
-    outside applicability notices; local A2A follows pinned proto/ADR object shapes and discloses strict profile
-    and finite index. Editorial review does not establish release qualification.'
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: contracts/mailbox/v1/mailbox.contract.yml
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -488,31 +524,34 @@ prior_documents:
   line_count: 16
   sha256: b9fcd3c7903d87b8fe2fc3b115ff6b16d34f6dd82c58174b99cb9fdb6352746f
   baseline_sha256: b9fcd3c7903d87b8fe2fc3b115ff6b16d34f6dd82c58174b99cb9fdb6352746f
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: contracts/mailbox/v1/mcp.contract.yml
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 9
-  line_count: 9
-  sha256: 1d48c21469f811e74f8e17372d9d5d2a68ce0ec49cef5ed399e087604096a5ff
+    - 14
+  line_count: 14
+  sha256: db1855803c15b89d0dd5d7dc5d052b1b183ac9f0bfe0ef4ad5ccbef35cd92373
   baseline_sha256: 1d48c21469f811e74f8e17372d9d5d2a68ce0ec49cef5ed399e087604096a5ff
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: contracts/messages/v1/message-lifecycle.contract.yml
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 124
-  line_count: 124
-  sha256: 3911d6e6bcdcf7748fcc59733ce7687945957a639c71fb57370bebb01a3c56ce
-  baseline_sha256: 3f993620f1c50e7e0b88765a83f93f12acf26641fa5e0a2a62c08c4526dfa4a3
-  disposition: updates
-  review_basis: Full current document reviewed line by line for bounded diagnosis, audience admission, immutable
-    custody and non-authorizing recovery; qualified release proof remains separate.
+    - 132
+  line_count: 132
+  sha256: 1bf0be4562648bc277657aeb69ef6b534d1b4a733d368f701549f81a252102ee
+  baseline_sha256: b6f7d3b37172bce2d97eb45106288848cd38055819caa5220fd65fbca4331690
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: contracts/participation/v1/participation.contract.yml
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -521,31 +560,34 @@ prior_documents:
   line_count: 357
   sha256: d8789d9c7335475c8a12f5f41a7cbc0fe8e77a4a276b5a64f84467f0b895e90b
   baseline_sha256: d8789d9c7335475c8a12f5f41a7cbc0fe8e77a4a276b5a64f84467f0b895e90b
-  disposition: retained
-  review_basis: Historical record retained with explicit applicability; superseded authorization is overridden by
-    the current versioned contract.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: contracts/participation/v2/participation.contract.yml
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 293
-  line_count: 293
-  sha256: 6a39b511d0425e536a519af2ec9b4db4013cbbf32c4333d52f49e844d302395f
-  baseline_sha256: 6a39b511d0425e536a519af2ec9b4db4013cbbf32c4333d52f49e844d302395f
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+    - 322
+  line_count: 322
+  sha256: 2df0b03eebfaf3e88160c3e483b4864fa950a09831d024aefff58249d71adc05
+  baseline_sha256: 2df0b03eebfaf3e88160c3e483b4864fa950a09831d024aefff58249d71adc05
+  disposition: reviewed
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: contracts/participation/v2/recovery-observation.contract.yml
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 30
-  line_count: 30
-  sha256: 400e78573e93f7d45ca50c4a342cf3d13ec9f3b7f60c67353c9e02b44ad8ec6e
-  baseline_sha256: 400e78573e93f7d45ca50c4a342cf3d13ec9f3b7f60c67353c9e02b44ad8ec6e
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+    - 116
+  line_count: 116
+  sha256: 1fefea0ce9273dd23e5a4eaf4c4953ed406aba24c7fd849a3b57b86e8bacd201
+  baseline_sha256: 1fefea0ce9273dd23e5a4eaf4c4953ed406aba24c7fd849a3b57b86e8bacd201
+  disposition: reviewed
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: contracts/publication/v1/publication.contract.yml
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -553,10 +595,11 @@ prior_documents:
     - 56
   line_count: 56
   sha256: 46022bbbc4b097a23ba3406e83eff741d561a80428a60bcd88fef11f19b95c2a
-  baseline_sha256: ae0fe3e29b9ce7798decd7d3b22ccc9ca8f15909baf7831eeb43cef363016526
-  disposition: updates
-  review_basis: Full current document reviewed line by line for bounded diagnosis, audience admission, immutable
-    custody and non-authorizing recovery; qualified release proof remains separate.
+  baseline_sha256: 46022bbbc4b097a23ba3406e83eff741d561a80428a60bcd88fef11f19b95c2a
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: contracts/retention/v1/automatic-retention.contract.yml
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -565,20 +608,22 @@ prior_documents:
   line_count: 35
   sha256: d08d45f36481240771a434f0801398167518825c8219b02a4cd1e6ddb8c95940
   baseline_sha256: d08d45f36481240771a434f0801398167518825c8219b02a4cd1e6ddb8c95940
-  disposition: retained
-  review_basis: Every current line reviewed for capability, owner, scope, recovery, experimental limits and public
-    deployment privacy; hashes identify reviewed bytes, not release proof.
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
 - document: docs/audiences/mailbox-tool-users.md
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 200
-  line_count: 200
-  sha256: eee417f2426c467a296750386fe01e5a989883a0389814bb3898798d922a3899
-  baseline_sha256: null
-  disposition: new
-  review_basis: Complete seat reviewed against exact-profile CLI/MCP code, A2A decoder and HTTP principal checks;
-    copyable examples contain placeholders only and perform no live operations.
+    - 210
+  line_count: 210
+  sha256: fbe23b9abb1414b297c12a7ac1dbbc74be856475dbc81f0ebb19583ac16d6c31
+  baseline_sha256: 49aa9c4c2a0793f1e118fe276937bf3315abfa52c7a5b48710a3d73e73904980
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 - document: docs/examples/client-slack-manifest.json
   review_status: full_document_line_reviewed
   reviewed_lines:
@@ -586,10 +631,71 @@ prior_documents:
     - 17
   line_count: 17
   sha256: f53cfbe889a6f4654f4d34ad13adfd1dcefd965698da6613c2e2fd03ac89fe24
-  baseline_sha256: null
-  disposition: new
-  review_basis: Minimal outbound-only Slack app manifest reviewed with client installation walkthrough; no secrets,
-    event subscriptions, slash commands, inbound handler or new socket.
+  baseline_sha256: f53cfbe889a6f4654f4d34ad13adfd1dcefd965698da6613c2e2fd03ac89fe24
+  disposition: reviewed
+  review_basis: Exact SHA256 equality with prior audit; prior complete line review reused for unchanged bytes. No
+    fresh-reading or new rendering claim.
+  review_source: unchanged_hash_verified_prior_review
+- document: docs/wire-protocols.md
+  sha256: 005d352934f5061edd6f2d30e508a902355381f15d57d0ea356789ff83637b10
+  review_status: full_document_line_reviewed
+  reviewed_lines:
+  - - 1
+    - 237
+  line_count: 237
+  baseline_sha256: 096a4229f0ae845e68d4a3b450e3766def2af01bb4e004be5009faa85f01131c
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
+- document: docs/federation-maintenance.md
+  sha256: b2c3c7cf1b7ededf28d843d6885cbe42c1682b351a530ffc8a50d0b201a00807
+  review_status: full_document_line_reviewed
+  reviewed_lines:
+  - - 1
+    - 144
+  line_count: 144
+  baseline_sha256: a87407f827cb4e9b0a54b121f465e44eedfb9124262e8f761ac1dd78b25fd707
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
+- document: contracts/federation/v1/custody-retirement.contract.yml
+  sha256: 7ed386ea815c4428448b0ba217e8717454ddde663d952601a3771114909e28a5
+  review_status: full_document_line_reviewed
+  reviewed_lines:
+  - - 1
+    - 40
+  line_count: 40
+  baseline_sha256: 6eb37e2068edf98a1b8d1e022d2c96974be1a8bdf89e8eaf981b6e35ab257194
+  disposition: edited
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
+- document: contracts/participation/v2/operator-identity.contract.yml
+  sha256: 15e456e294c2c10a905938679c90bbefd759a587b9254ca0d68ddd23526f15e0
+  review_status: full_document_line_reviewed
+  reviewed_lines:
+  - - 1
+    - 76
+  line_count: 76
+  baseline_sha256: 15e456e294c2c10a905938679c90bbefd759a587b9254ca0d68ddd23526f15e0
+  disposition: reviewed
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
+- document: contracts/participation/v2/operator-recovery.contract.yml
+  sha256: e5f131524d6c31d87d27a077aeeff19056201a9ef24c6ee9fdb684794a144274
+  review_status: full_document_line_reviewed
+  reviewed_lines:
+  - - 1
+    - 46
+  line_count: 46
+  baseline_sha256: e5f131524d6c31d87d27a077aeeff19056201a9ef24c6ee9fdb684794a144274
+  disposition: reviewed
+  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
+    inconsistencies where found. No release or live qualification inferred.
+  review_source: current_full_file
 documents:
 - document: .env.example
   review_status: full_document_line_reviewed

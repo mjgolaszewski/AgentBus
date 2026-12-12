@@ -132,7 +132,12 @@ rejects new allocation; exact replay and existing custody remain available.
 After reviewing complete storage/resource requirements, a custodian may raise
 the bound without deleting history. Lowering it never evicts rows. This does
 not change the independent operator-history, directory or byte limits.
-Optional acknowledgement-safe compaction can free eligible outbound rows while retaining replay protection. See [custody maintenance](federation-maintenance.md). Inbound and unresolved records remain pinned; capacity pressure never supplies acknowledgement.
+Optional compaction can free eligible transport records while retaining replay
+protection. Operator frames require independently committed destination custody;
+their target/read state remains separate. Message settlement requires explicit
+recipient semantic ACK. See [custody maintenance](federation-maintenance.md) for
+qualified inbound and outbound rules. Unknown or unresolved records remain pinned;
+capacity pressure never supplies acknowledgement.
 
 A send blocked by this bound returns HTTP 503 with the fixed recovery code
 `federation_custody_capacity`. Retain the original staged UUID and payload;

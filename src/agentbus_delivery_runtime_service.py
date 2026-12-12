@@ -10,6 +10,7 @@ from datetime import datetime
 from fastapi import HTTPException
 
 from src.agentbus_federation_bridge_service import FederationBridge, ProviderCarrierRejected, ProviderUnavailable
+from src.agentbus_federation_retirement_service import ArchiveIntegrityError
 
 LOGGER = logging.getLogger('agentbus')
 
@@ -53,7 +54,7 @@ class LocalDeliveryWorker:
             self.store.local_delivery.defer_recovery([row for row in rows
                 if row['state'] in {'blocked', 'federated'} or row['attempts'] >= 8])
             return {row['request_id'] for row in rows}
-        except (ProviderUnavailable, sqlite3.Error, OSError, ValueError, KeyError, TypeError):
+        except (ProviderUnavailable, ArchiveIntegrityError, sqlite3.Error, OSError, ValueError, KeyError, TypeError):
             self.store.local_delivery.defer_recovery(rows)
             self.cycle_incomplete = True
             LOGGER.warning('Local provider history incomplete; uncertain custody retained')
@@ -119,6 +120,7 @@ async def run_delivery(worker, bridge=None, *, connect=None):
     observations = getattr(worker, 'observations', None)
     while True:
         worker.wake.clear()
+        maintenance_error = None
         if observations is not None:
             observations.mark('delivery', 'running')
         try:
@@ -135,7 +137,11 @@ async def run_delivery(worker, bridge=None, *, connect=None):
                     worker.store.retention.checkpoint()
             compaction = getattr(worker, "federation_compaction", None)
             if compaction is not None:
-                compaction.tick()
+                try:
+                    compaction.tick()
+                except (ArchiveIntegrityError, ValueError, sqlite3.Error, OSError):
+                    maintenance_error = 'federation_compaction_failed'
+                    LOGGER.warning('Federation compaction incomplete; custody retained and local delivery continuing')
             maintenance = getattr(worker, "automatic_retention", None)
             if maintenance is not None:
                 maintenance.tick()
@@ -153,8 +159,8 @@ async def run_delivery(worker, bridge=None, *, connect=None):
                     continue
             await worker.submit_once()
             if observations is not None:
-                if getattr(worker, 'cycle_incomplete', False):
-                    observations.mark('delivery', 'degraded', error='channel_cycle_incomplete')
+                if maintenance_error or getattr(worker, 'cycle_incomplete', False):
+                    observations.mark('delivery', 'degraded', error=maintenance_error or 'channel_cycle_incomplete')
                 else:
                     observations.mark('delivery', 'waiting', completed=True)
         except (sqlite3.Error, OSError, ValueError):
@@ -173,7 +179,10 @@ async def run_delivery(worker, bridge=None, *, connect=None):
                     observations.mark('federation', 'failed', error='federation_cycle_failed')
                 raise
             if observations is not None:
-                observations.mark('federation', 'waiting', completed=True)
+                if error := getattr(bridge, 'last_error', None):
+                    observations.mark('federation', 'degraded', error=error)
+                else:
+                    observations.mark('federation', 'waiting', completed=True)
         try:
             await asyncio.wait_for(worker.wake.wait(), timeout=60)
         except TimeoutError:

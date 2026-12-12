@@ -102,6 +102,33 @@ def test_health_roundtrip_replay_and_revision_identity(pair):
         b.receive({"text": canonical(frame), "publisher_id": a.identity.publisher_id})
 
 
+def test_inbound_operator_transport_retirement_preserves_unread_control_and_result(pair):
+    from src.agentbus_federation_retirement_service import FederationRetirement
+
+    stores, bridges, _ = pair
+    a, b = bridges['alpha'], bridges['beta']
+    enroll(stores['beta'], 'receiver')
+    key = a.operator.start(actor='U123', channel='C111', operation='broadcast', location='beta',
+                           text='read me', request_key='retirement-control')
+    deliver(a, b, 'operator_request')
+    deliver(b, a, 'operator_result')
+    for store in stores.values():
+        store._db.execute("UPDATE federated_messages SET received_at='2020-01-01T00:00:00+00:00'")
+        store._db.commit()
+        owner = FederationRetirement(store._db)
+        plan = owner.preview(now=1_700_000_000)
+        assert len(plan['inbound_eligible']) == 1
+        assert owner.apply(plan)['inbound_archived'] == 1
+        assert store.federation.capacity()['rows']['federated_messages'] == 0
+    deliver(a, b, 'operator_request')
+    deliver(b, a, 'operator_result')
+    result = a.operator.results(key, 'U123', 'C111')[0]
+    assert result['targets'] == 1 and result['read_acknowledged'] == 0
+    assert result['execution'] == 'not_inferred'
+    assert stores['beta']._db.execute('SELECT count(*) FROM operator_controls').fetchone()[0] == 1
+    assert all(store.federation.capacity()['rows']['federated_messages'] == 0 for store in stores.values())
+
+
 def enroll(store, name):
     secret = name + "x" * 40
     _, session, revision = store.participation.enroll(

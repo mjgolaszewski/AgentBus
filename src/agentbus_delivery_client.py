@@ -99,14 +99,16 @@ def deliver_payload(values, send_profile, info, payload, api, *, message_id=None
                            'message_id': key, 'scope': 'same_session'}}}
     except ClientError as exc:
         if exc.status == 410:
-            raise ClientError('Request expired. Its identity is retained; do not resubmit under a new UUID.', status=410) from None
+            raise exc.with_context(f'Request expired. Its identity {key} is retained; do not resubmit under a new UUID. {exc}',
+                                   request_id=key) from None
         if exc.status in {409, 426}:
-            raise ClientError(f'{exc} Request identity or capability rejected; preserve the original record.', status=exc.status) from None
+            raise exc.with_context(f'{exc} Request identity or capability rejected; preserve the original record.', request_id=key) from None
         if exc.status in {400, 401, 403, 404, 413, 422}:
-            raise ClientError(
+            raise exc.with_context(
                 f'{exc} Inspect validation, authorization and destination before retrying. '
                 f'Preserve the original request stage and UUID {key}; this response does not establish custody.',
-                status=exc.status,
+                request_id=key,
             ) from None
-        raise ClientError(f'{exc} Retry the identical request with --message-id {key}; acceptance may be uncertain.',
-                          status=exc.status) from None
+        raise exc.with_context(f'{exc} Inspect the original request with agentbus message-status --message-id {key} '
+                               'using the same --identity before any retry; acceptance may be uncertain.',
+                               request_id=key) from None
