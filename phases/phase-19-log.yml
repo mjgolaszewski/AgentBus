@@ -105,6 +105,11 @@ execution_evidence:
     family requires an exact-base migration record. Registered the authored extension against protected
     main37a2db6 using computed previous/current family digests; prior canonical IDs and authority remain
     intact. First diagnostic preserved.'
+  - Canonical7f716c5 stopped on Python3.14.8 compatibility:1211 passed, two pre-settlement fixtures failed.
+    Retained-session c67bf4e was historical and is excluded from candidate proof. Corrected the custody-status
+    fixture to test destination-only versus authenticated-ACK outcomes independently, and froze independently
+    scheduled transport in the local-admission test; original no-post/idempotency/capacity assertions
+    remain. Focused recovery3 passed.
 closeout_requirements:
   claims:
     workitems_closed:
