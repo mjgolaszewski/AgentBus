@@ -928,8 +928,8 @@ embedded:
 - path: docs/federation-maintenance.md
   kind: code_example
   lines:
-  - 109
   - 112
+  - 115
   sha256: 665fa219e0fe3f421bc11870288d9461604e34398728f12aa2dba9518ac75f4e
   disposition: edited
   basis: Source semantics and scope checked with recorded containing-file review; unchanged prior review reused

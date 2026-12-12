@@ -127,11 +127,11 @@ def health_text(snapshot):
         pinned = '; '.join(f'{reason} `{count}`' for reason, count in compaction.get('pinned_sample', {}).items())
         peers = '; '.join(f'{peer}: {capability}' for peer, capability in compaction.get('settlement_peers', {}).items())
         sections.append('*Custody maintenance*\n' +
-            f"Automatic compaction `{compaction['enabled']}`; eligible sample `{compaction.get('eligible_sample', 0)}`; "
-            f"partial `{compaction.get('partial', False)}`\nPinned sample: {pinned or 'not sampled'}\n"
+            f"Automatic compaction `{compaction['enabled']}`; eligible sample `{compaction.get('eligible_sample') if compaction.get('eligible_sample') is not None else 'not observed'}`; "
+            f"partial `{compaction.get('partial', False)}`; observed `{_timestamp(compaction.get('observed_at'))}`\nPinned sample: {pinned or 'not sampled'}\n"
             f"Recipient settlement: {peers or 'no peers'}\nMinimum retention: 14 days; delivery is not semantic ACK.")
         if compaction.get('error'):
-            sections.append('Custody preview unavailable; preserve records and ask the custodian to inspect archive integrity. No retirement authorized.')
+            sections.append('Custody observation unavailable; preserve records and ask the custodian to inspect maintenance diagnostics. No retirement authorized.')
     if adapters := snapshot.get('optional_adapters'):
         notices = '; '.join(f"{key} `{value}`" for key, value in sorted(adapters['private_notice_states'].items())) or 'none'
         publication = '; '.join(f"{key} `{value}`" for key, value in sorted(adapters['publication_states'].items())) or 'none'

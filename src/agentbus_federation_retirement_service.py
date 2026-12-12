@@ -343,6 +343,7 @@ class AutomaticFederationCompaction:
             report = owner.apply(plan) if plan['eligible'] or plan['inbound_eligible'] else {'archived': 0}
             report.update({'observed_at': instant, 'scan_next': plan['scan_next'],
                            'pinned': plan['pinned'], 'minimum_age_seconds': MIN_AGE,
+                           'eligible_sample': len(plan['eligible']) + len(plan['inbound_eligible']), 'partial': plan['partial'],
                            'inbound_scan_next': plan['inbound_scan_next']})
             with db:
                 db.execute("INSERT OR REPLACE INTO metadata(key,value) VALUES(?,?)",

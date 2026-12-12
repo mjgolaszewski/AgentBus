@@ -650,16 +650,16 @@ prior_documents:
     inconsistencies where found. No release or live qualification inferred.
   review_source: current_full_file
 - document: docs/federation-maintenance.md
-  sha256: b2c3c7cf1b7ededf28d843d6885cbe42c1682b351a530ffc8a50d0b201a00807
+  sha256: c8c4e77a0b8072051f3915a99deb78fec5a36147646898dbfed011ffe94b7786
   review_status: full_document_line_reviewed
   reviewed_lines:
   - - 1
-    - 144
-  line_count: 144
+    - 147
+  line_count: 147
   baseline_sha256: a87407f827cb4e9b0a54b121f465e44eedfb9124262e8f761ac1dd78b25fd707
   disposition: edited
-  review_basis: Full current file line review against contracts, implementation and recovery boundaries; updated
-    inconsistencies where found. No release or live qualification inferred.
+  review_basis: Full current file and changed-span review against runtime guidance, contracts and human troubleshooting
+    boundary; no release or deployment proof inferred.
   review_source: current_full_file
 - document: contracts/federation/v1/custody-retirement.contract.yml
   sha256: 7ed386ea815c4428448b0ba217e8717454ddde663d952601a3771114909e28a5

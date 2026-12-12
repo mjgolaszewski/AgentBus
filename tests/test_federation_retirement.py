@@ -23,6 +23,33 @@ def settled(store, key='old', state='acknowledged'):
     store._db.commit()
 
 
+def test_health_reuses_observation_without_scanning_retirement(custody, monkeypatch):
+    from src.agentbus_service import Settings
+    from src.agentbus_status_api_service import service_dashboard
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError('Health must not scan retirement eligibility')
+    monkeypatch.setattr(FederationRetirement, 'preview', forbidden)
+    settings = Settings(api_token='test', slack_bot_token='xoxb-test', slack_app_token='xapp-test',
+                        slack_channel='C111', db_path=__import__('pathlib').Path('unused'))
+    first = service_dashboard(settings, custody)['federation_compaction']
+    assert first['eligible_sample'] is None and first['observed_at'] is None
+    observation = {'observed_at':100, 'eligible_sample':3, 'partial':True, 'pinned':{'unsettled':2}}
+    custody._db.execute('INSERT OR REPLACE INTO metadata VALUES (?,?)',
+                       ('federation_compaction_latest_v1', json.dumps(observation)))
+    custody._db.commit()
+    before = custody._db.total_changes
+    sampled = service_dashboard(settings, custody)['federation_compaction']
+    assert sampled['eligible_sample'] == 3 and sampled['observed_at'] == 100
+    assert sampled['pinned_sample'] == {'unsettled':2} and sampled['partial']
+    assert custody._db.total_changes == before
+    custody._db.execute('UPDATE metadata SET value=? WHERE key=?',
+        (json.dumps({'observed_at':'private invalid value','pinned':'malformed'}), 'federation_compaction_latest_v1'))
+    custody._db.commit()
+    invalid = service_dashboard(settings, custody)['federation_compaction']
+    assert invalid['eligible_sample'] is None and invalid['observed_at'] is None
+    assert invalid['error'] == 'custody_observation_unavailable_no_retirement_authorized'
+
+
 def test_compaction_integrity_failure_does_not_stop_local_delivery():
     import asyncio
     from types import SimpleNamespace

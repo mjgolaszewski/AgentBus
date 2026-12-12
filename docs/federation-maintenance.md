@@ -94,6 +94,9 @@ probe, provider call or acknowledgement is introduced. Restart preserves the
 last observation and scan position. Private operator diagnostics expose whether
 compaction is enabled, its last sample, compacted count and sampled pin reasons;
 these are bounded observations, not global eligibility totals.
+Health reuses the last timestamped worker observation; it does not run retirement
+eligibility scans. Disabled or not-yet-sampled maintenance reports unknown rather
+than zero eligible records. Use the offline preview for a new eligibility plan.
 
 The replay archive is capped at 65,536 records and 512 MiB of compressed payload,
 with bounded per-record metadata. Exhaustion blocks compaction without deleting
