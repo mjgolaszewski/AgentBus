@@ -55,6 +55,7 @@ execution_evidence:
   - Final source review extended the same deadline through buffered notifications and rejection writes; otherwise queued frames or callback backpressure could outlive the declared budget. Two inert controls cover these actual consumers; canonical execution pending.
   - Resource GO57439/start57441 admitted one canonical pipeline, preserving production/test subject6153d47 plus later evidence/editorial refinements. Supported installed CLI default schema generation observed regular thread/inject_items with only items/threadId; no owner endpoint or model contacted. Official BCF reconcile --apply converged in2rounds; generated unit manifest adds36 cases and Python3.14 adds21 applicable RPC cases.
   - Final entrypoint review found resolved foreign scope was still validated after host observation in bind; move the existing scope guard before any initialization. Four exact scope controls preserve bytes and forbid observer calls; one added mutation detects guard removal. No new layer or capability.
+  - First canonical submission deferred because an outer manual flock conflicted with the SDK-owned original lease; no provider action. After wrapper release, preflight correctly rejected missing CHANGELOG.md update. Retain both diagnostics and add required Unreleased notes without package/version/tag change; no SDK or policy bypass.
 closeout_requirements:
   claims:
     workitems_closed:
