@@ -443,3 +443,13 @@ def test_request_deadline_includes_blocked_outbound_pipe():
         writer.close()
         rpc.proc = None
     assert not worker.is_alive()
+
+
+@pytest.mark.parametrize('malformed', [None, {'type': 'userMessage', 'content': None},
+                                       {'type': 'userMessage', 'content': [None]},
+                                       {'type': 'userMessage', 'content': [{'type': 'text'}]}])
+def test_matching_history_cannot_hide_malformed_population(monkeypatch, malformed):
+    rpc, _ = _history_rpc(monkeypatch, [{'id': 'turn-one', 'status': 'completed'}],
+                          {'turn-one': [_history_item(), {'turnId': 'turn-one', 'item': malformed}]})
+    with pytest.raises(CodexHostError):
+        rpc.find_attempt('thread-one', 'attempt-one')

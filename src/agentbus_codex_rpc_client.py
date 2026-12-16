@@ -280,6 +280,11 @@ class CodexAppServer:
                             raise CodexHostError("Codex host returned an uncorrelated history item")
                         item = entry.get("item")
                         content = item.get("content") if isinstance(item, dict) else None
+                        if (not isinstance(item, dict) or not isinstance(item.get("type"), str)
+                                or (item["type"] == "userMessage" and (not isinstance(content, list)
+                                    or any(not isinstance(part, dict) or (part.get("type") == "text"
+                                           and not isinstance(part.get("text"), str)) for part in content)))):
+                            raise CodexHostError("Codex host returned malformed original history")
                         if (isinstance(item, dict) and item.get("type") == "userMessage"
                                 and isinstance(content, list) and any(
                                     isinstance(part, dict) and part.get("type") == "text"
