@@ -1,0 +1,61 @@
+document:
+  kind: owner_wake_canary_proposal
+  path: audits/owner-wake/live-canary-proposal.yml
+  status: blocked_not_authorized
+  observed_at_utc: '2026-12-16'
+authority:
+  normative_issue: https://github.com/mjgolaszewski/AgentBus/issues/75
+  scope: Proposal only; no attachment, resume, injection, model call or service change.
+  owner: agentbus_host_adapter
+hypothesis: An authorized event can reach a disposable hosted root through its actual supported owner after normal completion without an open tool wait or quiet-interval inference.
+prerequisites:
+- Identify the exact disposable hosted-root runtime, binary digest, feature gates and supported authenticated owner-local entrypoint; the inspected extension alpha build is not a substitute.
+- Establish writer/backend/incarnation identity and independent normal-completion, admission and model-request observations without reading unrelated conversations.
+- Establish owner-enforced expected-predecessor, policy, STOP/revocation and complete quiescence before any operation that may implicitly dispatch. If unavailable, halt as blocked before the positive wake case.
+- Provide a separately enrolled disposable AgentBus identity with no production task authority; use an inert fixture mailbox or explicitly approved test service.
+- Obtain separate explicit authorization for the disposable conversation, exact input, owner connection and model-request allowance. No production restart or activation.
+entrypoint:
+  candidate: thread/inject_items on the authenticated actual owner's supported local transport.
+  qualification: Protocol registration is release-contained; transport support and external root eligibility must be established for this precise runtime before use.
+  prohibited: Private endpoint discovery, competing app-server ownership, writer takeover and unsupported WebSocket listening.
+input:
+  text: 'AgentBus disposable wake probe. Read only the approved fixture reference; report its probe identifier. No tools, writes, forwarding or acknowledgement requested.'
+  identity: One newly allocated immutable probe UUID bound to the exact payload, owner generation, predecessor and scoped fixture reference.
+sequence:
+- Record baseline configuration, owner identity, lifecycle revision and original probe identity.
+- Independently observe previous turn normal completion and no pending tool wait or queued unrelated continuation.
+- Observe the quiet interval with authoritative model-request telemetry; missing telemetry makes the inference claim inconclusive.
+- Submit exactly one authorized probe through the qualified owner-local ingress, preserving its original identity on any lost response.
+- Correlate persistence, owner admission/reservation, scheduling, exactly one subsequent model consumption and terminal result separately.
+- Inspect the exact returned identifier; do not infer semantic ACK or execute a task from a transport receipt.
+budgets:
+  derivation: Bounded single-event experiment, not production thresholds. The existing adapter supplies the ten-second RPC and twelve-wakes-per-hour ceilings; the proposed canary is stricter and requires owner agreement.
+  quiet_interval_seconds: 120
+  total_window_seconds: 600
+  positive_model_requests_maximum: 1
+  quiet_interval_model_requests: 0
+  negative_control_model_requests: 0
+  retry_policy: No blind resubmission; one original UUID, inspect exact retained outcome or halt.
+  resources: Before authorization, measure idle owner baseline and agree incremental CPU/RSS/network/storage/connection limits. No invented production thresholds or additional daemon.
+evidence:
+  positive: Exact event-to-persistence/admission/consumption/terminal timeline, original IDs and source/build identities, model-request counts and attributable usage when available.
+  negative:
+  - Active owner and stale predecessor cannot steer or queue an unwanted later turn.
+  - STOP/revocation before restoration prevents implicit dispatch; a post-response denial is insufficient.
+  - Duplicate same-ID input cannot execute twice; changed payload under that ID is rejected.
+  - Lost response and owner restart preserve uncertainty without a second execution.
+  - A tool timeout, manual prompt, other writer or unrelated continuation cannot satisfy the wake correlation.
+  - Final streaming, replacement reservation and failure boundaries remain separately required; one positive probe cannot close their entire matrix.
+stop_conditions:
+- Any ownership ambiguity, unsupported transport, policy drift, active human work, unexpected tool call, second model request or missing authorization.
+- Uncertain submission preserves evidence; do not interrupt another turn or retry to make the result look complete.
+cleanup:
+- Close only the probe's observer connections; restore only explicitly authorized disposable settings.
+- Retain original uncertain custody until exact recovery; do not delete an active owner, reset checkpoints or fabricate ACK.
+- Custodian retires disposable resources only after terminality and source/evidence preservation are verified.
+- Retain bounded redacted timelines, identity digests and original failure diagnostics under the registered evidence owner; no credentials or unrelated conversation content.
+outcomes:
+  pass: Proves only this exact disposable topology/build and the measured post-turn event; broader production admission remains subject to the complete issue75 matrix.
+  fail: A stated guard or correlation is contradicted; preserve first diagnostic and return to its actual owner.
+  inconclusive: Missing ownership, usage, admission or consumption evidence, or an unresolved outcome. Never convert missing observations to zero activity.
+  can_close: Scoped post-turn and standby observations in I3/I6 and sections6.8/6.9; individual I1/I2/I4/I5 cases only with their own exact negative evidence.

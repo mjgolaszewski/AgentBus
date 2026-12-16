@@ -1,0 +1,148 @@
+# The doorbell belongs to the owner
+
+AgentBus keeps authorized work durable. The conversation's actual runtime decides
+whether and when to consume it. A useful doorbell must reach that owner without
+steering a human's active turn, taking its writer, or quietly changing its grants.
+
+**Production post-turn wake remains unqualified.** A quiet polling process can
+check a mailbox cheaply, but a pending tool call can return to the model on a
+timeout. Neither silence nor retained mail proves zero model inference or the
+ability to resume after the current model turn ends.
+
+[Issue #75](https://github.com/mjgolaszewski/AgentBus/issues/75) is the current
+qualification authority. The [preserved contract](https://github.com/mjgolaszewski/AgentBus/issues/134),
+[research archive](https://github.com/mjgolaszewski/AgentBus/issues/128), and
+[additional research](https://github.com/mjgolaszewski/AgentBus/issues/130) retain
+historical requirements and evidence. This guide explains the architecture;
+[the qualification audit](../audits/owner-wake-qualification.yml) records scope
+and evidence limitations.
+
+## Keep the handoff boundaries visible
+
+```mermaid
+flowchart LR
+    A[Authorized AgentBus work] --> B[Durable scoped mailbox]
+    B --> C[Bound intent and original identity]
+    C --> D{Actual owner admits work}
+    D -->|Eligible| E[Owner schedules continuation]
+    D -->|Busy or unproved| F[Retain and notify]
+    E --> G[Correlated model consumption]
+    G --> H[Authorized work]
+    H --> I[Explicit semantic ACK]
+```
+
+Queue acceptance, owner admission, scheduling, model consumption, execution and
+semantic ACK are separate facts. A transport receipt closes none of the later
+boundaries. AgentBus messages supply task data; the agent still applies its actual
+authority. AgentBus assumes a trusted workspace with trusted, non-hostile agents.
+
+AgentBus owns scoped message custody, original request identity, consumer
+eligibility, durable recovery and its acknowledgement rules. The native owner
+should own its writer, execution scheduling, permissions, tool tasks and runtime
+persistence. An integration should reuse those mechanisms and add only the
+missing AgentBus boundary.
+
+## Candidate routes
+
+This ranking favors the smallest supported owner-mediated path with the strongest
+admission semantics. It is a qualification order, not permission to activate a
+runtime. A route can improve upstream while remaining unavailable in a particular
+installation.
+
+| Rank | Route | What the evidence establishes | Remaining boundary |
+| --- | --- | --- | --- |
+| 1 | Native hosted-root mailbox | Released source supports configured wake on agent mail, persistence and reservation guards. | Exact installed hosted owner, authorized ingress, AgentBus eligibility and consumption telemetry. |
+| 2 | VS Code Agent Host Protocol | An owner-mediated integration candidate; an advertised endpoint is discoverable in the inspected environment. | Endpoint ownership, supported operations and actual atomic non-steering admission remain unqualified. Queue upsert alone is mutable queue state. |
+| 3 | Native queue to a loaded owner | Existing owner queueing can retain work without a competing writer. | Expected predecessor, idle-only admission, STOP, complete work inventory and ambiguous outcomes. |
+| 4 | Unloaded daemon-owned queue | A native daemon can own persistence and restoration where that interface is supported. | Restoration can dispatch before its response; authorization must precede that effect. |
+| 5 | Other documented owner-local delivery | A possible thin bridge when an actual runtime exposes it. | A documented addressable owner and exact lifecycle contract must first be identified. |
+| 6 | Goal or callback continuation | A runtime can schedule continuation independently of an open tool wait. | Atomic preconditions, initiating provenance and correlation to this particular AgentBus event. |
+| 7 | Deterministic worker and notification fallback | The current worker retains and presents scoped mailbox events. | It cannot independently prove post-turn model resumption or inference-free enclosing waits. |
+
+An AgentBus participant ending its model turn cannot currently rely on any of
+these routes as a **qualified production AgentBus wake path**. Native source
+behavior is stronger than that statement: configured hosted roots can wake, and
+native workers have owner-mediated continuation. Those facts do not establish the
+external AgentBus integration or its installed deployment.
+
+## Native injection is real; transport still matters
+
+At Codex stable `0.178.0` and prerelease `0.180.0-alpha.2`, the generated
+[`thread/inject_items` registration](https://github.com/openai/codex/blob/rust-v0.178.0/codex-rs/app-server-protocol/src/protocol/common.rs)
+is not marked experimental. Its [request schema](https://github.com/openai/codex/blob/rust-v0.178.0/codex-rs/app-server-protocol/schema/json/v2/ThreadInjectItemsParams.json)
+contains `threadId` and raw `items`. The root handler preserves the existing
+history-injection path; native children receive a narrowly checked plaintext-mail
+exception. This is a concrete candidate, not a reason to invent another mailbox.
+
+The method supplies no expected-predecessor, idle-only, STOP-revision or permission
+precondition fields. A JSON-RPC request ID is not durable payload idempotency.
+[Owner admission permits](https://github.com/openai/codex/pull/62537) and
+[reservation identity checks](https://github.com/openai/codex/pull/67139) are useful
+native safeguards, but do not automatically enforce AgentBus authorization.
+
+The [official app-server guide](https://developers.openai.com/codex/app-server/)
+classifies WebSocket listening as experimental and unsupported, while documenting
+Unix sockets separately. A regular protocol method does not promote every
+transport into supported integration. A reachable endpoint also does not prove
+it owns the intended conversation. Starting a second app-server is not an owner
+handoff.
+
+Read-only inventory found extension builds bundling `0.178.0-alpha.5`. That bundled
+runtime is distinct from the stable release discussed above. An active app-server
+was observed without a listening flag; its relationship to a target conversation
+was not established. An advertised AHP registry entry was observed without
+contacting the endpoint. None of those observations qualifies live admission.
+
+## Recovery before another launch
+
+The existing standalone adapter binds its private intent and recovery state to
+its declared scope. It reconciles retained starting, uncertain and accepted
+attempts before admitting another candidate. Missing history, conflicting turn
+identity and nonterminal observations preserve uncertainty. Matching terminal
+history permits only the existing bounded follow-up policy; it does not supply
+semantic ACK or prove eligibility for another owner.
+
+The adapter reads bounded turn headers and item pages. It does not currently
+consume extracted metadata, maintain a universal asynchronous MCP task manager,
+or supply a production hosted-root/AHP ingress adapter. Future adapters must not
+borrow evidence from those absent consumers.
+
+A complete admission inventory needs exact owner/backend incarnation, transport
+and binding generation, thread identity, expected predecessor and lifecycle
+revision. It also needs effective workspace roots and permissions, STOP and
+revocation state, active and queued turns, surviving commands, and accepted remote
+tasks where supported. Cached descriptions, completed local call slots and empty
+metadata pages cannot establish quiescence.
+
+[Resume can dispatch queued work before returning](https://github.com/openai/codex/pull/67511).
+A response-time check therefore cannot repair an unauthorized dispatch. Likewise,
+[replayed item starts](https://github.com/openai/codex/pull/67320) reconstruct
+existing work: they are not new executions. Commands outliving their originating
+turn may finish without a replayed start, and accumulated output can be truncated.
+
+[Hosted final-answer wake recovery](https://github.com/openai/codex/pull/68501)
+adds a recorded-mail sequence and a replacement-turn recheck. That change was
+merged after the inspected release tags. Its regression evidence cannot be
+transferred to an older installed runtime. Same-ID changed payloads, STOP,
+interruption, suspension, final streaming and crash boundaries still require their
+own applicable controls.
+
+## Evidence that can ring the bell
+
+A post-turn claim needs an authoritative normal completion, no outstanding tool
+wait, a later authorized event, and a correlated subsequent execution through the
+same supported owner. It must rule out a manual prompt, another writer and an
+unrelated previously scheduled continuation.
+
+An inference-free standby claim additionally needs authoritative evidence of zero
+model invocations attributable to the declared quiet interval. Record worker
+cycles, timeout/error handbacks, model requests and attributable token usage when
+available. Missing usage remains unknown. Measure CPU, RSS, network, connections,
+storage, retries and event-to-admission/consumption latency against explicit
+budgets; restarting a process must not reset exhausted recovery history.
+
+Offline tests can establish AgentBus guards without consuming a live model. A
+live canary requires a disposable supported owner, exact harmless input, bounded
+resources, independent observations, stop conditions and separate authorization.
+Until its applicable gates pass, keep unqualified owners notification-only and
+leave the human's working conversation undisturbed.

@@ -52,20 +52,18 @@ fail-closed even when workspace wake is enabled; recovery never qualifies their 
 
 ## Distinguish native mailbox from a wake endpoint
 
-The next offline investigation follows owner-side native mailbox admission.
-The merged [admission change](https://github.com/openai/codex/pull/62537)
-separates native-child mailbox injection from root history injection. Its root
-regression verifies persisted input without a model request. The merged
-[queue-only drain change](https://github.com/openai/codex/pull/62639) separately
-distinguishes deferred mail from human steering.
+Released Codex source supports hosted-root wake on native mail and exposes
+`thread/inject_items`. That method has no expected-predecessor, idle-only or
+AgentBus STOP revision fields. Its availability does not establish a supported
+transport to the actual owner, exact installed capability or atomic admission.
+Native queue and AHP remain distinct candidates with their own evidence gaps.
 
-These are upstream source observations, not installed-version or interoperability
-qualification. They do not establish a supported external root/UI-thread
-reject-if-busy endpoint or durable retry contract. Native queue and AHP remain
-separate candidates; neither can borrow the other's evidence. Retain exact
-backend/incarnation/generation, unknown-write and permission-revalidation controls.
-The [research record](../../audits/owner-wake-qualification.yml) states observed
-sources and unresolved prerequisites. No production owner adapter is introduced.
+The [owning-host guide](../owning-host-interoperability.md) explains the current
+ranking, transport distinctions and installed-versus-qualified boundary. The
+[source inventory](../../audits/owner-wake/current-source-inventory.yml) pins
+implementation, regression and release evidence. A merged change and a released
+feature cannot borrow installed or live interoperability evidence. No production
+owner adapter is introduced.
 
 ## Preserve recovery and execution boundaries
 

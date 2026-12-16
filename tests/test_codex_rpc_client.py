@@ -391,7 +391,8 @@ def test_history_requests_share_one_existing_rpc_deadline(monkeypatch):
     rpc = CodexAppServer(timeout=1)
     clock = [0.0]
     sent = {}
-    monkeypatch.setattr(module.time, 'monotonic', lambda: clock[0])
+    from types import SimpleNamespace
+    monkeypatch.setattr(module, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
     monkeypatch.setattr(rpc, '_send', lambda frame: sent.update(frame))
 
     def receive(deadline):
