@@ -48,6 +48,7 @@ execution_evidence:
     endpoints. Inference usage and actual owning-host binding remain unproved.
   - Issue75 consolidated to59437 characters with67 source records and245 atomic I1-I6 clauses reviewed; exact updated body independently readback-verified. Archive134 remains verbatim. Dated128 comment7785082275 records source/containment and unresolved owner boundaries; historical128/130 bodies untouched.
   - Source-only inspection found blocking stdin write/flush before receive-timeout enforcement; candidate now includes nonblocking deadline-bound writes and an inert full-pipe regression with safeguard-removal control. This is an actual request/recovery consumer, not a new transport or live owner adapter. Execution remains pending.
+  - Scheduler GO57421 admitted focused offline units on original fence; release57424 confirmed terminality. Corrected pre-fix source comparison29fail/1pass across30cases; corrected candidate174/174pass, zero skips. Initial three fixture errors retained and not counted as product failures. Test tree c353891dd452c72328f70406a71ef26b480b8547; final canonical proof remains required. audits/owner-wake/focused-results.json records scope and JUnit digests.
 closeout_requirements:
   claims:
     workitems_closed:

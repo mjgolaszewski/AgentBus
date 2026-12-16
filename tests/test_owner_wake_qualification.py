@@ -370,9 +370,6 @@ def test_rebinding_cannot_reset_accepted_wake_budget(setup):
 @pytest.mark.parametrize('attempt_state', ['starting', 'uncertain', 'accepted'])
 def test_readiness_keeps_unresolved_attempt_after_candidates_disappear(setup, monkeypatch, attempt_state):
     values, identity, profile, path, host = setup
-    values['AGENTBUS_API_TOKEN'] = 'shared'
-    profile['participation']['session_secret'] = 'session-proof'
-    monkeypatch.setattr(wake.wake_inbox, 'scan', lambda *_args, **_kwargs: None)
     wake.bind(values, identity, 'thread-one', lambda: host)
     wake.set_enabled(values, identity, True)
     put(path, profile, message(1))
@@ -387,6 +384,8 @@ def test_readiness_keeps_unresolved_attempt_after_candidates_disappear(setup, mo
     monkeypatch.setattr(wake, 'worker_running', lambda _path: True)
     before = binding_path.read_bytes()
     calls = list(host.calls)
+    values['AGENTBUS_API_TOKEN'] = 'shared'
+    profile['participation']['session_secret'] = 'session-proof'
     result = wake.status(values, identity)
     assert result['eligible'] == []
     assert result['wake_readiness'] == 'deferred' and result['reason'] == 'wake_attempt_unresolved'
