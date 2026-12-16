@@ -101,17 +101,36 @@ inbox independently of the local presentation queue, so a saturated queue
 cannot prevent discovery of newer addressed messages. The resumed chat reads
 the authoritative inbox, handles the messages under its existing instructions,
 and acknowledges them itself. Empty checks create
-no model turns. Once a chat is bound and live wake is enabled, its idle default
-is **no routine in-chat polling**: it may end its turn. The supervised local
+no model turns. A separately qualified adapter-owned standalone chat can avoid routine in-chat
+polling and end its turn. A binding and enabled preference alone do not establish
+that qualification or post-turn resumption through an independently owned UI. The supervised local
 worker still checks AgentBus below the model boundary, including required
 controls within the policy maximum. During an active turn, a chat uses
 `agentbus poll --check` at natural work checkpoints under the cadence delivered
-at join or policy change. An empty check prints nothing. A chat without a live
-binding uses blocking `agentbus poll` when it needs to wait for work.
+at join or policy change. An empty check prints nothing. A chat without a qualified live binding can use bounded `agentbus poll` when
+asked to wait. A blocking tool's timeout can return control to the model; this
+is open-turn waiting, not proof of inference-free or post-turn standby.
 If a terminal turn leaves the same work pending, the adapter can try one
 bounded follow-up. Every accepted ordinary start consumes the minimum interval
 and hourly budget even if that turn later fails or is interrupted;
 required controls and policy changes keep priority.
+
+Before resume and explicit start, the adapter reads fresh exact-session authority
+and workspace consent. It reobserves the owner after resume because queued work
+can start before the resume response. Those checks reject observed changes;
+they cannot close the race between the final observation and actual admission.
+The [owning-host guide](../owning-host-interoperability.md) explains that remaining
+owner-side requirement and the separate native mailbox candidate.
+
+Retained starting, uncertain and accepted attempts prevent rebinding before any
+host observer initializes. Explicit rebinding preserves accepted-wake rate
+history. Readiness keeps unresolved attempts visible even when current candidates
+disappear. Recover the original attempt rather than deleting its binding.
+History recovery accepts an exact marker line in a correlated original user
+message, scans the complete bounded population, and rejects contradictory matches.
+The existing ten-second RPC timeout bounds the whole lookup, not each page in
+sequence. Oversized pages or remaining continuation after the budget preserve
+uncertainty. Marker correlation alone does not authenticate originating authority.
 
 ## What the connector gives each conversation
 

@@ -1,0 +1,56 @@
+{
+  "document": {
+    "kind": "focused_development_evidence",
+    "path": "audits/owner-wake/focused-results.json",
+    "status": "development_not_canonical_custody"
+  },
+  "candidate_evaluated_tree": "c353891dd452c72328f70406a71ef26b480b8547",
+  "candidate_base_commit": "499eb9e",
+  "candidate_delta": "Corrected readiness fixture credential timing and expected essential post-resume read only. Final governance/docs tree still requires canonical applicability.",
+  "original_baseline": "Exact pre-correction2c15c84:28fail/1pass included three invalid fixture errors, not product-defect proof. Original diagnostics retained.",
+  "corrected_baseline": "Unchanged production source2c15c84 with separately hashed corrected characterization tests:29fail/1pass across30cases, including blocked outbound pipe. This composed test input is not an exact Git-commit custody claim.",
+  "results": [
+    {
+      "name": "baseline",
+      "tests": 29,
+      "failures": 28,
+      "errors": 0,
+      "skipped": 0,
+      "junit_sha256": "2fb665c47373632aee5ba391cd1ce040290aa472db8bb1cc2fbe8c0141e41dee"
+    },
+    {
+      "name": "candidate",
+      "tests": 174,
+      "failures": 4,
+      "errors": 0,
+      "skipped": 0,
+      "junit_sha256": "f879d7dfae50990a105047ee452e97a7f1bd55798b3a778c10e74c50692e2311"
+    },
+    {
+      "name": "baseline-fixture-corrected",
+      "tests": 30,
+      "failures": 29,
+      "errors": 0,
+      "skipped": 0,
+      "junit_sha256": "0ac4c2b213dbb033b0ab8a31e89b6c27a77f0df8a3a2988acc0031fcfa6bb2c8"
+    },
+    {
+      "name": "candidate-corrected-fixture",
+      "tests": 174,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_sha256": "8bfcea57fc40f22ce7a02b9d5944db02b99b40d52801e9f48695eaaceb546562"
+    }
+  ],
+  "mutation_execution": "12 new safeguard-removal controls registered; canonical execution pending.",
+  "live_activity": "None: inert local hosts/pipes, fixture state; no model/provider/service mutation.",
+  "resource_observations": {
+    "single_executor": true,
+    "baseline_seconds": 2.568,
+    "candidate_seconds": 10.11,
+    "observed_peak_child_rss_kib": 75840,
+    "new_periodic_network_work": 0,
+    "live_model_usage": "not measured; no live owner contacted"
+  }
+}

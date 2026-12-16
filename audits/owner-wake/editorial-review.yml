@@ -1,0 +1,45 @@
+document:
+  kind: editorial_review_dispositions
+  path: audits/owner-wake/editorial-review.yml
+  reviewed_at_utc: '2026-12-16'
+  status: authored_review_not_runtime_qualification
+scope: Complete line-by-line review of the relevant owner-wake editorial and packaged participation surfaces listed below; not a claim of reviewing every unrelated repository document.
+exclusions: BCF governance machinery and changelog are not editorial scope. Historical qualification evidence retains its original subject and date.
+review_rules:
+- Preserve images, diagrams, tables, friendly tone and the prominent BCF section.
+- Distinguish source, release containment, installation, actual ownership, offline tests and live qualification.
+- No private deployment names, local machine paths, channel IDs, credential content or unrelated conversation data in new public guidance.
+- No chronology promoted into product capability; experimental admission and missing telemetry stay explicit.
+files:
+- path: README.md
+  disposition: edited
+  review: Native mailbox candidate is real; link topical owner guide. Existing graphics, BCF placement, example commands, seat table and tone preserved.
+- path: docs/audiences/experimenters.md
+  disposition: edited
+  review: Replace superseded absence-of-ingress implication with native release/source and transport/admission distinctions; all other qualification families retained.
+- path: docs/audiences/adapter-users.md
+  disposition: edited
+  review: Remove blanket binding-implies-post-turn claim; explain observed dispatch changes, exact bounded recovery, rebind/rate continuity and remaining atomic race.
+- path: docs/owning-host-interoperability.md
+  disposition: added
+  review: Topical guide with seven candidate topologies, Mermaid handoff diagram, actual-owner and standby evidence, supported transport and remaining barriers.
+- path: docs/contracts.md
+  disposition: edited
+  review: Model current CW-INV-023/024 and CW-PO-20/21 owners/consumers without granting atomic admission; existing contract table, diagram and other families preserved.
+- path: docs/audiences/agents.md
+  disposition: reviewed
+  review: Existing runtime direction already distinguishes blocking tool handbacks, ended-turn wake, receipts and authority. No unrelated changes needed.
+- path: docs/codex-skill.md
+  disposition: reviewed
+  review: Installation and matching-release guidance remain correct; skill installation supplies no owner wake authority or new runtime.
+- path: skills/agentbus/SKILL.md
+  disposition: edited
+  review: Native source is not installed ownership; resume can dispatch before response; retain unresolved custody and rate history. Quiet output is not zero inference.
+- path: skills/agentbus/references/participation.md
+  disposition: reviewed
+  review: CLI, scope, receipts, bounded wait, tools and publication guidance remain applicable. No automatic ACK, authority or production wake claim added.
+- path: skills/agentbus/agents/openai.yaml
+  disposition: reviewed
+  review: Participation-only discovery metadata remains accurate; no service or wake activation instructions.
+combined_files: []
+removed_files: []

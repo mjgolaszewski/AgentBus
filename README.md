@@ -157,9 +157,9 @@ needs, then let the chat read its inbox and decide what to do.
 
 **The doorbell is still experimental.** The adapter’s durable scanning and
 recovery machinery exists; live Microsoft Agent Host/AHP and native Codex queue
-interoperability and atomic idle-only admission remain unqualified. Native
-owner-mailbox admission is the next offline research candidate; native queue
-and AHP remain separate interoperability candidates. These are upcoming interoperability paths, not
+interoperability and atomic idle-only admission remain unqualified. Released upstream native
+mailbox wake is the leading qualification candidate; its external AgentBus
+admission remains unproved. Native queue and AHP remain separate candidates. These are upcoming interoperability paths, not
 production guarantees. Unknown, unavailable, stale, or contradictory owners
 stay notification-only.
 
@@ -191,7 +191,8 @@ retries. A status query neither starts a turn nor changes the binding:
 
 The [adapter guide](docs/audiences/adapter-users.md) covers workspace opt-in,
 host modes, binding, and durable recovery. The [Experimenters seat](docs/audiences/experimenters.md)
-keeps the qualification limits in view, and the
+keeps the qualification limits in view. The [owning-host guide](docs/owning-host-interoperability.md)
+compares the supported paths and evidence boundaries, and the
 [versioned wake contract](contracts/codex-wake/v1/codex-wake.contract.yml)
 records the rules. Pass the signal; don’t grab somebody else’s wheel.
 

@@ -1,0 +1,759 @@
+{
+  "document": {
+    "kind": "issue_contract_disposition_map",
+    "path": "audits/owner-wake/issue75-dispositions.json",
+    "status": "authored_review_not_runtime_proof"
+  },
+  "source": {
+    "archive": "https://github.com/mjgolaszewski/AgentBus/issues/134",
+    "sha256": "1a056a9908acd3426ff9519bdbeb890af97dd6648623f82cc7f71c65c3894d72",
+    "characters": 63680,
+    "utf8_bytes": 63777
+  },
+  "rule": "Original line hashes refer to the verbatim archive. Target IDs locate the consolidated normative contract. Historical evidence relocation never retires a behavioral requirement. Scope satisfaction is limited to named exact-subject P20 proof.",
+  "records": [
+    {
+      "source_line": 3,
+      "sha256": "bb9b53312779d62cf0607adae50c30f3d3f5eae34316795ca8f3da72555d5dc4",
+      "target": "D0",
+      "disposition": "consolidated-equivalent",
+      "note": "Historical release/containment chronology is preserved verbatim in134; D0 states updated current decision and production limits, D0-E retains confidence hierarchy and exact-scope P20 satisfaction.",
+      "target_ids": [
+        "D0",
+        "D0-E"
+      ]
+    },
+    {
+      "source_line": 7,
+      "sha256": "6dddc3274d32c16f6b631e36dcf681b9b9e87bd08197dff0f39d8e9dde84ae46",
+      "target": "D0",
+      "disposition": "superseded",
+      "note": "Historical release/containment chronology is preserved verbatim in134; D0 states updated current decision and production limits, D0-E retains confidence hierarchy and exact-scope P20 satisfaction.",
+      "target_ids": [
+        "D0",
+        "D0-E"
+      ]
+    },
+    {
+      "source_line": 9,
+      "sha256": "56a93ecacb8a26372ce6b093e7aed1b4d0302452039ef1e141defd6f6577e107",
+      "target": "D0",
+      "disposition": "superseded",
+      "note": "Historical release/containment chronology is preserved verbatim in134; D0 states updated current decision and production limits, D0-E retains confidence hierarchy and exact-scope P20 satisfaction.",
+      "target_ids": [
+        "D0",
+        "D0-E"
+      ]
+    },
+    {
+      "source_line": 11,
+      "sha256": "5ff502e59918d137dbe344c09864743af835cf43a6dc51b8484a5bafa6a1ce83",
+      "target": "D0",
+      "disposition": "superseded",
+      "note": "Historical release/containment chronology is preserved verbatim in134; D0 states updated current decision and production limits, D0-E retains confidence hierarchy and exact-scope P20 satisfaction.",
+      "target_ids": [
+        "D0",
+        "D0-E"
+      ]
+    },
+    {
+      "source_line": 12,
+      "sha256": "094a6873b20f3e3f1fc5dbafe7db9f82c066b292da382690141605b0f8b582f3",
+      "target": "D0",
+      "disposition": "superseded",
+      "note": "Historical release/containment chronology is preserved verbatim in134; D0 states updated current decision and production limits, D0-E retains confidence hierarchy and exact-scope P20 satisfaction.",
+      "target_ids": [
+        "D0",
+        "D0-E"
+      ]
+    },
+    {
+      "source_line": 13,
+      "sha256": "c6855c7d2a494b657cf84ff8877b9672836f0b763aaa90057cb1de4c66535968",
+      "target": "D0",
+      "disposition": "superseded",
+      "note": "Historical release/containment chronology is preserved verbatim in134; D0 states updated current decision and production limits, D0-E retains confidence hierarchy and exact-scope P20 satisfaction.",
+      "target_ids": [
+        "D0",
+        "D0-E"
+      ]
+    },
+    {
+      "source_line": 14,
+      "sha256": "bcfba070e6251a5e23599ee1b98bce3bb34e6b04bfbcb0dedb407f54b3b4bccf",
+      "target": "D0",
+      "disposition": "superseded",
+      "note": "Historical release/containment chronology is preserved verbatim in134; D0 states updated current decision and production limits, D0-E retains confidence hierarchy and exact-scope P20 satisfaction.",
+      "target_ids": [
+        "D0",
+        "D0-E"
+      ]
+    },
+    {
+      "source_line": 15,
+      "sha256": "554be95d78701023a4afcdaf824e99fea4c653b1fc3f865a803b618714744d4e",
+      "target": "D0",
+      "disposition": "retained",
+      "note": "Historical release/containment chronology is preserved verbatim in134; D0 states updated current decision and production limits, D0-E retains confidence hierarchy and exact-scope P20 satisfaction.",
+      "target_ids": [
+        "D0",
+        "D0-E"
+      ]
+    },
+    {
+      "source_line": 16,
+      "sha256": "8ca2fd6b40a32d8a2e183e6864585a30c0bdb0dae4e2cfed179fcf79e9f5d776",
+      "target": "D0",
+      "disposition": "satisfied-for-specific-scope",
+      "note": "Historical release/containment chronology is preserved verbatim in134; D0 states updated current decision and production limits, D0-E retains confidence hierarchy and exact-scope P20 satisfaction.",
+      "target_ids": [
+        "D0",
+        "D0-E"
+      ]
+    },
+    {
+      "source_line": 20,
+      "sha256": "cc1b966e78d8d60b6a861791fcbccdde6f68d1013e00e45b2ca7515e002721e1",
+      "target": "R20",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R20"
+      ]
+    },
+    {
+      "source_line": 22,
+      "sha256": "73cc801b13769877edd0b8c62b61aad7841e440266e19a360875a9e972651e8b",
+      "target": "R22",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R22"
+      ]
+    },
+    {
+      "source_line": 26,
+      "sha256": "016d0e63fcdc1fd8784294c927b6092c86229b9c9b8bfc380595d11184c55e2d",
+      "target": "R26",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R26"
+      ]
+    },
+    {
+      "source_line": 28,
+      "sha256": "4f1b24020e981e4ec7cbf2496dbd2fc6d916eb9ecb19acd2f3c558f418fd3635",
+      "target": "R28",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R28"
+      ]
+    },
+    {
+      "source_line": 29,
+      "sha256": "79a243d28e271c35b7d68afc674e590adf0edf8fb61b9ca67f4bc376a4c81a06",
+      "target": "R29",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R29"
+      ]
+    },
+    {
+      "source_line": 30,
+      "sha256": "9fefc2b28b569e7597c264976690618f523e9d6289587d3908e2d7ac80ec3dc2",
+      "target": "R30",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R30"
+      ]
+    },
+    {
+      "source_line": 31,
+      "sha256": "9625b5868f8a4ba817a27ea04ddca85af51c90d61504d2593d0f237fc1d838a7",
+      "target": "R31",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R31"
+      ]
+    },
+    {
+      "source_line": 35,
+      "sha256": "86f7b76a03c6ce06b002082624e1a45edffa2eaadc48005da93adc3ac44023f4",
+      "target": "I1",
+      "disposition": "consolidated-equivalent",
+      "note": "I1 preserves exact identity/incarnation, mailbox/session/server lifetime, observer nonmutation and authoritative original-history recovery; Q1/Q7/Q8/Q9 and R50/R60/R61 retain concrete topology, pagination, event-role and revision cases.",
+      "target_ids": [
+        "I1",
+        "Q1",
+        "Q7",
+        "Q8",
+        "Q9",
+        "R50",
+        "R60",
+        "R61",
+        "N1",
+        "N2",
+        "N3",
+        "N5",
+        "N7",
+        "E5"
+      ]
+    },
+    {
+      "source_line": 37,
+      "sha256": "ce132f418d5faa953ed8dca955aae5f388d03aefe413ffc4b40884bac70ab2d7",
+      "target": "I2",
+      "disposition": "consolidated-equivalent",
+      "note": "I2 preserves exhaustive accepted-work quiescence, atomic predecessor/revision fencing, ABA refusal, mutable tree limits, interruption/STOP distinctions and no-steering prohibition; Q2/Q3/Q4/Q9 retain explicit race populations.",
+      "target_ids": [
+        "I2",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q9",
+        "R49",
+        "R51",
+        "R53",
+        "N1",
+        "N2",
+        "N4",
+        "N8",
+        "N9"
+      ]
+    },
+    {
+      "source_line": 39,
+      "sha256": "2038c4d8ba40a11f84f735f6d075a008074c231c807aae5d876fc0599ec4f172",
+      "target": "I3",
+      "disposition": "consolidated-equivalent",
+      "note": "Eligibility/lifetime, effective policy and atomic dispatch are stated in I3; exact request-instance, frontend-bound, mandatory decision, managed-policy and one-use linearization requirements are explicit in I3-E; Q6 retains the complete adversarial population.",
+      "target_ids": [
+        "I3",
+        "Q6",
+        "R52",
+        "R59",
+        "N2",
+        "N6",
+        "N7",
+        "I3-E"
+      ]
+    },
+    {
+      "source_line": 41,
+      "sha256": "44ba23a2fca2a6109b3cfb26bba0e5dbd9ce1a8fe4492f8fd6ac93b2f86cbf1b",
+      "target": "I4",
+      "disposition": "consolidated-equivalent",
+      "note": "I4 preserves durable identity/uncertain recovery; I4-E explicitly preserves client/native correlation distinctions, edited-payload invalidation, exact queued-item admission and authenticated policy-enforcement receipt fields; Q4/Q5/Q7 retain adversarial cases.",
+      "target_ids": [
+        "I4",
+        "Q4",
+        "Q5",
+        "Q7",
+        "N1",
+        "N3",
+        "N4",
+        "N6",
+        "N9",
+        "I4-E",
+        "E5"
+      ]
+    },
+    {
+      "source_line": 43,
+      "sha256": "6fc4624c9ef58b7d1ca441c732fccbc7e8fceca74a1664ff9b37425cac91b651",
+      "target": "I5",
+      "disposition": "retained",
+      "note": "Behavioral law retained; inline URL/source-only attribution relocated to verified snapshot and dated research.",
+      "target_ids": [
+        "I5"
+      ]
+    },
+    {
+      "source_line": 45,
+      "sha256": "57a88c3bf087d98d7f349e7d67ccd9d102e42a3be1d41d481f44429070af0327",
+      "target": "I6",
+      "disposition": "consolidated-equivalent",
+      "note": "I6 preserves unknown/fail-closed, measurement and aggregate bounds; I6-E explicitly preserves terminal unsupported-capability disposition, cancellation, notification eligibility and authenticated detach-before-recovery semantics; Q9 retains all adverse cases.",
+      "target_ids": [
+        "I6",
+        "Q2",
+        "Q7",
+        "Q9",
+        "N3",
+        "N4",
+        "N5",
+        "N8",
+        "N9",
+        "I6-E",
+        "E5"
+      ]
+    },
+    {
+      "source_line": 47,
+      "sha256": "a91ed63d8c8a11dc3c48bb2eefc7c81ed1380f81967222c07aecb4bb41bb93a0",
+      "target": "R47",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R47"
+      ]
+    },
+    {
+      "source_line": 49,
+      "sha256": "04bc639699fdf9bee552aa3a17d5b7e51fcf8dd996d2e52d679ba50303bc80c9",
+      "target": "R49",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R49"
+      ]
+    },
+    {
+      "source_line": 50,
+      "sha256": "9954049a2301ec824767bd2b3e944f61a07a0a50964185a9f7e44dafbf0f3491",
+      "target": "R50",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R50"
+      ]
+    },
+    {
+      "source_line": 51,
+      "sha256": "4b09377f18db4a58234e2d5febaab8aaad7ea04a6dbc6631d37e20c08e8520dd",
+      "target": "R51",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R51"
+      ]
+    },
+    {
+      "source_line": 52,
+      "sha256": "21b95c067acd8df7d9ce0e7108cdba83d72321cf14db9dbf7326333f0e76a5f1",
+      "target": "R52",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R52"
+      ]
+    },
+    {
+      "source_line": 53,
+      "sha256": "0e23b76f914559c93ee37267823db9707dca241d38bd0927cb581d1e79ef0f82",
+      "target": "R53",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R53"
+      ]
+    },
+    {
+      "source_line": 57,
+      "sha256": "1b98bbf86ad379cf8c3d480f6ba38d0b3de79b87534bd48b1e9ab6b7539e05b8",
+      "target": "R57",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R57"
+      ]
+    },
+    {
+      "source_line": 59,
+      "sha256": "6e65019f3705ff27e7d43bc6be51837f5f43aefe8f54c044d80b2fe226621a8f",
+      "target": "R59",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R59"
+      ]
+    },
+    {
+      "source_line": 60,
+      "sha256": "29b1db4b8691a20224e28bf77c774eb92dcc94eade938749a587e44f7e40c849",
+      "target": "R60",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R60"
+      ]
+    },
+    {
+      "source_line": 61,
+      "sha256": "88d33121dd7630a7e3712e88f174d52ae09ee7f377097cea4c07854cc86331db",
+      "target": "R61",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R61"
+      ]
+    },
+    {
+      "source_line": 65,
+      "sha256": "8691b218101dd01773cf7e88748c889341bb0d91917baf4ac53b93b530bee1da",
+      "target": "R65",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R65"
+      ]
+    },
+    {
+      "source_line": 67,
+      "sha256": "81ec0e8e2d38ba6036ff62202b0058c9ff89af529e824d9a9e6de9e8034a7028",
+      "target": "R67",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R67"
+      ]
+    },
+    {
+      "source_line": 68,
+      "sha256": "502cc8b565d5795ac10a53c30308ee8c3f55cd844bd6202dc3f3cd62789ed2ce",
+      "target": "R68",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R68"
+      ]
+    },
+    {
+      "source_line": 69,
+      "sha256": "63925a4db9f8f8ade7621a7e2f548d31a98dba7d5977195419c87f4cb273b326",
+      "target": "R69",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R69"
+      ]
+    },
+    {
+      "source_line": 71,
+      "sha256": "4ce52ee3cb8418193b4f69d863f46d780c47fe280686c6b5a01bf3ae85f825aa",
+      "target": "R71",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R71"
+      ]
+    },
+    {
+      "source_line": 73,
+      "sha256": "d1b88b0cb86cdaba7cf53348130f6000a50388c328cf02cb8aed24a1faf27de8",
+      "target": "R73",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R73"
+      ]
+    },
+    {
+      "source_line": 77,
+      "sha256": "c9cb2b5c65b61359ab8864830ef19653ec2697bb6ea8e0c6d7e2d2bbd5c4d55b",
+      "target": "R77",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R77"
+      ]
+    },
+    {
+      "source_line": 79,
+      "sha256": "57c3e38d297abe80fa5e20a660a458a11813b6d7e141f6ff75753f74eabb3bc2",
+      "target": "Acceptance case families",
+      "target_ids": [
+        "Acceptance case families"
+      ],
+      "disposition": "consolidated-equivalent",
+      "note": "Table header/separator are presentation structure, not an omitted behavioral requirement; replaced by named Q1–Q9 sections, retaining all original cells."
+    },
+    {
+      "source_line": 80,
+      "sha256": "4199ba454d6d3ae83657120c2bb6bd674eefc0dd7d3cd4cc844171dc6725135b",
+      "target": "Acceptance case families",
+      "target_ids": [
+        "Acceptance case families"
+      ],
+      "disposition": "consolidated-equivalent",
+      "note": "Table header/separator are presentation structure, not an omitted behavioral requirement; replaced by named Q1–Q9 sections, retaining all original cells."
+    },
+    {
+      "source_line": 81,
+      "sha256": "2a7054144dbf8de370146f6facc372728b18c4d06bbb550072978b048655eaca",
+      "target": "Q1",
+      "disposition": "retained",
+      "note": "Complete original adversarial case population retained; table converted to stable family section.",
+      "target_ids": [
+        "Q1"
+      ]
+    },
+    {
+      "source_line": 82,
+      "sha256": "fb502d48c46904dacc8ef27a29e58cadb1e35a4f6dc0cc5c60863ed7b490f8c8",
+      "target": "Q2",
+      "disposition": "retained",
+      "note": "Complete original adversarial case population retained; table converted to stable family section.",
+      "target_ids": [
+        "Q2"
+      ]
+    },
+    {
+      "source_line": 83,
+      "sha256": "6b2928ab0be8409274cc44fea7131e5be2a4e1a83b61c844414888a14a811f15",
+      "target": "Q3",
+      "disposition": "retained",
+      "note": "Complete original adversarial case population retained; table converted to stable family section.",
+      "target_ids": [
+        "Q3"
+      ]
+    },
+    {
+      "source_line": 84,
+      "sha256": "9c418023bd22bfbbc82ac1fee5b4f4efbf9122fad79c5422990824e0d9c308ef",
+      "target": "Q4",
+      "disposition": "retained",
+      "note": "Complete original adversarial case population retained; table converted to stable family section.",
+      "target_ids": [
+        "Q4"
+      ]
+    },
+    {
+      "source_line": 85,
+      "sha256": "b9c795d151225ba26bc500ec5a12d189764def99b53341cf3bd164c1bdcd5ee3",
+      "target": "Q5",
+      "disposition": "retained",
+      "note": "Complete original adversarial case population retained; table converted to stable family section.",
+      "target_ids": [
+        "Q5"
+      ]
+    },
+    {
+      "source_line": 86,
+      "sha256": "6b1a4470f18a1c778632ef9865752a9329ffc444a11f91ad47032e8dd0340d3e",
+      "target": "Q6",
+      "disposition": "retained",
+      "note": "Complete original adversarial case population retained; table converted to stable family section.",
+      "target_ids": [
+        "Q6"
+      ]
+    },
+    {
+      "source_line": 87,
+      "sha256": "7babdbf308a3160be2b7639bd3c02002fe2fbe163d908539c6fadbbb40c2ac81",
+      "target": "Q7",
+      "disposition": "retained",
+      "note": "Complete original adversarial case population retained; table converted to stable family section.",
+      "target_ids": [
+        "Q7"
+      ]
+    },
+    {
+      "source_line": 88,
+      "sha256": "5dbc8f17f5718c5cbe06b2e8e92a578a5f6d0bf44971e74ed94c91bb93a9ae30",
+      "target": "Q8",
+      "disposition": "retained",
+      "note": "Complete original adversarial case population retained; table converted to stable family section.",
+      "target_ids": [
+        "Q8"
+      ]
+    },
+    {
+      "source_line": 89,
+      "sha256": "18584483250d5aa8007291aedaddbebc32e08be0cf960e1eca5c036e470c1a18",
+      "target": "Q9",
+      "disposition": "retained",
+      "note": "Complete original adversarial case population retained; table converted to stable family section.",
+      "target_ids": [
+        "Q9"
+      ]
+    },
+    {
+      "source_line": 91,
+      "sha256": "a0225e1664b67b9758fc86f9e8c3a0d2f70a878781e95a1f310f5dee2727833d",
+      "target": "R91",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R91"
+      ]
+    },
+    {
+      "source_line": 93,
+      "sha256": "ee81af1d3d58d6f21734ae5431f80a5906f60c5df250536de5e3bdf83faeabd1",
+      "target": "R93",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R93"
+      ]
+    },
+    {
+      "source_line": 95,
+      "sha256": "6836906a36659d20159cc24f4b5e5f212986bf2e9f33a2f15111ee6ffd748150",
+      "target": "R95",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R95"
+      ]
+    },
+    {
+      "source_line": 99,
+      "sha256": "bf208f09fc7be17a9bc2bbcdab30f938ff68b9c778ce4efbd2dbfa11bd2be025",
+      "target": "R99",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R99"
+      ]
+    },
+    {
+      "source_line": 101,
+      "sha256": "74aa4b2361d3e17f47e08b69d5c474b24b34703e2d4d2b16dee75622fb5e934a",
+      "target": "R101",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R101"
+      ]
+    },
+    {
+      "source_line": 103,
+      "sha256": "d2ebe77d5af21872be6d55ca37d98205ef5be90c269402751f395216d63e91df",
+      "target": "R103",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R103"
+      ]
+    },
+    {
+      "source_line": 104,
+      "sha256": "d2b72429649ad620f963d08a1d33e74bc00c58dbc4b03b1aabbf3e600b5876a2",
+      "target": "R104",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R104"
+      ]
+    },
+    {
+      "source_line": 105,
+      "sha256": "7f5f0562d4ac7c90fcdd619d998e4fc33d05794359ed5f74b6eaaa4d6ca9d0ea",
+      "target": "R105",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R105"
+      ]
+    },
+    {
+      "source_line": 106,
+      "sha256": "89c1d4305b404d448f852f0fe16c075561b17ccd2fd2b87be6b8b81c29f49a09",
+      "target": "R106",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R106"
+      ]
+    },
+    {
+      "source_line": 107,
+      "sha256": "c88952f95135a6e06ed5333f6e0ef6bc9b73e6f523edbbefaf36941320e1ba89",
+      "target": "R107",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R107"
+      ]
+    },
+    {
+      "source_line": 111,
+      "sha256": "556c4936fcb8f94af07493b94d3e0525c9892f0849012dad81685dbdc3b970b7",
+      "target": "R111",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R111"
+      ]
+    },
+    {
+      "source_line": 113,
+      "sha256": "f3524ac4b3aa9639a4b02602462d2ab2a2b93abb828ac770b8c7f303afabdde0",
+      "target": "R113",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R113"
+      ]
+    },
+    {
+      "source_line": 114,
+      "sha256": "c829f9ba8383fcc6f65126a87f2b08af45e2f341534decd19aedc9ead43ee831",
+      "target": "R114",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R114"
+      ]
+    },
+    {
+      "source_line": 115,
+      "sha256": "9e214be0d69f50b38996185610a062f6af7af0bf017a1cf48ad73fec3af94acf",
+      "target": "R115",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R115"
+      ]
+    },
+    {
+      "source_line": 116,
+      "sha256": "eaa38d98384d4c6288e23800e3666c6daf70b4f26db2aea432f3c2ca1eced6ff",
+      "target": "R116",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R116"
+      ]
+    },
+    {
+      "source_line": 117,
+      "sha256": "70212cdbbeb7cf1a2887b91b246587c0af6e2ba9184c5d0d6f51a40432cc3823",
+      "target": "R117",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R117"
+      ]
+    },
+    {
+      "source_line": 121,
+      "sha256": "1e595ae6154801cc732c49d2251d73f1bbfa1323cc765ad668999fcf22921ed5",
+      "target": "R121",
+      "disposition": "retained",
+      "note": "Original operative text retained; source URLs available in134.",
+      "target_ids": [
+        "R121"
+      ]
+    }
+  ],
+  "consolidation_write": {
+    "issue": "https://github.com/mjgolaszewski/AgentBus/issues/75",
+    "sha256": "5b42541482733b251d5dab69f86ce508d042a315695a0b4581387ef67271cf69",
+    "publication_status": "written_and_independently_readback_verified",
+    "characters": 59437,
+    "utf8_bytes": 59596,
+    "hash_scope": "First consolidated body, independently verified2026-12-16; later exact execution/proof dispositions are subsequent issue evidence, not a replacement of this historical hash."
+  },
+  "unchanged_historical_bodies": {
+    "128": "2afc7ddb9651e26ae38b17db4211337fef45b524827a452ed8c32767ecf0071b",
+    "130": "f2d398000e6743b670e111b86064748561737f4d5f7417e6d93ea85255d93c43"
+  }
+}

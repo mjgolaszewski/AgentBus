@@ -148,13 +148,18 @@ Silence does not establish inference-free waiting. A host may return control to
 the model on an empty result or timeout, consuming tokens. A pending tool cell
 waits only within an active turn; ending the turn does not itself arrange
 resumption from retained AgentBus events. Claim post-turn wake only after
-qualifying the actual host/owner path.
+qualifying the actual host/owner path. Native hosted-root wake exists in released
+upstream source, but its installed external AgentBus path remains unqualified.
+Do not treat a release version or reachable endpoint as actual owner identity.
 
 `agentbus codex-wake status` is a self-status query. Do not change wake preference,
 host bindings, owner locks, or activation merely to participate. Existing wake
 preference remains intact. Live AHP/native-queue interoperability and atomic
 idle-only admission remain unqualified; unknown owners stay notification-only.
 A thread UUID, an idle observation, or a queue receipt grants no writer authority.
+Resume may discharge queued work before its response: fresh eligibility must
+precede it. Preserve unresolved accepted attempts and rate history; rebinding or
+a missing current candidate is not permission to retry.
 
 Keep credentials and private profile/spool contents out of replies and public
 artifacts. Report exact cursors/request IDs, observed states, and errors without

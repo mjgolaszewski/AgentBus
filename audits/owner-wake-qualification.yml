@@ -382,3 +382,35 @@ p20_addendum:
       source: https://github.com/openai/codex/commit/09b89d53da91d1fc6705e469441caa81d4181064
       requirement: Hosted-root native wake exists in source; it does not establish authenticated predecessor/grant/policy-fenced AgentBus admission into an independently owned host.
   decision: Repair existing deterministic recovery and preserve notification-only fallback; no new RPC surface, live wake, owner takeover, release or deployment is supplied by this phase.
+
+p21_addendum:
+  observed_at_utc: '2026-12-16'
+  construction_base: 3a9b3fbf9316e9cc640d744d54ee1afcd88638a1
+  source_inventory: audits/owner-wake/current-source-inventory.yml
+  disposition_map: audits/owner-wake/issue75-dispositions.json
+  canary_proposal: audits/owner-wake/live-canary-proposal.yml
+  normative_authority: https://github.com/mjgolaszewski/AgentBus/issues/75
+  historical_snapshot: https://github.com/mjgolaszewski/AgentBus/issues/134
+  research_comment: https://github.com/mjgolaszewski/AgentBus/issues/128#issuecomment-7785082275
+  corrected_assumption: Released hosted-root native wake and regular thread/inject_items registration exist; externally qualified AgentBus admission into the actual installed owner does not follow.
+  installed_boundary: Extension bundles report0.178.0-alpha.5, distinct from stable0.178.0. One advertised AHP registry entry was observed without credential reading or endpoint contact. Actual target ownership and model usage remain unobserved.
+  current_consumer_scope:
+  - Existing RPC recovery reads bounded original turn/item pages; exact marker location, turn correlation, complete bounded population and one shared deadline need discriminating controls.
+  - Existing run_once must recheck exact session and workspace authorization immediately before resume and start; after-resume owner observation can reject already-discharged work, but cannot make check-and-dispatch atomic.
+  - Existing bind and status must preserve unresolved accepted attempts and accepted-wake rate history without initializing an observer first or advertising false readiness after candidates disappear.
+  execution_state: Immutable pre-correction characterization input retained at commit2c15c84; candidate guards and negative controls authored. Consuming baseline and correction tests await scheduler allocation; no qualified correction or final proof claimed.
+  end_turn_and_later_receive_without_inference:
+    claim_scope: AgentBus integration through exact installed actual owner, not upstream internal capability.
+    native_hosted_root: UNPROVED
+    loaded_native_queue: UNPROVED
+    unloaded_daemon_queue: UNPROVED
+    ahp: UNPROVED
+    other_supported_owner_local_delivery: UNPROVED
+    goal_or_callback: UNPROVED
+    experimental_standalone_adapter_owned_thread: UNPROVED
+    deterministic_worker_notification_only: 'NO'
+    reason: Native continuation source is real, but no installed actual-owner AgentBus correlation and authoritative zero-inference interval was qualified. Retention and deterministic polling alone do not resume a completed model turn.
+  unmeasured:
+  - Actual model invocation/token attribution during idle standby and event-to-consumption latency.
+  - Incremental idle CPU/RSS/network/connection costs of a future owner adapter; none is introduced here.
+  production_decision: Blocked pending owner-enforced atomic eligibility, complete work inventory, effective policy/provenance and scoped live proof; no release/deployment/live model authorization.

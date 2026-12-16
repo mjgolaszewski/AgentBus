@@ -1,4 +1,4 @@
-"""Issue #8's normative owner is structurally and semantically closed."""
+"""The versioned optional wake contract is structurally and semantically closed."""
 
 import json
 from pathlib import Path
@@ -17,9 +17,11 @@ def test_codex_wake_contract_is_closed() -> None:
     invariants = {item["id"] for item in contract["invariants"]}
     proofs = {item["id"] for item in contract["proof_obligations"]}
     units = {item["id"] for item in contract["implementation_order"]}
-    assert len(invariants) == len(contract["invariants"]) == 22
-    assert len(proofs) == len(contract["proof_obligations"]) == 19
+    assert len(invariants) == len(contract["invariants"]) == 24
+    assert len(proofs) == len(contract["proof_obligations"]) == 21
     assert len(units) == len(contract["implementation_order"]) == 9
+    assert invariants == {f"CW-INV-{number:03d}" for number in range(1, 25)}
+    assert proofs == {f"CW-PO-{number:02d}" for number in range(1, 22)}
     assert invariants == {ref for proof in contract["proof_obligations"] for ref in proof["proves"]}
     for refs in contract["acceptance_gates"].values():
         assert refs and set(refs) <= invariants | proofs | units

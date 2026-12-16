@@ -1,0 +1,97 @@
+document:
+  kind: execution_phase_log
+  name: Phase 21 Log
+  id: agentbus-phase-21-log
+  version: 1.0.0
+  generated_at_utc: '2026-12-16T00:00:00Z'
+  status: completed
+  path: phases/phase-21-log.yml
+phase:
+  id: P21
+  build_block: owner_runtime_recovery_qualification
+summary:
+  outcome: completed
+  highlights:
+  - P21 implements independently testable current-consumer guards while refreshing actual-owner qualification; production
+    wake remains blocked.
+  - Snapshot134 preserved63680 characters/63777 UTF8bytes and exact digest; archived readback independently verified
+    before consolidation.
+workitems:
+- id: P21-P0-01
+  status: DONE
+  summary: deliver Preserve and consolidate current qualification authority and source inventory
+- id: P21-P0-02
+  status: DONE
+  summary: deliver Qualify exact bounded history recovery and fresh session dispatch guards
+- id: P21-P0-03
+  status: DONE
+  summary: deliver Reconcile topology decisions, installed evidence, skill and canary proposal
+- id: P21-P0-04
+  status: DONE
+  summary: deliver Authenticate protected integration and hand off release recommendation without publication
+execution_evidence:
+  planned_commands:
+  - make governance-validate
+  - make test
+  - make contract-test
+  - make release-check
+  executed_commands:
+  - Pre-correction production source2c15c84 with corrected characterization inputs; pytest selected30 cases,29 failed and1 positive passed. Immutable composed-input manifest retained separately from canonical evidence.
+  - python -m pytest -q tests/test_codex_rpc_client.py tests/test_codex_wake_client.py tests/test_owner_wake_qualification.py tests/test_wake_intent_lifecycle.py tests/test_wake_owner_eligibility.py; corrected development tree174 passed, zero skips in10.11seconds.
+  - Initial baseline and candidate diagnostics retained; three invalid new readiness fixtures corrected before product-failure classification. Final six additional controls and canonical graph remain unexecuted at this checkpoint.
+  notes:
+  - Authored completion requests canonical verification; it does not claim verified/closed state or final proof. Pre-edit scope and forbidden surfaces remain in the plan.
+  - Predecessor P20 phase_closed on exact protected3a9b3fbf9316e9cc640d744d54ee1afcd88638a1/tree2d4f2e7a8ba01e9a8f966dc6092e5fbbdcdfa34d;
+    run49026890677/1 original truth artifact16639371566 digest revalidated against provider on2026-12-16. This proof
+    is predecessor-only.
+  - Current main and immutable0.15.1 tag/release still resolve to predecessor. Pinned released BCF2.3.4 is preserved;
+    official scaffold generated this triplet.
+  - Research-only snapshots inspect source/tests and supported metadata, not private conversations or live model/provider
+    endpoints. Inference usage and actual owning-host binding remain unproved.
+  - Issue75 consolidated to59437 characters with67 source records and245 atomic I1-I6 clauses reviewed; exact updated body independently readback-verified. Archive134 remains verbatim. Dated128 comment7785082275 records source/containment and unresolved owner boundaries; historical128/130 bodies untouched.
+  - Source-only inspection found blocking stdin write/flush before receive-timeout enforcement; candidate now includes nonblocking deadline-bound writes and an inert full-pipe regression with safeguard-removal control. This is an actual request/recovery consumer, not a new transport or live owner adapter. Execution remains pending.
+  - Scheduler GO57421 admitted focused offline units on original fence; release57424 confirmed terminality. Corrected pre-fix source comparison29fail/1pass across30cases; corrected candidate174/174pass, zero skips. Initial three fixture errors retained and not counted as product failures. Test tree c353891dd452c72328f70406a71ef26b480b8547; final canonical proof remains required. audits/owner-wake/focused-results.json records scope and JUnit digests.
+  - P21 source and documentation are authored complete; final canonical graph, all16 new mutations, archive/install and protected integration remain pending. Ten additional malformed-population/deadline/scope cases strengthen the already-tested bounds and require final execution. Patch recommendation is separate from publication authority.
+  - Final source review extended the same deadline through buffered notifications and rejection writes; otherwise queued frames or callback backpressure could outlive the declared budget. Two inert controls cover these actual consumers; canonical execution pending.
+  - Resource GO57439/start57441 admitted one canonical pipeline, preserving production/test subject6153d47 plus later evidence/editorial refinements. Supported installed CLI default schema generation observed regular thread/inject_items with only items/threadId; no owner endpoint or model contacted. Official BCF reconcile --apply converged in2rounds; generated unit manifest adds36 cases and Python3.14 adds21 applicable RPC cases.
+  - Final entrypoint review found resolved foreign scope was still validated after host observation in bind; move the existing scope guard before any initialization. Four exact scope controls preserve bytes and forbid observer calls; one added mutation detects guard removal. No new layer or capability.
+  - First canonical submission deferred because an outer manual flock conflicted with the SDK-owned original lease; no provider action. After wrapper release, preflight correctly rejected missing CHANGELOG.md update. Retain both diagnostics and add required notes into the existing lower Unreleased section (a duplicate heading was rejected and merged), without package/version/tag change; no SDK or policy bypass.
+  - Canonical unit producer evaluated467 cases;466 passed and contract schema rejected changing its immutable document.source origin fromIssue8 toIssue75. Restore historical source metadata, retain Issue75 current authority in audit/guides, preserve failure bundle a724c8ffb590dcfba0ea42e640861802fc888adf664fb9461c99e7f08086221d, and leave schemas/SDK untouched. All new behavioral cases passed in that failed producer, but it is not a successful gate receipt.
+closeout_requirements:
+  claims:
+    workitems_closed:
+      required_evidence:
+      - governance-validate
+    required_suites_green:
+      required_evidence:
+      - lint
+      - typecheck
+      - test
+      - contract-test
+    architecture_gates_green:
+      required_evidence:
+      - architecture-test
+    health_checks_green:
+      required_evidence:
+      - runtime-smoke
+    security_review_complete:
+      required_evidence:
+      - governance-validate
+    findings_resolved:
+      required_evidence:
+      - security-vulnerability-scan
+  reconciliation:
+    required_evidence:
+    - governance-validate
+    - governance-exposure-scan
+  finding_registry: governance/findings.yml
+known_constraints:
+- Current adapter is notification-only unless explicit experimental standalone selection; no supported atomic expected-predecessor/STOP
+  grant is established.
+- Supported same-owner thread/inject_items is real; method availability, transport support, installed enablement
+  and AgentBus qualification are separate.
+- Scheduler owns consuming execution; source checkpoints are pushed without claiming qualification; final proof
+  uses canonical submission.
+- No new release, production activation or live canary is authorized.
+next_work:
+- Complete canonical protected PR/main verification and append exact evidence without releasing or deploying.

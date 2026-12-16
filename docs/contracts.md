@@ -147,6 +147,20 @@ attempts and original identities, and never relabels conflicting scope. Read-onl
 queries remain read-only. Live owner interoperability and atomic idle-only
 admission remain unqualified.
 
+The Codex contract's schema-pinned `document.source` records its historical
+Issue #8 origin. [Issue #75](https://github.com/mjgolaszewski/AgentBus/issues/75)
+is the current owner-qualification authority; the origin field does not restore
+superseded qualification claims.
+
+CW-INV-023 and CW-PO-20 bind fresh exact-session/workspace checks to the
+existing resume and start consumers, preserve accepted-attempt custody during
+rebind, and retain accepted-wake budget history. CW-INV-024 and CW-PO-21 bind
+exact correlated marker recovery to complete bounded history and one RPC deadline,
+including outbound backpressure. Empty accepted IDs and unresolved attempts stay
+uncertain. These client guards do not establish owner-side atomic admission.
+The [owning-host guide](owning-host-interoperability.md) separates released native
+capabilities, installed observations and the still-unqualified AgentBus path.
+
 The participation contract also owns optional configured Slack command aliases.
 A qualified matching release checks the primary and at most eight explicit names
 at both ingress gates. Names share one app/service and the same operator/channel

@@ -1,10 +1,10 @@
 document:
   kind: agentbus_codex_wake_contract
   id: agentbus-codex-wake-v1
-  version: 1.7.2
+  version: 1.7.3
   status: active
   path: contracts/codex-wake/v1/codex-wake.contract.yml
-  source: https://github.com/mjgolaszewski/AgentBus/issues/8
+  source: https://github.com/mjgolaszewski/AgentBus/issues/8 # Schema-pinned historical origin; current qualification authority is Issue75.
   authority: normative_for_optional_codex_adapter
 scope:
   purpose: workspace_opt_in_host_owned_wake_of_idle_saved_Codex_threads_for_addressed_AgentBus_work
@@ -47,6 +47,8 @@ invariants:
   - {id: CW-INV-020, rule: "A competing stdio app-server cannot claim wake delivery to a VS Code-owned thread. Without a configured, supported shared owning-host endpoint, default workspace wake readiness is notification_only and live attempts are rejected before host launch. Explicit standalone mode is allowed only for threads the adapter's app-server owns; a development-only extension executable override is not a released integration contract."}
   - {id: CW-INV-021, rule: "Uncertain-turn reconciliation never hydrates full saved-thread history. It queries bounded newest-first turn summaries and bounded item pages through the host pagination protocol, finds the exact attempt marker in recent user input, and remains uncertain if the bounded scan cannot prove the attempt."}
   - {id: CW-INV-022, rule: "Recognized legacy scope may fill missing fields only from the exact authenticated chat/session and matching retained binding; preserve thread generation IDs candidate batch observed host facts uncertainty history counters and ACKs. Read-only projections never persist migration; live recovery writes atomically under the existing lock after scope validation. Conflicting or unrecognized records remain unchanged and rejected."}
+  - {id: CW-INV-023, rule: "Reobserve exact session, current workspace opt-in and required controls before potentially implicit resume dispatch and explicit turn start. Reobserve exact durable host thread after resume; observed active work defers. These client checks do not establish atomic owner admission, complete quiescence or race-free STOP enforcement. Foreign binding scope and unresolved accepted attempts block rebinding before host initialization; explicit rebinding cannot reset the retained hourly wake budget."}
+  - {id: CW-INV-024, rule: "Host-history recovery correlates an exact text marker line with its requested turn, never arbitrary serialized metadata or a prefix. Refuse foreign, ambiguous, contradictory, oversized or incomplete bounded populations. All history requests share the existing RPC timeout as one end-to-end deadline including bounded nonblocking outbound writes; no full hydration or blind retry follows exhaustion. Empty accepted turn identity remains uncertain. Missing current candidates cannot erase unresolved-attempt readiness."}
 primitives:
   workspace_activation: {identity: local_workspace, fields: [enabled, actor, changed_at], owner: adapter_private_state}
   binding: {identity: chat_id_plus_session_id, fields: [chat_id, session_id, thread_id, binding_generation, enabled, actor, created_at], owner: adapter_private_state}
@@ -67,7 +69,7 @@ contracts:
   wake:
     dry_run: default
     live: explicit_opt_in_only
-    sequence: [verify_binding, observe_candidates, serialize_attempt, read_host_thread_status, resume_if_idle, start_turn_with_compact_references, record_host_turn_id]
+    sequence: [verify_binding, observe_candidates, serialize_attempt, read_host_thread_status, fresh_authority_before_resume, resume_if_idle, reobserve_host_after_resume, fresh_authority_before_start, start_turn_with_compact_references, record_host_turn_id]
     active_thread: defer_without_second_turn
     unchanged_candidates: no_repeat_wake
     uncertain_turn_start: bounded_paginated_recent_turn_reconciliation_or_halt_for_operator_never_full_history_or_blind_retry
@@ -118,6 +120,8 @@ proof_obligations:
   - {id: CW-PO-17, proves: [CW-INV-001, CW-INV-009, CW-INV-020], scenario: default_unshared_stdio_host_is_notification_only_and_never_attempts_live_wake_while_explicit_standalone_remains_available}
   - {id: CW-PO-18, proves: [CW-INV-005, CW-INV-021], scenario: bounded_history_reconciles_every_retained_unresolved_attempt_across_acceptance_crash_restart_and_new_candidates_without_launch_on_missing_contradictory_or_nonterminal_history_full_thread_hydration_or_blind_retry}
   - {id: CW-PO-19, proves: [CW-INV-002, CW-INV-005, CW-INV-014, CW-INV-022], scenario: recognized_pre_channel_and_missing_chat_scope_recover_once_without_rebinding_resubmission_or_ack_while_foreign_partial_malformed_and_uncertain_state_fail_closed_or_reconcile_under_original_identity}
+  - {id: CW-PO-20, proves: [CW-INV-002, CW-INV-004, CW-INV-005, CW-INV-006, CW-INV-023], scenario: stopped_foreign_unavailable_or_unprojected_policy_and_workspace_revocation_block_next_resume_or_start_while_resume_dispatched_work_defers_and_accepted_rebind_preserves_original_attempt_and_budget}
+  - {id: CW-PO-21, proves: [CW-INV-005, CW-INV-014, CW-INV-024], scenario: exact_complete_bounded_history_retains_positive_recovery_while_prefix_metadata_foreign_turn_duplicate_conflict_oversize_or_deadline_exhaustion_remains_unknown_and_no_candidate_view_cannot_hide_unresolved_acceptance}
 implementation_order:
   - {id: CW-IU-001, unit: freeze_contract_and_host_protocol, depends_on: []}
   - {id: CW-IU-002, unit: non_destructive_candidate_projection, depends_on: [CW-IU-001]}
@@ -130,12 +134,12 @@ implementation_order:
   - {id: CW-IU-009, unit: durable_service_backed_wake_scan_independent_of_presentation_spool, depends_on: [CW-IU-008]}
 acceptance_gates:
   G-BOUNDARY: [CW-INV-001, CW-INV-009, CW-INV-010, CW-INV-020, CW-PO-06, CW-PO-17]
-  G-BINDING: [CW-INV-002, CW-INV-022, CW-PO-01, CW-PO-07, CW-PO-19]
+  G-BINDING: [CW-INV-002, CW-INV-022, CW-PO-01, CW-PO-07, CW-PO-19, CW-INV-023, CW-PO-20]
   G-ELIGIBILITY: [CW-INV-003, CW-INV-011, CW-INV-013, CW-INV-016, CW-INV-018, CW-PO-01, CW-PO-02, CW-PO-08, CW-PO-10, CW-PO-13, CW-PO-15, CW-IU-009]
-  G-LIFECYCLE: [CW-INV-004, CW-INV-017, CW-INV-019, CW-INV-021, CW-PO-03, CW-PO-14, CW-PO-16, CW-PO-18]
-  G-DEDUP: [CW-INV-005, CW-PO-03, CW-PO-07]
+  G-LIFECYCLE: [CW-INV-004, CW-INV-017, CW-INV-019, CW-INV-021, CW-PO-03, CW-PO-14, CW-PO-16, CW-PO-18, CW-INV-023, CW-PO-20]
+  G-DEDUP: [CW-INV-005, CW-PO-03, CW-PO-07, CW-INV-024, CW-PO-21]
   G-CONTROL: [CW-INV-006, CW-PO-04]
   G-TOKEN: [CW-INV-007, CW-INV-008, CW-PO-05]
   G-GOVERNANCE: [CW-IU-007]
-  G-SELF-STATUS: [CW-INV-014, CW-PO-11]
+  G-SELF-STATUS: [CW-INV-014, CW-PO-11, CW-INV-024, CW-PO-21]
   G-OPERATOR-PAUSE: [CW-INV-015, CW-PO-12]
