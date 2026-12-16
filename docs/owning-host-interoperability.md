@@ -65,6 +65,12 @@ behavior is stronger than that statement: configured hosted roots can wake, and
 native workers have owner-mediated continuation. Those facts do not establish the
 external AgentBus integration or its installed deployment.
 
+The existing experimental standalone adapter is a separate bounded consumer:
+it starts an app-server only for an explicitly adapter-owned saved thread. Inert
+host tests establish its client guards, not live post-turn behavior, writer
+continuity or zero-inference standby. Those actual-runtime claims remain unproved;
+standalone mode cannot serve as a bridge into a VS Code-owned conversation.
+
 ## Native injection is real; transport still matters
 
 At Codex stable `0.178.0` and prerelease `0.180.0-alpha.2`, the generated

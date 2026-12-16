@@ -407,6 +407,7 @@ p21_addendum:
     ahp: UNPROVED
     other_supported_owner_local_delivery: UNPROVED
     goal_or_callback: UNPROVED
+    experimental_standalone_adapter_owned_thread: UNPROVED
     deterministic_worker_notification_only: 'NO'
     reason: Native continuation source is real, but no installed actual-owner AgentBus correlation and authoritative zero-inference interval was qualified. Retention and deterministic polling alone do not resume a completed model turn.
   unmeasured:
