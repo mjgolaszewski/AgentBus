@@ -1,0 +1,684 @@
+document:
+  kind: owner_wake_research_inventory
+  status: deterministic_research_only
+  observed_at_utc: '2026-12-16'
+  path: audits/owner-wake/current-source-inventory.yml
+authority:
+  normative_issue: https://github.com/mjgolaszewski/AgentBus/issues/75
+  domain_owner: agentbus_host_adapter
+  semantic_family: agentbus_host_adapter
+  canonical_representation: agentbus.codex-wake-binding.v1
+  proof_boundary: Authored research, not BCF receipt, computed closure, installed capability or production qualification.
+    Blocked obligations are never exclusions.
+  comparison_rule: merge...tag ahead/identical establishes ancestry. Diverged does not exclude equivalent cherry-picks;
+    equivalence remains unknown.
+  release_publication_dates:
+    rust-v0.178.0: '2026-12-15T22:13:51Z'
+    rust-v0.180.0-alpha.2: '2026-12-16T04:53:59Z'
+supplied_pr_count: 22
+findings:
+- pr: 62537
+  url: https://github.com/openai/codex/pull/62537
+  title: Respect app-server turn admission for agent mailbox wakes
+  commit: 0b248182be6ff496c7b11401e3217c4c380848ca
+  merged_at: '2026-11-19T15:45:50Z'
+  classification: stable
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/0b248182be6ff496c7b11401e3217c4c380848ca/codex-rs/app-server/src/turn_admission.rs
+  test_url: https://github.com/openai/codex/blob/0b248182be6ff496c7b11401e3217c4c380848ca/codex-rs/app-server/tests/suite/v2/thread_inject_items.rs
+  containment:
+    stable: ahead
+    prerelease: ahead
+- pr: 64680
+  url: https://github.com/openai/codex/pull/64680
+  title: Wake sleeping hosted roots on injected agent mail
+  commit: 39e7013b3fe7639f6f64e5dd3c0f9ed16729dc4c
+  merged_at: '2026-11-30T05:07:27Z'
+  classification: stable
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/39e7013b3fe7639f6f64e5dd3c0f9ed16729dc4c/codex-rs/core/src/session/inject.rs
+  test_url: https://github.com/openai/codex/blob/39e7013b3fe7639f6f64e5dd3c0f9ed16729dc4c/codex-rs/core/tests/suite/pending_input.rs
+  containment:
+    stable: ahead
+    prerelease: ahead
+- pr: 64750
+  url: https://github.com/openai/codex/pull/64750
+  title: Resume idle V3 workers with `send_message`
+  commit: 31d8ed6d0fa087fad0bb3adf0b7882449ec8bd4a
+  merged_at: '2026-11-30T16:13:22Z'
+  classification: stable
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/31d8ed6d0fa087fad0bb3adf0b7882449ec8bd4a/codex-rs/core/src/agent/control/delivery.rs
+  test_url: https://github.com/openai/codex/blob/31d8ed6d0fa087fad0bb3adf0b7882449ec8bd4a/codex-rs/core/tests/suite/agent_mailbox.rs
+  containment:
+    stable: ahead
+    prerelease: ahead
+- pr: 66420
+  url: https://github.com/openai/codex/pull/66420
+  title: Expose saved turn metadata in the app server
+  commit: 342ed2d7056a53e9788f3badb9be21beb825b0d9
+  merged_at: '2026-12-08T15:17:19Z'
+  classification: stable
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/342ed2d7056a53e9788f3badb9be21beb825b0d9/codex-rs/app-server/src/turn_metadata/reader.rs
+  test_url: https://github.com/openai/codex/blob/342ed2d7056a53e9788f3badb9be21beb825b0d9/codex-rs/app-server/tests/suite/v2/thread_turn_metadata.rs
+  containment:
+    stable: ahead
+    prerelease: ahead
+- pr: 66606
+  url: https://github.com/openai/codex/pull/66606
+  title: Preserve agent messages during hosted turn handoff
+  commit: 3130843a53d1543cc67bbd98d971d15552303fe6
+  merged_at: '2026-12-09T10:49:29Z'
+  classification: stable
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/3130843a53d1543cc67bbd98d971d15552303fe6/codex-rs/core/src/session/inject.rs
+  test_url: https://github.com/openai/codex/blob/3130843a53d1543cc67bbd98d971d15552303fe6/codex-rs/core/tests/suite/pending_input_persistence.rs
+  containment:
+    stable: ahead
+    prerelease: ahead
+- pr: 66798
+  url: https://github.com/openai/codex/pull/66798
+  title: Expose thread item revisions for cache reuse across resume
+  commit: 0f2f1d2c848b00d98373915bbeed986f4df56438
+  merged_at: '2026-12-10T05:53:23Z'
+  classification: stable
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/0f2f1d2c848b00d98373915bbeed986f4df56438/codex-rs/thread-store/src/local/thread_history/read.rs
+  test_url: https://github.com/openai/codex/blob/0f2f1d2c848b00d98373915bbeed986f4df56438/codex-rs/thread-store/src/local/thread_history/read_tests.rs
+  containment:
+    stable: ahead
+    prerelease: ahead
+- pr: 67139
+  url: https://github.com/openai/codex/pull/67139
+  title: Wake idle hosted roots on agent messages
+  commit: 09b89d53da91d1fc6705e469441caa81d4181064
+  merged_at: '2026-12-11T12:32:54Z'
+  classification: stable
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/09b89d53da91d1fc6705e469441caa81d4181064/codex-rs/core/src/session/inject.rs
+  test_url: https://github.com/openai/codex/blob/09b89d53da91d1fc6705e469441caa81d4181064/codex-rs/core/tests/suite/pending_input.rs
+  containment:
+    stable: ahead
+    prerelease: ahead
+- pr: 67260
+  url: https://github.com/openai/codex/pull/67260
+  title: Support image and output deferral in `thread/items/read`
+  commit: f3de87a2ab0c1f90c235aa32793ffb1e94140389
+  merged_at: '2026-12-11T18:11:41Z'
+  classification: stable
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/f3de87a2ab0c1f90c235aa32793ffb1e94140389/codex-rs/app-server/src/request_processors/thread_processor.rs
+  test_url: https://github.com/openai/codex/blob/f3de87a2ab0c1f90c235aa32793ffb1e94140389/codex-rs/app-server/tests/suite/v2/experimental_api.rs
+  containment:
+    stable: ahead
+    prerelease: ahead
+- pr: 67279
+  url: https://github.com/openai/codex/pull/67279
+  title: Expose item revisions on experimental turn summary pages
+  commit: 5fdd47d46090cf95a551b93382718a9cf9d6afc2
+  merged_at: '2026-12-11T19:43:30Z'
+  classification: stable
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/5fdd47d46090cf95a551b93382718a9cf9d6afc2/codex-rs/thread-store/src/local/thread_history/segment_paging.rs
+  test_url: https://github.com/openai/codex/blob/5fdd47d46090cf95a551b93382718a9cf9d6afc2/codex-rs/app-server/tests/suite/v2/thread_turn_metadata.rs
+  containment:
+    stable: ahead
+    prerelease: ahead
+- pr: 67320
+  url: https://github.com/openai/codex/pull/67320
+  title: Replay unfinished items when clients resume a running thread
+  commit: 1e1d715641cf0f54eb2b7cc6402b5e4d6fc9027f
+  merged_at: '2026-12-11T23:48:37Z'
+  classification: stable
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/1e1d715641cf0f54eb2b7cc6402b5e4d6fc9027f/codex-rs/app-server-protocol/src/protocol/live_thread_projection.rs
+  test_url: https://github.com/openai/codex/blob/1e1d715641cf0f54eb2b7cc6402b5e4d6fc9027f/codex-rs/app-server/tests/suite/v2/thread_resume.rs
+  containment:
+    stable: ahead
+    prerelease: ahead
+- pr: 67507
+  url: https://github.com/openai/codex/pull/67507
+  title: Keep TUI permissions scoped to the active thread
+  commit: e684ae5ae8f7f8a308cd8d7bd1e648c4d2c5a91e
+  merged_at: '2026-12-12T16:51:53Z'
+  classification: stable
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/e684ae5ae8f7f8a308cd8d7bd1e648c4d2c5a91e/codex-rs/tui/src/app/thread_attachment.rs
+  test_url: https://github.com/openai/codex/blob/e684ae5ae8f7f8a308cd8d7bd1e648c4d2c5a91e/codex-rs/tui/src/app/tests/active_reconnect_tests.rs
+  containment:
+    stable: ahead
+    prerelease: ahead
+- pr: 67508
+  url: https://github.com/openai/codex/pull/67508
+  title: Preserve saved permissions when switching threads in the TUI
+  commit: dbe0b96e800fa175e71536054929dd2c3d28ff64
+  merged_at: '2026-12-12T16:57:02Z'
+  classification: stable
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/dbe0b96e800fa175e71536054929dd2c3d28ff64/codex-rs/tui/src/app/resume_preparation.rs
+  test_url: https://github.com/openai/codex/blob/dbe0b96e800fa175e71536054929dd2c3d28ff64/codex-rs/tui/src/app/tests/safety_buffering.rs
+  containment:
+    stable: ahead
+    prerelease: ahead
+- pr: 67511
+  url: https://github.com/openai/codex/pull/67511
+  title: Preserve saved workspace roots when resuming threads in the TUI
+  commit: 7903aa4eee79f476b0f90cf94e6376af82de5313
+  merged_at: '2026-12-12T16:57:35Z'
+  classification: stable
+  agentbus_consequence: Resume can discharge queued work before response; authorization must precede resume.
+  source_url: https://github.com/openai/codex/blob/7903aa4eee79f476b0f90cf94e6376af82de5313/codex-rs/tui/src/app_server_session.rs
+  test_url: https://github.com/openai/codex/blob/7903aa4eee79f476b0f90cf94e6376af82de5313/codex-rs/tui/src/app_server_session/workspace_roots_tests.rs
+  containment:
+    stable: ahead
+    prerelease: ahead
+- pr: 67512
+  url: https://github.com/openai/codex/pull/67512
+  title: Preserve parent permissions and workspace roots in TUI session forks
+  commit: 60faefe53919a4a4c4621b9b5e731ce7bc8b1770
+  merged_at: '2026-12-12T16:58:07Z'
+  classification: stable
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/60faefe53919a4a4c4621b9b5e731ce7bc8b1770/codex-rs/tui/src/app/session_lifecycle.rs
+  test_url: https://github.com/openai/codex/blob/60faefe53919a4a4c4621b9b5e731ce7bc8b1770/codex-rs/tui/src/app/tests/fork_workspace_roots_tests.rs
+  containment:
+    stable: ahead
+    prerelease: ahead
+- pr: 67519
+  url: https://github.com/openai/codex/pull/67519
+  title: Preserve saved permissions and verify overrides in `codex fork`
+  commit: 75c7d2613f3473b35b72bd0aae2ab3725563f72f
+  merged_at: '2026-12-12T17:04:55Z'
+  classification: stable
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/75c7d2613f3473b35b72bd0aae2ab3725563f72f/codex-rs/tui/src/resume_permissions.rs
+  test_url: https://github.com/openai/codex/blob/75c7d2613f3473b35b72bd0aae2ab3725563f72f/codex-rs/tui/src/resume_permissions_tests.rs
+  containment:
+    stable: ahead
+    prerelease: ahead
+- pr: 67995
+  url: https://github.com/openai/codex/pull/67995
+  title: Preserve delegated and scheduled prompts in turn summaries
+  commit: 29c1cba7e5b332e1fe2a4aa1730e69ddad1948af
+  merged_at: '2026-12-14T18:52:52Z'
+  classification: prerelease
+  agentbus_consequence: Later human steering must not relabel original delegated/scheduled authority.
+  source_url: https://github.com/openai/codex/blob/29c1cba7e5b332e1fe2a4aa1730e69ddad1948af/codex-rs/app-server/src/turn_metadata/worker.rs
+  test_url: https://github.com/openai/codex/blob/29c1cba7e5b332e1fe2a4aa1730e69ddad1948af/codex-rs/app-server/tests/suite/v2/thread_turn_metadata.rs
+  containment:
+    stable: diverged
+    prerelease: ahead
+- pr: 68098
+  url: https://github.com/openai/codex/pull/68098
+  title: Reuse MCP tool catalogs across turns without retaining live bindings
+  commit: 34eea345e066522630127a1fa7ce9e2fa549871e
+  merged_at: '2026-12-15T03:20:45Z'
+  classification: prerelease
+  agentbus_consequence: Catalog visibility is not current execution binding.
+  source_url: https://github.com/openai/codex/blob/34eea345e066522630127a1fa7ce9e2fa549871e/codex-rs/codex-mcp/src/binding.rs
+  test_url: https://github.com/openai/codex/blob/34eea345e066522630127a1fa7ce9e2fa549871e/codex-rs/codex-mcp/src/binding_tests.rs
+  containment:
+    stable: diverged
+    prerelease: ahead
+- pr: 68109
+  url: https://github.com/openai/codex/pull/68109
+  title: Queue remote Guardian checkpoints before delivering review decisions
+  commit: f80815276939fe3b81945deff0cda4fac7108ef5
+  merged_at: '2026-12-15T04:02:53Z'
+  classification: prerelease
+  agentbus_consequence: Delivered decision/checkpoint acceptance is not durable persistence; retain unknown outcomes.
+  source_url: https://github.com/openai/codex/blob/f80815276939fe3b81945deff0cda4fac7108ef5/codex-rs/core/src/session/guardian_checkpoint.rs
+  test_url: https://github.com/openai/codex/blob/f80815276939fe3b81945deff0cda4fac7108ef5/codex-rs/core/tests/suite/guardian_persistence_tests.rs
+  containment:
+    stable: diverged
+    prerelease: ahead
+- pr: 68276
+  url: https://github.com/openai/codex/pull/68276
+  title: Allow turn-specific MCP config refreshes to defer prewarming
+  commit: b05befe9437d4f5a57143dc2ef0cb91ec8aeea32
+  merged_at: '2026-12-15T17:26:28Z'
+  classification: prerelease
+  agentbus_consequence: Configuration publication may precede environment selection/prewarming; revoke immediately.
+  source_url: https://github.com/openai/codex/blob/b05befe9437d4f5a57143dc2ef0cb91ec8aeea32/codex-rs/core/src/codex_thread.rs
+  test_url: https://github.com/openai/codex/blob/b05befe9437d4f5a57143dc2ef0cb91ec8aeea32/codex-rs/core/src/session/config_refresh_tests.rs
+  containment:
+    stable: diverged
+    prerelease: ahead
+- pr: 68291
+  url: https://github.com/openai/codex/pull/68291
+  title: Use server-confirmed permissions for fresh TUI threads
+  commit: 06a7dda18f704c5a0da3d28710823b680dbbc5c4
+  merged_at: '2026-12-15T18:06:14Z'
+  classification: prerelease
+  agentbus_consequence: Use server-confirmed permissions; retain separate directory restrictions.
+  source_url: https://github.com/openai/codex/blob/06a7dda18f704c5a0da3d28710823b680dbbc5c4/codex-rs/tui/src/app/thread_session_state.rs
+  test_url: https://github.com/openai/codex/blob/06a7dda18f704c5a0da3d28710823b680dbbc5c4/codex-rs/tui/src/app/tests/turn_submission.rs
+  containment:
+    stable: diverged
+    prerelease: ahead
+- pr: 68292
+  url: https://github.com/openai/codex/pull/68292
+  title: Let the app server resolve permissions for new TUI sessions
+  commit: 0f1e5ff66940a2beae07e1c08e8050980d93858e
+  merged_at: '2026-12-15T18:06:51Z'
+  classification: prerelease
+  agentbus_consequence: Local permission choices are intent until owner resolves effective policy.
+  source_url: https://github.com/openai/codex/blob/0f1e5ff66940a2beae07e1c08e8050980d93858e/codex-rs/tui/src/app_server_session/launch_overrides.rs
+  test_url: https://github.com/openai/codex/blob/0f1e5ff66940a2beae07e1c08e8050980d93858e/codex-rs/tui/src/app/tests/new_session_tests.rs
+  containment:
+    stable: diverged
+    prerelease: ahead
+- pr: 68319
+  url: https://github.com/openai/codex/pull/68319
+  title: Let models frame messages retained after async compaction
+  commit: 1a9bbd441d6c2a3b5701cfe4df7717597a49e665
+  merged_at: '2026-12-15T20:46:06Z'
+  classification: prerelease
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/1a9bbd441d6c2a3b5701cfe4df7717597a49e665/codex-rs/core/src/session/compaction_replacement.rs
+  test_url: https://github.com/openai/codex/blob/1a9bbd441d6c2a3b5701cfe4df7717597a49e665/codex-rs/core/tests/suite/scenarios.rs
+  containment:
+    stable: diverged
+    prerelease: ahead
+- pr: 68335
+  url: https://github.com/openai/codex/pull/68335
+  title: Handle oversized and malformed MCP responses with `rmcp` 3.14.0
+  commit: 2c983c83b041cd96db62764512ff8c7609c6685d
+  merged_at: '2026-12-15T21:24:40Z'
+  classification: prerelease
+  agentbus_consequence: Redact malformed MCP values and preserve subsequent-call recovery after oversized replies.
+  source_url: https://github.com/openai/codex/blob/2c983c83b041cd96db62764512ff8c7609c6685d/codex-rs/rmcp-client/src/service_error.rs
+  test_url: https://github.com/openai/codex/blob/2c983c83b041cd96db62764512ff8c7609c6685d/codex-rs/rmcp-client/tests/mcp_2026_message_limits.rs
+  containment:
+    stable: diverged
+    prerelease: ahead
+- pr: 68336
+  url: https://github.com/openai/codex/pull/68336
+  title: Pass per-call host data to thread reattach hooks
+  commit: 491c7df50b24ee039cd17a302b4f89796f0f046c
+  merged_at: '2026-12-15T21:26:00Z'
+  classification: prerelease
+  agentbus_consequence: Per-call reattach data is not a public wake endpoint or transferable authority.
+  source_url: https://github.com/openai/codex/blob/491c7df50b24ee039cd17a302b4f89796f0f046c/codex-rs/core/src/codex_thread.rs
+  test_url: https://github.com/openai/codex/blob/491c7df50b24ee039cd17a302b4f89796f0f046c/codex-rs/core/tests/suite/client_websockets.rs
+  containment:
+    stable: diverged
+    prerelease: ahead
+- pr: 68357
+  url: https://github.com/openai/codex/pull/68357
+  title: Update the managed background server with `codex update`
+  commit: d6c8ee3f938340be14f55e7025cee82903cdce74
+  merged_at: '2026-12-15T23:53:15Z'
+  classification: prerelease
+  agentbus_consequence: CLI and managed-server version differ; update/restart can interrupt queued work.
+  source_url: https://github.com/openai/codex/blob/d6c8ee3f938340be14f55e7025cee82903cdce74/codex-rs/app-server-daemon/src/manual_update.rs
+  test_url: https://github.com/openai/codex/blob/d6c8ee3f938340be14f55e7025cee82903cdce74/codex-rs/cli/src/daemon_update_tests.rs
+  containment:
+    stable: diverged
+    prerelease: ahead
+- pr: 68372
+  url: https://github.com/openai/codex/pull/68372
+  title: Support MCP tool calls that return tasks
+  commit: b2dc2010bb93944f34e71fba130861423eb08ebd
+  merged_at: '2026-12-16T01:27:52Z'
+  classification: prerelease
+  agentbus_consequence: Accepted remote task survives call-slot release; idle slot cannot prove quiescence.
+  source_url: https://github.com/openai/codex/blob/b2dc2010bb93944f34e71fba130861423eb08ebd/codex-rs/rmcp-client/src/tool_task.rs
+  test_url: https://github.com/openai/codex/blob/b2dc2010bb93944f34e71fba130861423eb08ebd/codex-rs/rmcp-client/src/tool_task_tests.rs
+  containment:
+    stable: diverged
+    prerelease: ahead
+- pr: 68392
+  url: https://github.com/openai/codex/pull/68392
+  title: Add opt-in support for mixed output from direct MCP tool calls
+  commit: cdb45df75f134ba8e68cb114bb24ee66a7aca684
+  merged_at: '2026-12-16T02:48:23Z'
+  classification: prerelease
+  agentbus_consequence: Mixed output is opt-in presentation, never wake or provenance authority.
+  source_url: https://github.com/openai/codex/blob/cdb45df75f134ba8e68cb114bb24ee66a7aca684/codex-rs/core/src/mcp_tool_call/conversation_history.rs
+  test_url: https://github.com/openai/codex/blob/cdb45df75f134ba8e68cb114bb24ee66a7aca684/codex-rs/core/tests/suite/rmcp_client.rs
+  containment:
+    stable: diverged
+    prerelease: ahead
+- pr: 68404
+  url: https://github.com/openai/codex/pull/68404
+  title: Separate host permissions from feature release stages
+  commit: 63adc3541c8d8a04362414d52944b79547e1ac40
+  merged_at: '2026-12-16T03:21:13Z'
+  classification: prerelease
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  source_url: https://github.com/openai/codex/blob/63adc3541c8d8a04362414d52944b79547e1ac40/codex-rs/features/src/feature_policy.rs
+  test_locations: No separate behavioral regression independently identified in the inspected feature-policy patch;
+    source link is not a test claim.
+  containment:
+    stable: diverged
+    prerelease: ahead
+- pr: 68467
+  url: https://github.com/openai/codex/pull/68467
+  title: Add name filtering and compact responses to `experimentalFeature/list`
+  commit: 58c431d48970ad6c3cbfba8098be01933634bbf7
+  merged_at: '2026-12-16T07:46:25Z'
+  classification: source_only
+  agentbus_consequence: Feature catalog discovery does not establish installed owner eligibility.
+  source_url: https://github.com/openai/codex/blob/58c431d48970ad6c3cbfba8098be01933634bbf7/codex-rs/app-server/src/request_processors/catalog_processor.rs
+  test_url: https://github.com/openai/codex/blob/58c431d48970ad6c3cbfba8098be01933634bbf7/codex-rs/app-server/tests/suite/v2/experimental_feature_list.rs
+  containment:
+    stable: diverged
+    prerelease: diverged
+- pr: 68501
+  url: https://github.com/openai/codex/pull/68501
+  title: Wake the root agent for hosted replies deferred during a final answer
+  commit: 109340dbeb4272be16637e43606216b2c04ccf55
+  merged_at: '2026-12-16T10:07:27Z'
+  classification: source_only
+  agentbus_consequence: Final-answer deferred mail needs exact subsequent hosted-root consumption; not installed
+    proof.
+  source_url: https://github.com/openai/codex/blob/109340dbeb4272be16637e43606216b2c04ccf55/codex-rs/core/src/session/inject.rs
+  test_url: https://github.com/openai/codex/blob/109340dbeb4272be16637e43606216b2c04ccf55/codex-rs/core/tests/suite/pending_input.rs
+  containment:
+    stable: diverged
+    prerelease: diverged
+- pr: 68557
+  url: https://github.com/openai/codex/pull/68557
+  title: Release initial turn input before model sampling
+  commit: 6aa7b0e1feb793985d0898522fd35856c17bb69b
+  merged_at: '2026-12-16T14:34:43Z'
+  classification: source_only
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  test_locations: not independently pinned in this entry; retained primary PR evidence must be consulted
+  containment:
+    stable: diverged
+    prerelease: diverged
+- pr: 68567
+  url: https://github.com/openai/codex/pull/68567
+  title: Scrub terminal resume tokens in place on Linux
+  commit: 5158940af5b2ca4289ee7b273f1b3daeb320aa8f
+  merged_at: '2026-12-16T14:49:41Z'
+  classification: source_only
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  test_locations: not independently pinned in this entry; retained primary PR evidence must be consulted
+  containment:
+    stable: diverged
+    prerelease: diverged
+- pr: 68594
+  url: https://github.com/openai/codex/pull/68594
+  title: Track sampling steps and their direct dependencies for inference replay
+  commit: b4ae4c968b76239a72d536013d2c43e63143d532
+  merged_at: '2026-12-16T16:41:54Z'
+  classification: source_only
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  test_locations: not independently pinned in this entry; retained primary PR evidence must be consulted
+  containment:
+    stable: diverged
+    prerelease: diverged
+- pr: 68618
+  url: https://github.com/openai/codex/pull/68618
+  title: Account for pending user text in pre-turn auto-compaction
+  commit: 78fb2490c045b88c7be636db00fe31c466488cbf
+  merged_at: '2026-12-16T18:50:10Z'
+  classification: source_only
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  containment:
+    stable: diverged
+    prerelease: diverged
+  source_url: https://github.com/openai/codex/blob/78fb2490c045b88c7be636db00fe31c466488cbf/codex-rs/core/src/session/context_window.rs
+  test_url: https://github.com/openai/codex/blob/78fb2490c045b88c7be636db00fe31c466488cbf/codex-rs/core/tests/suite/compact.rs
+- pr: 68621
+  url: https://github.com/openai/codex/pull/68621
+  title: Add reusable SQLite storage for embedded app servers
+  commit: 0570cbe8a4eb021e6e155c6593b8c57063225605
+  merged_at: '2026-12-16T18:52:56Z'
+  classification: source_only
+  agentbus_consequence: Reconnect must not redirect old detached-task traces into new storage.
+  source_url: https://github.com/openai/codex/blob/0570cbe8a4eb021e6e155c6593b8c57063225605/codex-rs/app-server/src/in_process_storage.rs
+  test_url: https://github.com/openai/codex/blob/0570cbe8a4eb021e6e155c6593b8c57063225605/codex-rs/app-server/src/in_process_storage_tests.rs
+  containment:
+    stable: diverged
+    prerelease: diverged
+- pr: 68629
+  url: https://github.com/openai/codex/pull/68629
+  title: Let the embedded app server own SQLite startup and recovery
+  commit: 3592297eaa983c9677fb738a2a804b10612aa2f8
+  merged_at: '2026-12-16T19:26:18Z'
+  classification: source_only
+  agentbus_consequence: Live daemon rejection must not start a competing embedded owner.
+  source_url: https://github.com/openai/codex/blob/3592297eaa983c9677fb738a2a804b10612aa2f8/codex-rs/tui/src/session_queue_commands.rs
+  test_url: https://github.com/openai/codex/blob/3592297eaa983c9677fb738a2a804b10612aa2f8/codex-rs/cli/tests/queue.rs
+  containment:
+    stable: diverged
+    prerelease: diverged
+- pr: 68635
+  url: https://github.com/openai/codex/pull/68635
+  title: Apply Daybreak program propagation to resumed threads
+  commit: e60d494c8cc73477683dcff1c9c7cd01c3a89f2e
+  merged_at: '2026-12-16T20:00:29Z'
+  classification: source_only
+  agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
+  test_locations: not independently pinned in this entry; retained primary PR evidence must be consulted
+  containment:
+    stable: diverged
+    prerelease: diverged
+open_dependencies:
+- issue: 63749
+  url: https://github.com/openai/codex/issues/63749
+  state: open
+  title: 'App Server feature request: guarded queue start with an expected predecessor and turn-only permissions'
+  disposition: blocked or unresolved; issue status alone supplies no implementation qualification
+- issue: 63230
+  url: https://github.com/openai/codex/issues/63230
+  state: open
+  title: '[P1][Queue] A failed queue-row deletion after turn admission can execute the same queued message twice'
+  disposition: blocked or unresolved; issue status alone supplies no implementation qualification
+- issue: 63955
+  url: https://github.com/openai/codex/issues/63955
+  state: open
+  title: Add atomic preconditions for creating or pausing a thread Goal
+  disposition: blocked or unresolved; issue status alone supplies no implementation qualification
+- issue: 66430
+  url: https://github.com/openai/codex/issues/66430
+  state: open
+  title: '[VS Code / Cursor Extension] Switch openai.chatgpt extension from private stdio app-server to a shared
+    local daemon'
+  disposition: blocked or unresolved; issue status alone supplies no implementation qualification
+- issue: 54683
+  url: https://github.com/openai/codex/issues/54683
+  state: open
+  title: 'app-server: let local tools post to a thread the desktop app has open (and tell MCP servers their thread
+    id)'
+  disposition: blocked or unresolved; issue status alone supplies no implementation qualification
+installed_observations:
+  observed_at: '2026-12-16'
+  extensions:
+  - extension_version: 26.1212.41730
+    platform: linux-x64
+    bundled:
+    - version: codex-cli 0.178.0-alpha.5
+      sha256: 1b3cd8e23f19a678b9c8b42b8e78fd9b81c723f9774d4f5f4979e26aaae15854
+      binary_relative_path: bin/linux-x86_64/codex
+  - extension_version: 26.1212.42035
+    platform: linux-x64
+    bundled:
+    - version: codex-cli 0.178.0-alpha.5
+      sha256: 1b3cd8e23f19a678b9c8b42b8e78fd9b81c723f9774d4f5f4979e26aaae15854
+      binary_relative_path: bin/linux-x86_64/codex
+  active_app_servers:
+  - binary_sha256: 1b3cd8e23f19a678b9c8b42b8e78fd9b81c723f9774d4f5f4979e26aaae15854
+    listen_flag_present: false
+    owner_relationship: unobserved
+  vscode_servers:
+  - version: 1.151.0
+    commit: b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97
+  - version: null
+    commit: null
+  endpoint_registries:
+  - scope: standard_or_advertised_user_data
+    exists: true
+    entry_count: 1
+    credential_content_read: false
+  - scope: standard_or_advertised_user_data
+    exists: false
+    entry_count: 0
+    credential_content_read: false
+  - scope: standard_or_advertised_user_data
+    exists: false
+    entry_count: 0
+    credential_content_read: false
+  - scope: standard_or_advertised_user_data
+    exists: false
+    entry_count: 0
+    credential_content_read: false
+  owner_thread_binding: unobserved_no_connection
+  model_request_telemetry: not_exposed_by_read_only_inventory
+installed_boundary: Installed0.178.0-alpha.5 is not stable0.178.0. Matching app-server binary hashes do not identify
+  the conversation owner or establish native/AHP wake eligibility; no endpoint connection or model canary performed.
+ahp:
+  protocol_commit: 47e5e83367002182b13cbd5acb6587790edda77a
+  vscode_commit: 367f87eb3d7d8fabac203cb22e1559a181d60030
+  schema_url: https://github.com/microsoft/agent-host-protocol/blob/47e5e83367002182b13cbd5acb6587790edda77a/types/channels-chat/actions.ts
+  queue_url: https://github.com/microsoft/vscode/blob/367f87eb3d7d8fabac203cb22e1559a181d60030/src/vs/platform/agentHost/node/chatContributions/queueDrain/queueDrainContribution.ts
+  endpoint_url: https://github.com/microsoft/vscode/blob/367f87eb3d7d8fabac203cb22e1559a181d60030/src/vs/platform/agentHost/LOCAL_ENDPOINT.md
+  finding: Authenticated same-user external endpoint exists. Pending-message action kind/id/message upserts existing
+    IDs and queues while active; no expected predecessor/idle-only CAS field. Native drain checks active turns/admission
+    hold/conversion/steering/resumable error and credentials. This is not immutable AgentBus duplicate suppression
+    or strict reject-if-active admission.
+  qualification: source_supported; actual target ownership, atomic complete quiescence and installed behavior unproved
+new_obligations:
+- section: '6.1'
+  issue_laws:
+  - I1
+  - I2
+  - I3
+  - I4
+  - I5
+  contract_laws:
+  - CW-INV-005
+  - CW-INV-006
+  - CW-INV-024
+  behavior: Final-answer arrival, replacement/reservation races, STOP/interruption and exactly-once eligible subsequent
+    consumption
+  producer_consumer: existing host recovery tests; native owner/live observer for consumption
+  disposition: required; local coverage scoped to actual consumer, external missing capabilities blocked, not excluded
+- section: '6.2'
+  issue_laws:
+  - I1
+  - I2
+  - I3
+  contract_laws:
+  - CW-INV-006
+  - CW-INV-023
+  behavior: Authorize before resume/reconnect/attach/configuration can implicitly dispatch; effective policy/workspace/generation
+    confirmed
+  producer_consumer: existing _host_launch guards; actual owner atomic admission remains external
+  disposition: required; local coverage scoped to actual consumer, external missing capabilities blocked, not excluded
+- section: '6.3'
+  issue_laws:
+  - I1
+  - I2
+  - I4
+  contract_laws:
+  - CW-INV-005
+  - CW-INV-021
+  - CW-INV-024
+  behavior: Reconstruction/replay is not new execution; reconcile exact owner/thread/turn/item and incomplete history
+  producer_consumer: existing bounded history and RPC consumers; future item/live merger only if implemented
+  disposition: required; local coverage scoped to actual consumer, external missing capabilities blocked, not excluded
+- section: '6.4'
+  issue_laws:
+  - I2
+  - I4
+  - I6
+  contract_laws:
+  - CW-INV-005
+  - CW-INV-019
+  behavior: Remote task acceptance/call-slot release/input/cancel/terminal/unknown stay distinct; never replay accepted
+    invocation
+  producer_consumer: native runtime task inventory; no current AgentBus universal task manager
+  disposition: required; local coverage scoped to actual consumer, external missing capabilities blocked, not excluded
+- section: '6.5'
+  issue_laws:
+  - I1
+  - I2
+  - I3
+  contract_laws:
+  - CW-INV-009
+  - CW-INV-020
+  - CW-INV-023
+  behavior: Catalog/config publication/environment/binding/dependency/policy/admission are separate; probes cannot
+    establish absence by creating work
+  producer_consumer: existing readiness projection; future native/AHP capability consumer
+  disposition: required; local coverage scoped to actual consumer, external missing capabilities blocked, not excluded
+- section: '6.6'
+  issue_laws:
+  - I3
+  - I4
+  contract_laws:
+  - CW-INV-005
+  - CW-INV-024
+  behavior: Decision, checkpoint acceptance, delivery, dispatch, durable save and recovery are separate; missing
+    save never restores consumed authority
+  producer_consumer: existing uncertain-intent recovery; runtime persistence producer
+  disposition: required; local coverage scoped to actual consumer, external missing capabilities blocked, not excluded
+- section: '6.7'
+  issue_laws:
+  - I1
+  - I3
+  - I5
+  contract_laws:
+  - CW-INV-008
+  - CW-INV-022
+  behavior: Retain initiating authority through delegation, compaction, steering and per-call reattach; omission/replacement/stale
+    callback isolation
+  producer_consumer: existing message provenance; future native ingress/reattach consumers
+  disposition: required; local coverage scoped to actual consumer, external missing capabilities blocked, not excluded
+- section: '6.8'
+  issue_laws:
+  - I2
+  - I5
+  - I6
+  contract_laws:
+  - CW-INV-007
+  - CW-INV-009
+  - CW-INV-020
+  behavior: Zero attributable model invocations requires authoritative telemetry; post-turn wake needs prior normal
+    completion, no tool wait and exact later consumption
+  producer_consumer: owner telemetry/live disposable canary; deterministic tests cannot establish live zero inference
+  disposition: required; local coverage scoped to actual consumer, external missing capabilities blocked, not excluded
+- section: '6.9'
+  issue_laws:
+  - I1
+  - I3
+  - I4
+  - I6
+  contract_laws:
+  - CW-INV-005
+  - CW-INV-019
+  - CW-INV-021
+  - CW-INV-023
+  behavior: Aggregate bounds include multiple owners/tasks/reconnects and persisted exhaustion; derive budgets,
+    never reset through restart/rebinding
+  producer_consumer: existing durable attempt/hour/history limits; external owner aggregate inventory and measured
+    baseline
+  disposition: required; local coverage scoped to actual consumer, external missing capabilities blocked, not excluded
+topology_disposition:
+  hosted_root: source/release-supported native mechanisms; authenticated external hosted-root ingress and installed
+    qualification separately required
+  loaded_owner_queue: queue supported does not prove conditional idle-only admission
+  unloaded_daemon: resume can dispatch before response; pre-resume authority and unknown inventory block eligibility
+  ahp: real documented endpoint, but queued upsert semantics do not prove strict conditional admission
+  other_owner_local: evaluate only documented actual-owner ingress; no competing writer
+  goal_callback: callback is not initiating authority or independent attribution proof
+  deterministic_fallback: retained messaging/notification-only supported; tool timeout handbacks can consume inference;
+    no post-turn wake inferred
+remaining_unknowns:
+- No live owner-wake canary or authoritative zero-inference/model-request telemetry.
+- No equivalence claim for changes absent as ancestors of inspected tags.
+- No effective permission/workspace/backend generation confirmation for a target conversation.
+- Native MCP tasks/reattach extensions have no current AgentBus consumer; remain future qualification rather than
+  invented production code.
+finding_defaults:
+  confidence: primary_source
+  topology: Codex owner/runtime; applicability depends on actual consumer
+  containment_keys:
+    stable: rust-v0.178.0
+    prerelease: rust-v0.180.0-alpha.2
