@@ -4,7 +4,7 @@ document:
   version: 1.7.3
   status: active
   path: contracts/codex-wake/v1/codex-wake.contract.yml
-  source: https://github.com/mjgolaszewski/AgentBus/issues/75
+  source: https://github.com/mjgolaszewski/AgentBus/issues/8 # Schema-pinned historical origin; current qualification authority is Issue75.
   authority: normative_for_optional_codex_adapter
 scope:
   purpose: workspace_opt_in_host_owned_wake_of_idle_saved_Codex_threads_for_addressed_AgentBus_work

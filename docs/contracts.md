@@ -147,6 +147,11 @@ attempts and original identities, and never relabels conflicting scope. Read-onl
 queries remain read-only. Live owner interoperability and atomic idle-only
 admission remain unqualified.
 
+The Codex contract's schema-pinned `document.source` records its historical
+Issue #8 origin. [Issue #75](https://github.com/mjgolaszewski/AgentBus/issues/75)
+is the current owner-qualification authority; the origin field does not restore
+superseded qualification claims.
+
 CW-INV-023 and CW-PO-20 bind fresh exact-session/workspace checks to the
 existing resume and start consumers, preserve accepted-attempt custody during
 rebind, and retain accepted-wake budget history. CW-INV-024 and CW-PO-21 bind
