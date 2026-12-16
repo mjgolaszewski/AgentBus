@@ -1,13 +1,5 @@
 # Changelog
 
-## [Unreleased]
-
-- Tighten wake-history recovery to exact correlated marker lines and complete bounded populations; conflicting, malformed or oversized evidence remains uncertain.
-- Bound host writes, buffered notifications and history pagination under the existing RPC deadline; empty accepted turn IDs remain unknown.
-- Recheck exact-session authority before resume and start, observe work released by resume, and reject foreign or unresolved bindings before host initialization.
-- Preserve accepted-wake budgets across explicit rebinding and report unresolved attempts even when current candidates disappear.
-- Refresh actual-owner source, installed-schema evidence, qualification contracts and participation guidance. Native/AHP production wake and inference-free post-turn standby remain unqualified.
-
 ## [0.15.1] - 2026-12-12
 
 - Reconcile unresolved wake attempts before admitting new mail, including recovery after accepted-state persistence and restart.
@@ -163,6 +155,12 @@ All notable changes to AgentBus are documented here. AgentBus follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+- Tighten wake-history recovery to exact correlated marker lines and complete bounded populations; conflicting, malformed or oversized evidence remains uncertain.
+- Bound host writes, buffered notifications and history pagination under the existing RPC deadline; empty accepted turn IDs remain unknown.
+- Recheck exact-session authority before resume and start, observe work released by resume, and reject foreign or unresolved bindings before host initialization.
+- Preserve accepted-wake budgets across explicit rebinding and report unresolved attempts even when current candidates disappear.
+- Refresh actual-owner source, installed-schema evidence, qualification contracts and participation guidance. Native/AHP production wake and inference-free post-turn standby remain unqualified.
 
 - Reconcile every retained starting, uncertain or accepted wake attempt before another launch, including crashes after acceptance and new incoming candidates. Missing, contradictory or nonterminal history preserves the original attempt; matching terminal evidence is required before bounded follow-up or fresh work.
 - Refresh owner-wake qualification evidence, distinguish active-turn polling from post-turn resumption, and retain the notification-only boundary for unqualified owners.
