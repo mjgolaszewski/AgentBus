@@ -453,3 +453,26 @@ def test_matching_history_cannot_hide_malformed_population(monkeypatch, malforme
                           {'turn-one': [_history_item(), {'turnId': 'turn-one', 'item': malformed}]})
     with pytest.raises(CodexHostError):
         rpc.find_attempt('thread-one', 'attempt-one')
+
+
+def test_expired_deadline_cannot_consume_buffered_notifications(monkeypatch):
+    import src.agentbus_codex_rpc_client as module
+    from types import SimpleNamespace
+
+    rpc = CodexAppServer()
+    rpc.proc = SimpleNamespace(stdout=object())
+    rpc.buffer = bytearray(b'{"method":"old/notification"}\n')
+    monkeypatch.setattr(module, 'time', SimpleNamespace(monotonic=lambda: 2.0))
+    with pytest.raises(CodexHostError, match='timed out'):
+        rpc._receive(1.0)
+    assert rpc.buffer == b'{"method":"old/notification"}\n'
+    assert rpc._receive(3.0) == {'method': 'old/notification'}
+
+
+def test_server_request_rejection_retains_original_rpc_deadline(monkeypatch):
+    rpc = CodexAppServer()
+    sent = []
+    monkeypatch.setattr(rpc, '_send', lambda frame, **kwargs: sent.append((frame, kwargs)))
+    rpc._reject_server_request({'id': 99, 'params': {}}, deadline=1.25)
+    assert sent[0][1] == {'deadline': 1.25}
+    assert sent[0][0]['error']['code'] == -32601

@@ -10,9 +10,9 @@ package_version_in_this_assignment: 0.15.1
 publication: Not authorized; do not create tags, publish assets, move immutable releases or deploy.
 construction:
   production_modules: 2
-  production_net_physical_lines: 51
+  production_net_physical_lines: 53
   module_physical_lines:
-    src/agentbus_codex_rpc_client.py: 312
+    src/agentbus_codex_rpc_client.py: 314
     src/agentbus_codex_wake_client.py: 788
   new_periodic_network_work: 0
   candidate_effects: Two additional exact-session observations and one post-resume host read occur only when considering a launch; no new standby worker or polling schedule.
@@ -24,7 +24,7 @@ compatibility:
 - Explicit rebind preserves accepted-wake rate history and refuses unresolved accepted work before host observation.
 - Existing POSIX select/fcntl runtime requirement remains; no Windows/macOS transport claim.
 readiness:
-  focused:174 cases passed on the recorded development tree; four additional malformed-population controls require final graph execution.
+  focused: 174 cases passed on the recorded development tree; six additional malformed-population and deadline controls require final graph execution.
   canonical: Pending scheduler admission and exact-subject protected PR/main proof; authored completion is not closure.
   installation: Final archive and isolated installation/skill checks required through the existing canonical producer.
   live_owner: Unqualified; separate bounded disposable-owner authorization and all issue75 admission gates required.

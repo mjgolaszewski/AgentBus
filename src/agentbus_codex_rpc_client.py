@@ -96,6 +96,8 @@ class CodexAppServer:
         if self.proc is None or self.proc.stdout is None:
             raise CodexHostError("Codex host connection is closed")
         while True:
+            if time.monotonic() >= deadline:
+                raise CodexHostError("Codex host request timed out")
             if b"\n" in self.buffer:
                 line, _, remainder = self.buffer.partition(b"\n")
                 self.buffer = bytearray(remainder)
@@ -138,18 +140,18 @@ class CodexAppServer:
                     raise CodexHostError(f"Codex host returned no result for {method}")
                 return result
             if "method" in frame and "id" in frame:
-                self._reject_server_request(frame)
+                self._reject_server_request(frame, deadline=deadline)
                 continue
             self._observe_terminal(frame)
 
-    def _reject_server_request(self, frame: dict[str, Any]) -> None:
+    def _reject_server_request(self, frame: dict[str, Any], *, deadline: float | None = None) -> None:
         params = frame.get("params")
         if isinstance(params, dict):
             thread_id, turn_id = params.get("threadId"), params.get("turnId")
             if isinstance(thread_id, str) and isinstance(turn_id, str):
                 self.rejected_turn_requests.add((thread_id, turn_id))
         self._send({"id": frame["id"], "error": {"code": -32601,
-                                                 "message": "AgentBus wake adapter cannot approve host requests"}})
+                                                 "message": "AgentBus wake adapter cannot approve host requests"}}, deadline=deadline)
 
     def _request_interrupt(self, thread_id: str, turn_id: str) -> None:
         key = (thread_id, turn_id)
@@ -187,7 +189,7 @@ class CodexAppServer:
         while key not in self.terminal_turns:
             frame = self._receive(deadline)
             if "method" in frame and "id" in frame:
-                self._reject_server_request(frame)
+                self._reject_server_request(frame, deadline=deadline)
                 if (thread_id, turn_id) in self.rejected_turn_requests:
                     self._request_interrupt(thread_id, turn_id)
                 continue
