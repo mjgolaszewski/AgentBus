@@ -253,6 +253,8 @@ def bind(values: dict[str, str], identity: str, thread_id: str,
     enabled = auto_enable and workspace_status(values)["enabled"]
     with _locked(path):
         prior = _load(path, profile=profile) if path.exists() else None
+        if prior:
+            verify_projection(prior, profile)
         if prior and (prior.get("last_attempt") or {}).get("state") in {"starting", "uncertain", "accepted"}:
             raise ClientError("Resolve the uncertain prior wake before rebinding")
         try:
@@ -262,10 +264,8 @@ def bind(values: dict[str, str], identity: str, thread_id: str,
             raise ClientError(str(exc)) from None
         if thread.get("ephemeral") is True:
             raise ClientError("An ephemeral Codex thread cannot be a durable wake target")
-        if prior:
-            verify_projection(prior, profile)
-            if prior.legacy_scope_recovered:
-                _save(path, prior)
+        if prior and prior.legacy_scope_recovered:
+            _save(path, prior)
         if prior and prior["chat_id"] == profile["chat_id"] and prior["session_id"] == session["session_id"] and prior["thread_id"] == thread_id:
             if enabled and not prior["enabled"]:
                 prior["enabled"] = True

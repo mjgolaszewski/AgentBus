@@ -348,9 +348,15 @@ def test_accepted_attempt_blocks_rebind_before_observer_initialization(setup, mo
     binding_path = wake._state_path(values, profile['chat_id'])
     before = binding_path.read_bytes()
     host.calls.clear()
+    initialized = []
+
+    def factory():
+        initialized.append(True)
+        return host
+
     with pytest.raises(wake.ClientError):
-        wake.bind(values, identity, 'thread-two', lambda: host)
-    assert binding_path.read_bytes() == before and not host.calls
+        wake.bind(values, identity, 'thread-two', factory)
+    assert binding_path.read_bytes() == before and not host.calls and not initialized
 
 
 def test_rebinding_cannot_reset_accepted_wake_budget(setup):
@@ -390,3 +396,26 @@ def test_readiness_keeps_unresolved_attempt_after_candidates_disappear(setup, mo
     assert result['eligible'] == []
     assert result['wake_readiness'] == 'deferred' and result['reason'] == 'wake_attempt_unresolved'
     assert binding_path.read_bytes() == before and host.calls == calls
+
+
+@pytest.mark.parametrize('field,foreign', [('channel', 'CFOREIGN'), ('inbox_id', 'foreign-inbox'),
+                                          ('service_url', 'http://127.0.0.1:9999'),
+                                          ('session_id', 'foreign-session')])
+def test_foreign_binding_is_rejected_before_host_observation(setup, field, foreign):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, 'thread-one', lambda: host)
+    binding_path = wake._state_path(values, profile['chat_id'])
+    binding = wake._load(binding_path)
+    binding[field] = foreign
+    wake._save(binding_path, binding)
+    before = binding_path.read_bytes()
+    host.calls.clear()
+    initialized = []
+
+    def factory():
+        initialized.append(True)
+        return host
+
+    with pytest.raises(wake.ClientError):
+        wake.bind(values, identity, 'thread-two', factory)
+    assert binding_path.read_bytes() == before and not host.calls and not initialized

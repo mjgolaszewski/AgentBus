@@ -24,7 +24,7 @@ compatibility:
 - Explicit rebind preserves accepted-wake rate history and refuses unresolved accepted work before host observation.
 - Existing POSIX select/fcntl runtime requirement remains; no Windows/macOS transport claim.
 readiness:
-  focused: 174 cases passed on the recorded development tree; six additional malformed-population and deadline controls require final graph execution.
+  focused: 174 cases passed on the recorded development tree; ten additional malformed-population, deadline and foreign-binding controls require final graph execution.
   canonical: Pending scheduler admission and exact-subject protected PR/main proof; authored completion is not closure.
   installation: Final archive and isolated installation/skill checks required through the existing canonical producer.
   live_owner: Unqualified; separate bounded disposable-owner authorization and all issue75 admission gates required.

@@ -94,7 +94,9 @@ it owns the intended conversation. Starting a second app-server is not an owner
 handoff.
 
 Read-only inventory found extension builds bundling `0.178.0-alpha.5`. That bundled
-runtime is distinct from the stable release discussed above. An active app-server
+runtime is distinct from the stable release discussed above. Its offline default
+schema generator also registers `thread/inject_items` with only `threadId` and
+`items`; that observes installed syntax without contacting an owner. An active app-server
 was observed without a listening flag; its relationship to a target conversation
 was not established. An advertised AHP registry entry was observed without
 contacting the endpoint. None of those observations qualifies live admission.

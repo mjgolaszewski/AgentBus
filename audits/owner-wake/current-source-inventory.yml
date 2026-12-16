@@ -687,3 +687,21 @@ finding_defaults:
   containment_keys:
     stable: rust-v0.178.0
     prerelease: rust-v0.180.0-alpha.2
+installed_schema_observation:
+  observed_at_utc: '2026-12-16T21:14:28Z'
+  generator: codex app-server generate-json-schema
+  options: Default schema population; no experimental inclusion flag, feature toggle, endpoint connection or model invocation.
+  binary_sha256: 1b3cd8e23f19a678b9c8b42b8e78fd9b81c723f9774d4f5f4979e26aaae15854
+  version: 0.178.0-alpha.5
+  schemas:
+  - name: ClientRequest.json
+    sha256: 7cd844aed36deb8cf1692e6a7b826ecfa831837297ce1f83f408976c4e849141
+    observation: Registers thread/inject_items in the default installed schema population.
+  - name: v2/ThreadInjectItemsParams.json
+    sha256: 8d7e754402a2bb71bd817882076d2f8ac4cd75d4573306db082a83b841aa3532
+    required_and_only_properties: [items, threadId]
+  - name: v2/ThreadResumeParams.json
+    sha256: 8d706c28343362db61f14f768b8906100f39545ef6a9cea4bbaf5d7af52dbb19
+    properties: [approvalPolicy, approvalsReviewer, baseInstructions, config, cwd, developerInstructions, excludeTurns, model, modelProvider, personality, sandbox, serviceTier, threadId]
+  qualification: Installed syntax observed, not actual owner availability, external ingress authorization, feature enablement, atomic admission or zero-inference behavior.
+  consequence: Injection supplies no expected predecessor, idle-only, STOP revision or AgentBus policy precondition; do not invent unsupported request fields.
