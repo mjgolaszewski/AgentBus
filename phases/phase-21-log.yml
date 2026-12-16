@@ -1,0 +1,86 @@
+document:
+  kind: execution_phase_log
+  name: Phase 21 Log
+  id: agentbus-phase-21-log
+  version: 1.0.0
+  generated_at_utc: '2026-12-16T00:00:00Z'
+  status: active
+  path: phases/phase-21-log.yml
+phase:
+  id: P21
+  build_block: owner_runtime_recovery_qualification
+summary:
+  outcome: active
+  highlights:
+  - P21 implements independently testable current-consumer guards while refreshing actual-owner qualification; production
+    wake remains blocked.
+  - Snapshot134 preserved63680 characters/63777 UTF8bytes and exact digest; archived readback independently verified
+    before consolidation.
+workitems:
+- id: P21-P0-01
+  status: TODO
+  summary: deliver Preserve and consolidate current qualification authority and source inventory
+- id: P21-P0-02
+  status: TODO
+  summary: deliver Qualify exact bounded history recovery and fresh session dispatch guards
+- id: P21-P0-03
+  status: TODO
+  summary: deliver Reconcile topology decisions, installed evidence, skill and canary proposal
+- id: P21-P0-04
+  status: TODO
+  summary: deliver Authenticate protected integration and hand off release recommendation without publication
+execution_evidence:
+  planned_commands:
+  - make governance-validate
+  - make test
+  - make contract-test
+  - make release-check
+  executed_commands: []
+  notes:
+  - Pre-edit scope, owners, positive/negative acceptance and forbidden surfaces are recorded in phase plan. No consuming
+    test executed yet.
+  - Predecessor P20 phase_closed on exact protected3a9b3fbf9316e9cc640d744d54ee1afcd88638a1/tree2d4f2e7a8ba01e9a8f966dc6092e5fbbdcdfa34d;
+    run49026890677/1 original truth artifact16639371566 digest revalidated against provider on2026-12-16. This proof
+    is predecessor-only.
+  - Current main and immutable0.15.1 tag/release still resolve to predecessor. Pinned released BCF2.3.4 is preserved;
+    official scaffold generated this triplet.
+  - Research-only snapshots inspect source/tests and supported metadata, not private conversations or live model/provider
+    endpoints. Inference usage and actual owning-host binding remain unproved.
+closeout_requirements:
+  claims:
+    workitems_closed:
+      required_evidence:
+      - governance-validate
+    required_suites_green:
+      required_evidence:
+      - lint
+      - typecheck
+      - test
+      - contract-test
+    architecture_gates_green:
+      required_evidence:
+      - architecture-test
+    health_checks_green:
+      required_evidence:
+      - runtime-smoke
+    security_review_complete:
+      required_evidence:
+      - governance-validate
+    findings_resolved:
+      required_evidence:
+      - security-vulnerability-scan
+  reconciliation:
+    required_evidence:
+    - governance-validate
+    - governance-exposure-scan
+  finding_registry: governance/findings.yml
+known_constraints:
+- Current adapter is notification-only unless explicit experimental standalone selection; no supported atomic expected-predecessor/STOP
+  grant is established.
+- Supported same-owner thread/inject_items is real; method availability, transport support, installed enablement
+  and AgentBus qualification are separate.
+- Scheduler owns consuming execution; source checkpoints are pushed without claiming qualification; final proof
+  uses canonical submission.
+- No new release, production activation or live canary is authorized.
+next_work:
+- implement scoped workitems and record execution evidence in this log

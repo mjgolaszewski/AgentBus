@@ -1,0 +1,61 @@
+document:
+  kind: execution_phase_plan
+  name: Phase 21 Plan
+  id: agentbus-phase-21-plan
+  version: 1.0.0
+  generated_at_utc: '2026-12-16T00:00:00Z'
+  status: active
+  path: plans/phase-21-plan.yml
+phase:
+  id: P21
+  build_block: owner_runtime_recovery_qualification
+  planner: codex
+  date: '2026-12-16'
+  scope_source:
+  - AGENTS.yml
+  - plans/product-spec.yml
+  - plans/build-plan.yml
+  - plans/phase-ledger.yml
+  - MEMORY.yml
+delivery_contract:
+  tightly_scoped_deliverables:
+  - Preserve and consolidate current qualification authority and source inventory
+  - Qualify exact bounded history recovery and fresh session dispatch guards
+  - Reconcile topology decisions, installed evidence, skill and canary proposal
+  - Authenticate protected integration and hand off release recommendation without publication
+  parallelizable_workstreams:
+  - id: P21-WS1
+    name: single_executor
+  hard_dependencies:
+  - P20 phase_closed on release3a9b3fb exact tree2d4f2e7; source proof does not qualify production owner wake
+  docker_first_local_runtime: repo_native_validation_and_governance_commands
+  completeness_standard: full_completeness_for_declared_scope
+scope_lock:
+- order: 1
+  statement: Reuse client bounded context/client adapter layer, agentbus_host_adapter, agentbus.codex-wake-binding.v1
+    and CW-INV-005/CW-PO-03/CW-PO-11/CW-PO-18. No new runtime owner or generic broker.
+- order: 2
+  statement: Command-side wake admission rechecks exact-session eligibility before resume (which may implicitly
+    dispatch) and explicit start; query-side readiness retains unresolved attempts even without current candidates.
+    This does not establish atomic owner admission or close the check/dispatch race.
+- order: 3
+  statement: RPC hostile-history decoder must bind exact marker text and turn identity, refuse contradictory/ambiguous
+    matching history and preserve bounded pagination; original intent, grant, epoch, budget, provenance and semantic
+    ACK remain separate.
+- order: 4
+  statement: Characterize actual existing consumers first with inert hosts. Target src/agentbus_codex_rpc_client.py,
+    src/agentbus_codex_wake_client.py and existing owner/RPC tests. Register positive and mutation evidence through
+    authored gate contracts; official reconciliation owns generated outputs.
+- order: 5
+  statement: Issue75 remains sole normative qualification authority. Snapshot134 is verified verbatim; preserve128/130
+    bodies, map every prior obligation, and incorporate new final-stream, implicit dispatch, reconstruction, MCP,
+    readiness, persistence, provenance, telemetry and aggregate resource obligations.
+- order: 6
+  statement: No new production adapter without a supported complete dependency edge and actual consumer. No release/version/tag
+    mutation, live owner/model/provider canary, service restart, permission/authentication change, private endpoint,
+    foreign profile or deployment. Module cap800; generated BCF runtime/schemas are forbidden edits.
+verification_plan:
+- make governance-validate
+- make test
+- make contract-test
+- make release-check

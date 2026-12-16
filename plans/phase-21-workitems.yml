@@ -1,0 +1,69 @@
+document:
+  kind: execution_phase_workitem_ledger
+  name: Phase 21 Workitems
+  id: agentbus-phase-21-workitems
+  version: 1.0.0
+  generated_at_utc: '2026-12-16T00:00:00Z'
+  status: active
+  path: plans/phase-21-workitems.yml
+  phase_id: P21
+workitems:
+- id: P21-P0-01
+  priority: P0
+  status: TODO
+  summary: deliver Preserve and consolidate current qualification authority and source inventory
+  acceptance:
+  - Snapshot134 readback equals original75 UTF8 SHA2561a056a9908acd3426ff9519bdbeb890af97dd6648623f82cc7f71c65c3894d72;
+    current baseline and ownership are authenticated.
+  - Every previous75 obligation has explicit retained/consolidated/superseded/scoped-satisfied/blocked mapping;
+    I1-I6 and negative obligations remain normative.
+  - All listed primary sources, actual source/test boundaries, tag containment, targeted newer delta and installed-versus-owning
+    topology distinctions are recorded.
+  acceptance_evidence:
+  - test
+  - contract-test
+- id: P21-P0-02
+  priority: P0
+  status: TODO
+  summary: deliver Qualify exact bounded history recovery and fresh session dispatch guards
+  acceptance:
+  - Behavioral characterization fails on actual existing history/admission/readiness consumers before correction
+    and passes after the smallest supported guard.
+  - Exact marker/payload location and correlated turn identity reject false or ambiguous recovery; original unknown
+    outcomes never authorize blind retry.
+  - Revoked/stopped/stale session observations block the next side-effecting RPC; unresolved host attempts cannot
+    become eligible because candidates disappeared.
+  - Relevant safeguard-removal controls fail; positive matching recovery and public CLI/HTTP behavior remain supported;
+    no atomic owner admission claim.
+  acceptance_evidence:
+  - test
+  - contract-test
+- id: P21-P0-03
+  priority: P0
+  status: TODO
+  summary: deliver Reconcile topology decisions, installed evidence, skill and canary proposal
+  acceptance:
+  - Native hosted mailbox, loaded/unloaded queue, AHP, other supported ingress, goal/callback and notification fallback
+    are ranked independently with YES/NO/UNPROVED evidence.
+  - Installed CLI/extension/app-server/schema observations never imply ownership, wake activation, complete quiescence
+    or zero inference; no live target is contacted.
+  - Existing contracts, operator/experimenter/skill guidance, requirement mapping and immediately reviewable supported
+    canary proposal are reconciled without private deployment details.
+  acceptance_evidence:
+  - test
+  - contract-test
+- id: P21-P0-04
+  priority: P0
+  status: TODO
+  summary: deliver Authenticate protected integration and hand off release recommendation without publication
+  acceptance:
+  - Canonical graph derives proof and runs actual registered positive/negative cases on final subject; original
+    failures and exact evidence identity are preserved.
+  - Normal protected PR integration and independently authenticated exact-main P21 disposition are recorded; predecessor
+    proof does not transfer.
+  - Issue75 and dated128 comments link final source/proof/dispositions;108/76 change only for material proved overlap.
+  - Recommend release classification from actual changes; do not publish, bump package, move tags, deploy or claim
+    production owner qualification.
+  acceptance_evidence:
+  - test
+  - contract-test
