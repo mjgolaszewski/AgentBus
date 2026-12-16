@@ -255,3 +255,137 @@ def test_accepted_crash_recovers_terminal_before_one_bounded_followup(setup, mon
     assert wake.run_once(values, identity, live=True, host_factory=lambda: replacement)["status"] == "pending_after_followup"
     assert len(host.prompts) == len(replacement.prompts) == 1
     assert profile.get("ack_cursor", 0) == 0
+
+
+@pytest.mark.parametrize('boundary', ['read', 'resume'])
+@pytest.mark.parametrize('change', ['stop', 'foreign', 'policy', 'unavailable'])
+def test_dispatch_rechecks_exact_session_at_each_effect(setup, monkeypatch, boundary, change):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, 'thread-one', lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    changed = False
+
+    def presence(*_args, **_kwargs):
+        if changed and change == 'unavailable':
+            raise wake.ClientError('service observation unavailable')
+        return {'session_id': profile['participation']['session_id'], 'chat_id': profile['chat_id'],
+                'route': 'agentbus:foreign' if changed and change == 'foreign' else identity,
+                'state': 'stopped' if changed and change == 'stop' else 'active_compliant',
+                **({'effective_policy_revision': 'new', 'acknowledged_policy_revision': 'old'}
+                   if changed and change == 'policy' else {})}
+
+    monkeypatch.setattr(wake, 'api', presence)
+    method = 'read_thread' if boundary == 'read' else 'resume'
+    original = getattr(host, method)
+
+    def crossing(*args):
+        nonlocal changed
+        result = original(*args)
+        changed = True
+        return result
+
+    monkeypatch.setattr(host, method, crossing)
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert result['status'] in {'session_stopped', 'service_identity_mismatch',
+                                'control_projection_pending', 'service_unavailable'}
+    assert not host.prompts
+    if boundary == 'read':
+        assert not any(name == 'resume' for name, _ in host.calls)
+    binding = wake._load(wake._state_path(values, profile['chat_id']))
+    assert binding['wake_epoch'] == 0 and binding['last_attempt'] is None
+    assert profile.get('ack_cursor', 0) == 0
+
+
+def test_workspace_revocation_before_resume_blocks_implicit_dispatch(setup, monkeypatch):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, 'thread-one', lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    read = host.read_thread
+
+    def revoke(thread_id):
+        result = read(thread_id)
+        wake.set_workspace_enabled(values, False)
+        return result
+
+    monkeypatch.setattr(host, 'read_thread', revoke)
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert result['status'] == 'workspace_disabled'
+    assert not any(name in {'resume', 'start'} for name, _ in host.calls)
+
+
+def test_resume_that_dispatches_existing_work_cannot_start_another_turn(setup, monkeypatch):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, 'thread-one', lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    resume = host.resume
+
+    def discharge(thread_id):
+        resume(thread_id)
+        host.state = 'active'
+
+    monkeypatch.setattr(host, 'resume', discharge)
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert result['status'] == 'thread_active' and not host.prompts
+    assert profile.get('ack_cursor', 0) == 0
+
+
+def test_accepted_attempt_blocks_rebind_before_observer_initialization(setup, monkeypatch):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, 'thread-one', lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    def crash(*_args, **_kwargs):
+        raise RuntimeError('crash')
+
+    monkeypatch.setattr(host, 'await_turn_terminal', crash)
+    with pytest.raises(RuntimeError, match='crash'):
+        wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    binding_path = wake._state_path(values, profile['chat_id'])
+    before = binding_path.read_bytes()
+    host.calls.clear()
+    with pytest.raises(wake.ClientError):
+        wake.bind(values, identity, 'thread-two', lambda: host)
+    assert binding_path.read_bytes() == before and not host.calls
+
+
+def test_rebinding_cannot_reset_accepted_wake_budget(setup):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, 'thread-one', lambda: host)
+    binding_path = wake._state_path(values, profile['chat_id'])
+    binding = wake._load(binding_path)
+    binding['wake_history'] = [wake._now()] * wake.MAX_WAKES_PER_HOUR
+    wake._save(binding_path, binding)
+    wake.bind(values, identity, 'thread-two', lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert result['status'] == 'wake_rate_limited' and not host.prompts
+
+
+@pytest.mark.parametrize('attempt_state', ['starting', 'uncertain', 'accepted'])
+def test_readiness_keeps_unresolved_attempt_after_candidates_disappear(setup, monkeypatch, attempt_state):
+    values, identity, profile, path, host = setup
+    values['AGENTBUS_API_TOKEN'] = 'shared'
+    profile['participation']['session_secret'] = 'session-proof'
+    monkeypatch.setattr(wake.wake_inbox, 'scan', lambda *_args, **_kwargs: None)
+    wake.bind(values, identity, 'thread-one', lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    host.failure = TurnStartUncertain('response lost')
+    assert wake.run_once(values, identity, live=True, host_factory=lambda: host)['status'] == 'uncertain'
+    binding_path = wake._state_path(values, profile['chat_id'])
+    binding = wake._load(binding_path)
+    binding['last_attempt']['state'] = attempt_state
+    wake._save(binding_path, binding)
+    profile['ack_cursor'] = 1
+    monkeypatch.setattr(wake, '_worker_pid', lambda _path: 1234)
+    monkeypatch.setattr(wake, 'worker_running', lambda _path: True)
+    before = binding_path.read_bytes()
+    calls = list(host.calls)
+    result = wake.status(values, identity)
+    assert result['eligible'] == []
+    assert result['wake_readiness'] == 'deferred' and result['reason'] == 'wake_attempt_unresolved'
+    assert binding_path.read_bytes() == before and host.calls == calls

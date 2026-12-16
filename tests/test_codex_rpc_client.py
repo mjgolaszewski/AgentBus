@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from src.agentbus_codex_rpc_client import CodexAppServer, CodexHostRejected, TurnStartUncertain
+from src.agentbus_codex_rpc_client import CodexAppServer, CodexHostError, CodexHostRejected, TurnStartUncertain
 
 FAKE_HOST = '''
 import json, pathlib, sys, time
@@ -284,3 +284,126 @@ def test_terminal_observation_requires_exact_thread_and_turn(monkeypatch, foreig
     if foreign_thread == 'thread-other':
         assert rpc._terminal_until('thread-other', 'turn-same', time.monotonic()+1) == 'completed'
         assert received == [True]
+
+
+def _history_rpc(monkeypatch, turns, entries):
+    rpc = CodexAppServer()
+    calls = []
+
+    def request(method, params):
+        calls.append((method, params))
+        if method == 'thread/turns/list':
+            return {'data': turns, 'nextCursor': None}
+        assert method == 'thread/items/list'
+        return {'data': entries[params['turnId']], 'nextCursor': None}
+
+    monkeypatch.setattr(rpc, 'request', request)
+    return rpc, calls
+
+
+def _history_item(turn='turn-one', text='AGENTBUS_WAKE_ATTEMPT=attempt-one', **metadata):
+    return {'turnId': turn, 'item': {'type': 'userMessage',
+            'content': [{'type': 'text', 'text': text}], **metadata}}
+
+
+@pytest.mark.parametrize('case', ['prefix', 'quoted', 'metadata', 'nontext'])
+def test_history_marker_requires_exact_text_identity(monkeypatch, case):
+    entry = _history_item()
+    if case == 'prefix':
+        entry['item']['content'][0]['text'] += '-different-attempt'
+    elif case == 'quoted':
+        entry['item']['content'][0]['text'] = 'Observed ' + entry['item']['content'][0]['text']
+    elif case == 'metadata':
+        entry = _history_item(text='ordinary message', diagnostic='AGENTBUS_WAKE_ATTEMPT=attempt-one')
+    else:
+        entry['item']['content'][0]['type'] = 'image'
+    rpc, _ = _history_rpc(monkeypatch, [{'id': 'turn-one', 'status': 'completed'}], {'turn-one': [entry]})
+    assert rpc.find_attempt('thread-one', 'attempt-one') is None
+
+
+def test_history_item_cannot_supply_another_turns_identity(monkeypatch):
+    rpc, _ = _history_rpc(monkeypatch, [{'id': 'turn-one', 'status': 'completed'}],
+                          {'turn-one': [_history_item(turn='foreign-turn')]})
+    with pytest.raises(CodexHostError):
+        rpc.find_attempt('thread-one', 'attempt-one')
+
+
+@pytest.mark.parametrize('second_id,second_status', [('turn-two', 'completed'), ('turn-one', 'failed')])
+def test_history_recovery_rejects_multiple_or_contradictory_matches(monkeypatch, second_id, second_status):
+    turns = [{'id': 'turn-one', 'status': 'completed'}, {'id': second_id, 'status': second_status}]
+    rpc, _ = _history_rpc(monkeypatch, turns,
+                          {key: [_history_item(turn=key)] for key in ['turn-one', second_id]})
+    with pytest.raises(CodexHostError):
+        rpc.find_attempt('thread-one', 'attempt-one')
+
+
+@pytest.mark.parametrize('oversized', ['turns', 'items'])
+def test_history_recovery_enforces_requested_population_bounds(monkeypatch, oversized):
+    turns = [{'id': f'turn-{i}', 'status': 'completed'} for i in range(9 if oversized == 'turns' else 1)]
+    entries = {t['id']: [_history_item(turn=t['id'], text='ordinary')
+                         for _ in range(9 if oversized == 'items' else 1)] for t in turns}
+    rpc, calls = _history_rpc(monkeypatch, turns, entries)
+    with pytest.raises(CodexHostError):
+        rpc.find_attempt('thread-one', 'attempt-one')
+    assert len(calls) <= 2
+
+
+def test_history_recovery_follows_empty_continuation_before_settling(monkeypatch):
+    rpc = CodexAppServer()
+
+    def request(method, params):
+        if method == 'thread/turns/list':
+            return ({'data': [], 'nextCursor': 'next'} if 'cursor' not in params else
+                    {'data': [{'id': 'turn-one', 'status': 'completed'}], 'nextCursor': None})
+        return {'data': [_history_item()], 'nextCursor': None}
+
+    monkeypatch.setattr(rpc, 'request', request)
+    assert rpc.find_attempt('thread-one', 'attempt-one') == ('turn-one', 'completed')
+
+
+def test_history_budget_exhaustion_does_not_claim_complete_recovery(monkeypatch):
+    rpc = CodexAppServer()
+    calls = []
+
+    def request(method, params):
+        calls.append((method, params))
+        if method == 'thread/turns/list':
+            return {'data': [{'id': 'turn-one', 'status': 'completed'}], 'nextCursor': str(len(calls))}
+        return {'data': [_history_item()], 'nextCursor': None}
+
+    monkeypatch.setattr(rpc, 'request', request)
+    with pytest.raises(CodexHostError):
+        rpc.find_attempt('thread-one', 'attempt-one')
+    assert len(calls) <= 51
+
+
+@pytest.mark.parametrize('turn_id', ['', '   '])
+def test_empty_start_identity_remains_unknown_acceptance(monkeypatch, turn_id):
+    rpc = CodexAppServer()
+    monkeypatch.setattr(rpc, 'request', lambda *_args: {'turn': {'id': turn_id, 'status': 'inProgress'}})
+    with pytest.raises(TurnStartUncertain):
+        rpc.start_turn('thread-one', 'original request')
+
+
+def test_history_requests_share_one_existing_rpc_deadline(monkeypatch):
+    import src.agentbus_codex_rpc_client as module
+
+    rpc = CodexAppServer(timeout=1)
+    clock = [0.0]
+    sent = {}
+    monkeypatch.setattr(module.time, 'monotonic', lambda: clock[0])
+    monkeypatch.setattr(rpc, '_send', lambda frame: sent.update(frame))
+
+    def receive(deadline):
+        if clock[0] + 0.6 > deadline:
+            clock[0] = deadline
+            raise CodexHostError('bounded receive timed out')
+        clock[0] += 0.6
+        data = ([{'id': 'turn-one', 'status': 'completed'}] if sent['method'] == 'thread/turns/list'
+                else [_history_item()])
+        return {'id': sent['id'], 'result': {'data': data, 'nextCursor': None}}
+
+    monkeypatch.setattr(rpc, '_receive', receive)
+    with pytest.raises(CodexHostError):
+        rpc.find_attempt('thread-one', 'attempt-one')
+    assert clock[0] <= 1

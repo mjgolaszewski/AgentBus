@@ -35,6 +35,8 @@ workitems:
     become eligible because candidates disappeared.
   - Relevant safeguard-removal controls fail; positive matching recovery and public CLI/HTTP behavior remain supported;
     no atomic owner admission claim.
+  - Empty accepted IDs remain unknown; unresolved accepted rebind is rejected before observer initialization and
+    explicit rebind preserves accepted-wake rate history.
   acceptance_evidence:
   - test
   - contract-test
