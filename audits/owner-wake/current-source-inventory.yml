@@ -386,10 +386,12 @@ findings:
   merged_at: '2026-12-16T14:34:43Z'
   classification: source_only
   agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
-  test_locations: not independently pinned in this entry; retained primary PR evidence must be consulted
+  test_locations: 'No regression changed in this PR: its sole changed source file is session/turn.rs. Do not infer
+    new executed coverage.'
   containment:
     stable: diverged
     prerelease: diverged
+  source_url: https://github.com/openai/codex/blob/6aa7b0e1feb793985d0898522fd35856c17bb69b/codex-rs/core/src/session/turn.rs
 - pr: 68567
   url: https://github.com/openai/codex/pull/68567
   title: Scrub terminal resume tokens in place on Linux
@@ -397,10 +399,11 @@ findings:
   merged_at: '2026-12-16T14:49:41Z'
   classification: source_only
   agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
-  test_locations: not independently pinned in this entry; retained primary PR evidence must be consulted
   containment:
     stable: diverged
     prerelease: diverged
+  source_url: https://github.com/openai/codex/blob/5158940af5b2ca4289ee7b273f1b3daeb320aa8f/codex-rs/arg0/src/linux_startup_env.rs
+  test_url: https://github.com/openai/codex/blob/5158940af5b2ca4289ee7b273f1b3daeb320aa8f/codex-rs/cli/tests/daemon_startup.rs
 - pr: 68594
   url: https://github.com/openai/codex/pull/68594
   title: Track sampling steps and their direct dependencies for inference replay
@@ -408,10 +411,11 @@ findings:
   merged_at: '2026-12-16T16:41:54Z'
   classification: source_only
   agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
-  test_locations: not independently pinned in this entry; retained primary PR evidence must be consulted
   containment:
     stable: diverged
     prerelease: diverged
+  source_url: https://github.com/openai/codex/blob/b4ae4c968b76239a72d536013d2c43e63143d532/codex-rs/core/src/turn_metadata/sampling_lineage.rs
+  test_url: https://github.com/openai/codex/blob/b4ae4c968b76239a72d536013d2c43e63143d532/codex-rs/core/src/turn_metadata/sampling_lineage_tests.rs
 - pr: 68618
   url: https://github.com/openai/codex/pull/68618
   title: Account for pending user text in pre-turn auto-compaction
@@ -455,10 +459,11 @@ findings:
   merged_at: '2026-12-16T20:00:29Z'
   classification: source_only
   agentbus_consequence: Apply I1-I6 to exact owner/lifecycle/history; no automatic qualification.
-  test_locations: not independently pinned in this entry; retained primary PR evidence must be consulted
   containment:
     stable: diverged
     prerelease: diverged
+  source_url: https://github.com/openai/codex/blob/e60d494c8cc73477683dcff1c9c7cd01c3a89f2e/codex-rs/app-server/src/request_processors/thread_processor.rs
+  test_url: https://github.com/openai/codex/blob/e60d494c8cc73477683dcff1c9c7cd01c3a89f2e/codex-rs/app-server/tests/suite/v2/thread_resume.rs
 open_dependencies:
 - issue: 63749
   url: https://github.com/openai/codex/issues/63749
