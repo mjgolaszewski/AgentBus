@@ -109,11 +109,13 @@ class CodexAppServer:
             if len(self.buffer) > 2_000_000:
                 raise CodexHostError("Codex host frame exceeded size limit")
 
-    def request(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
+    def request(self, method: str, params: dict[str, Any], *, deadline: float | None = None) -> dict[str, Any]:
+        deadline = min(deadline, time.monotonic() + self.timeout) if deadline is not None else time.monotonic() + self.timeout
+        if time.monotonic() >= deadline:
+            raise CodexHostError("Codex host recovery deadline exhausted")
         request_id = self.next_id
         self.next_id += 1
         self._send({"method": method, "id": request_id, "params": params})
-        deadline = time.monotonic() + self.timeout
         while True:
             frame = self._receive(deadline)
             if frame.get("id") == request_id and "method" not in frame:
@@ -225,7 +227,8 @@ class CodexAppServer:
             # timeout. Only a later host-history reconciliation can prove truth.
             raise TurnStartUncertain("Codex turn-start outcome is uncertain; reconcile before retry") from None
         turn = result.get("turn")
-        if not isinstance(turn, dict) or not isinstance(turn.get("id"), str):
+        if (not isinstance(turn, dict) or not isinstance(turn.get("id"), str)
+                or not turn["id"].strip()):
             raise TurnStartUncertain("Codex turn-start response omitted a turn ID")
         self.last_turn_status = str(turn.get("status", "unknown"))
         return turn["id"]
@@ -235,18 +238,21 @@ class CodexAppServer:
         # turn summaries and their first bounded item pages; never hydrate the
         # full thread to reconcile an uncertain, just-started attempt.
         marker = f"AGENTBUS_WAKE_ATTEMPT={attempt_id}"
+        deadline = time.monotonic() + self.timeout
+        matches: set[tuple[str, str]] = set()
         turn_cursor: str | None = None
         for _ in range(3):
             params: dict[str, Any] = {"threadId": thread_id, "limit": 8,
                                       "sortDirection": "desc", "itemsView": "notLoaded"}
             if turn_cursor is not None:
                 params["cursor"] = turn_cursor
-            page = self.request("thread/turns/list", params)
+            page = self.request("thread/turns/list", params, deadline=deadline)
             turns = page.get("data")
-            if not isinstance(turns, list):
+            if not isinstance(turns, list) or len(turns) > 8:
                 raise CodexHostError("Codex host returned invalid turn pagination")
             for turn in turns:
-                if not isinstance(turn, dict) or not isinstance(turn.get("id"), str):
+                if (not isinstance(turn, dict) or not isinstance(turn.get("id"), str)
+                        or not turn["id"].strip()):
                     raise CodexHostError("Codex host returned an invalid turn summary")
                 item_cursor: str | None = None
                 for _ in range(2):
@@ -255,25 +261,37 @@ class CodexAppServer:
                                                    "sortDirection": "asc"}
                     if item_cursor is not None:
                         item_params["cursor"] = item_cursor
-                    item_page = self.request("thread/items/list", item_params)
+                    item_page = self.request("thread/items/list", item_params, deadline=deadline)
                     entries = item_page.get("data")
-                    if not isinstance(entries, list):
+                    if not isinstance(entries, list) or len(entries) > 8:
                         raise CodexHostError("Codex host returned invalid item pagination")
                     for entry in entries:
-                        item = entry.get("item") if isinstance(entry, dict) else None
-                        if (isinstance(item, dict) and item.get("type") == "userMessage" and
-                                marker in json.dumps(item)):
-                            return turn["id"], str(turn.get("status", "unknown"))
+                        if not isinstance(entry, dict) or entry.get("turnId") != turn["id"]:
+                            raise CodexHostError("Codex host returned an uncorrelated history item")
+                        item = entry.get("item")
+                        content = item.get("content") if isinstance(item, dict) else None
+                        if (isinstance(item, dict) and item.get("type") == "userMessage"
+                                and isinstance(content, list) and any(
+                                    isinstance(part, dict) and part.get("type") == "text"
+                                    and isinstance(part.get("text"), str) and marker in part["text"].splitlines()
+                                    for part in content)):
+                            matches.add((turn["id"], str(turn.get("status", "unknown"))))
+                            if len(matches) > 1:
+                                raise CodexHostError("Codex host recovery has contradictory attempt matches")
                     next_item = item_page.get("nextCursor")
                     if next_item is None:
                         break
                     if not isinstance(next_item, str) or next_item == item_cursor:
                         raise CodexHostError("Codex host returned an invalid item cursor")
                     item_cursor = next_item
+                else:
+                    raise CodexHostError("Codex host item recovery budget exhausted")
             next_turn = page.get("nextCursor")
             if next_turn is None:
                 break
             if not isinstance(next_turn, str) or next_turn == turn_cursor:
                 raise CodexHostError("Codex host returned an invalid turn cursor")
             turn_cursor = next_turn
-        return None
+        else:
+            raise CodexHostError("Codex host turn recovery budget exhausted")
+        return next(iter(matches)) if matches else None

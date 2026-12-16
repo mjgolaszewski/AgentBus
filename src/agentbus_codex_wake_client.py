@@ -250,18 +250,18 @@ def bind(values: dict[str, str], identity: str, thread_id: str,
     if not THREAD_ID.fullmatch(thread_id):
         raise ClientError("Pass an exact Codex thread ID")
     profile, session, path = _profile(values, identity)
-    try:
-        with host_factory() as host:
-            thread = host.read_thread(thread_id)
-    except CodexHostError as exc:
-        raise ClientError(str(exc)) from None
-    if thread.get("ephemeral") is True:
-        raise ClientError("An ephemeral Codex thread cannot be a durable wake target")
     enabled = auto_enable and workspace_status(values)["enabled"]
     with _locked(path):
         prior = _load(path, profile=profile) if path.exists() else None
-        if prior and (prior.get("last_attempt") or {}).get("state") in {"starting", "uncertain"}:
+        if prior and (prior.get("last_attempt") or {}).get("state") in {"starting", "uncertain", "accepted"}:
             raise ClientError("Resolve the uncertain prior wake before rebinding")
+        try:
+            with host_factory() as host:
+                thread = host.read_thread(thread_id)
+        except CodexHostError as exc:
+            raise ClientError(str(exc)) from None
+        if thread.get("ephemeral") is True:
+            raise ClientError("An ephemeral Codex thread cannot be a durable wake target")
         if prior:
             verify_projection(prior, profile)
             if prior.legacy_scope_recovered:
@@ -279,7 +279,7 @@ def bind(values: dict[str, str], identity: str, thread_id: str,
             "binding_generation": (prior["binding_generation"] + 1) if prior else 1,
             "enabled": enabled, "actor": "local-workspace-user" if auto_enable else "local-host-operator", "created_at": _now(),
             "last_fingerprint": None, "last_attempt": None,
-            "wake_epoch": 0, "wake_history": [], "same_fingerprint_retries": 0,
+            "wake_epoch": 0, "wake_history": list(prior["wake_history"]) if prior else [], "same_fingerprint_retries": 0,
         })
         _save(path, state)
     return {"chat_id": state["chat_id"], "session_id": state["session_id"],
@@ -403,12 +403,12 @@ def status(values: dict[str, str], identity: str) -> dict:
         readiness, reason = "deferred", "control_projection_pending"
     elif not adapter_worker_running or not participation_worker_running:
         readiness, reason = "deferred", "local_worker_not_running"
+    elif state is not None and (state.get("last_attempt") or {}).get("state") in {"starting", "uncertain", "accepted"}:
+        readiness, reason = "deferred", "wake_attempt_unresolved"
     elif state is not None and refs:
         previous = state.get("last_attempt") or {}
         fingerprint = _fingerprint(refs)
-        if previous.get("state") in {"starting", "uncertain", "accepted"}:
-            readiness, reason = "deferred", "wake_attempt_unresolved"
-        elif previous.get("state") == "rejected" and previous.get("fingerprint") == fingerprint:
+        if previous.get("state") == "rejected" and previous.get("fingerprint") == fingerprint:
             readiness, reason = "ineligible", "prior_turn_rejected"
         elif state.get("last_fingerprint") == fingerprint:
             if state["same_fingerprint_retries"] >= 1:
@@ -450,6 +450,28 @@ def status(values: dict[str, str], identity: str) -> dict:
             "accepted_wakes_last_hour": len(state["wake_history"]) if state else 0,
             "last_attempt": state.get("last_attempt") if state else None,
             "wake_intent": state.get("wake_intent") if state else None}
+
+
+def _fresh_authority(values: dict[str, str], identity: str, profile: dict, session: dict,
+                     refs: list[str]) -> tuple[dict, dict | None]:
+    if not workspace_status(values)["enabled"]:
+        return {}, {"status": "workspace_disabled", "eligible": refs}
+    try:
+        presence = scoped_api(values, f"/v1/sessions/{session['session_id']}/self-presence", profile,
+                       session_token=profile_session_token(profile), api_call=api)
+    except ClientError:
+        return {}, {"status": "service_unavailable", "eligible": refs}
+    if (presence.get("session_id") != session["session_id"] or
+            presence.get("chat_id") != profile["chat_id"] or
+            presence.get("route") != identity):
+        return {}, {"status": "service_identity_mismatch", "eligible": refs}
+    if presence.get("state") == "stopped":
+        return {}, {"status": "session_stopped", "eligible": refs}
+    if presence.get("state") not in {"active_compliant", "control_pending"}:
+        return {}, {"status": "service_session_not_ready", "eligible": refs}
+    if not controls_projected(presence, refs):
+        return {}, {"status": "control_projection_pending", "eligible": refs}
+    return presence, None
 
 
 def run_once(values: dict[str, str], identity: str, *, live: bool = False,
@@ -505,21 +527,9 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
         if host_factory is CodexAppServer and values.get("AGENTBUS_CODEX_HOST_MODE") != "standalone":
             return finish({"status": "notification_only", "reason": "owning_host_endpoint_unavailable",
                     "eligible": refs})
-        try:
-            presence = scoped_api(values, f"/v1/sessions/{session['session_id']}/self-presence", profile,
-                           session_token=profile_session_token(profile), api_call=api)
-        except ClientError:
-            return finish({"status": "service_unavailable", "eligible": refs})
-        if (presence.get("session_id") != session["session_id"] or
-                presence.get("chat_id") != profile["chat_id"] or
-                presence.get("route") != identity):
-            return finish({"status": "service_identity_mismatch", "eligible": refs})
-        if presence.get("state") == "stopped":
-            return finish({"status": "session_stopped", "eligible": refs})
-        if presence.get("state") not in {"active_compliant", "control_pending"}:
-            return finish({"status": "service_session_not_ready", "eligible": refs})
-        if not controls_projected(presence, refs):
-            return finish({"status": "control_projection_pending", "eligible": refs})
+        presence, denial = _fresh_authority(values, identity, profile, session, refs)
+        if denial:
+            return finish(denial)
         previous = state.get("last_attempt") or {}
         reconciled = False
         if previous.get("state") in {"starting", "uncertain", "accepted"}:
@@ -573,24 +583,32 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
             return finish(rate)
         try:
             with host_factory() as host:
-                thread = host.read_thread(state["thread_id"])
-                if not isinstance(thread, dict) or thread.get("id") != state["thread_id"] or thread.get("ephemeral") is not False:
-                    return finish({"status": "host_identity_mismatch", "eligible": refs})
-                status = thread.get("status")
-                host_state = status.get("type") if isinstance(status, dict) else None
-                if host_state == "active":
-                    return finish({"status": "thread_active", "eligible": refs})
-                if host_state != "idle":
-                    return finish({"status": "host_not_idle", "host_state": host_state})
-                try:
-                    host.resume(state["thread_id"])
-                except CodexHostRejected:
-                    return finish({"status": "thread_owned_by_host", "eligible": refs})
+                for observation in range(2):
+                    thread = host.read_thread(state["thread_id"])
+                    if not isinstance(thread, dict) or thread.get("id") != state["thread_id"] or thread.get("ephemeral") is not False:
+                        return finish({"status": "host_identity_mismatch", "eligible": refs})
+                    status = thread.get("status")
+                    host_state = status.get("type") if isinstance(status, dict) else None
+                    if host_state == "active":
+                        return finish({"status": "thread_active", "eligible": refs})
+                    if host_state != "idle":
+                        return finish({"status": "host_not_idle", "host_state": host_state})
+                    if observation == 0:
+                        presence, denial = _fresh_authority(values, identity, profile, session, refs)
+                        if denial:
+                            return finish(denial)
+                        try:
+                            host.resume(state["thread_id"])
+                        except CodexHostRejected:
+                            return finish({"status": "thread_owned_by_host", "eligible": refs})
                 from src.agentbus_lifecycle_client import pickup_wake_refs
                 try:
                     pickup_wake_refs(values, profile, refs, api_call=api)
                 except ClientError as exc:
                     return finish({'status':'lifecycle_wait', 'reason':str(exc), 'eligible':refs})
+                presence, denial = _fresh_authority(values, identity, profile, session, refs)
+                if denial:
+                    return finish(denial)
                 record_intent(state, "eligible", refs, reason="exact_ready_session_and_idle_owner")
                 attempt_id = str(uuid.uuid4())
                 state["wake_epoch"] += 1

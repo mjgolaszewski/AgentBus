@@ -16,13 +16,15 @@ def test_idle_observation_does_not_supply_atomic_admission(setup, monkeypatch):
     wake.bind(values, identity, "thread-one", lambda: host)
     wake.set_enabled(values, identity, True)
     put(path, profile, message(1))
-    original_resume = host.resume
+    original_start = host.start_turn
 
-    def intervening_user_turn(thread_id):
-        original_resume(thread_id)
+    def intervening_user_turn(thread_id, prompt):
+        # Race after the final owner observation. The separate resume-dispatch
+        # regression covers work that the adapter can observe before this gap.
         host.state = "active"
+        return original_start(thread_id, prompt)
 
-    monkeypatch.setattr(host, "resume", intervening_user_turn)
+    monkeypatch.setattr(host, "start_turn", intervening_user_turn)
     result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
     assert host.state == "active" and len(host.prompts) == 1
     assert result["status"] == "turn_completed"

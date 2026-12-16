@@ -290,7 +290,7 @@ def _history_rpc(monkeypatch, turns, entries):
     rpc = CodexAppServer()
     calls = []
 
-    def request(method, params):
+    def request(method, params, **_kwargs):
         calls.append((method, params))
         if method == 'thread/turns/list':
             return {'data': turns, 'nextCursor': None}
@@ -351,7 +351,7 @@ def test_history_recovery_enforces_requested_population_bounds(monkeypatch, over
 def test_history_recovery_follows_empty_continuation_before_settling(monkeypatch):
     rpc = CodexAppServer()
 
-    def request(method, params):
+    def request(method, params, **_kwargs):
         if method == 'thread/turns/list':
             return ({'data': [], 'nextCursor': 'next'} if 'cursor' not in params else
                     {'data': [{'id': 'turn-one', 'status': 'completed'}], 'nextCursor': None})
@@ -365,7 +365,7 @@ def test_history_budget_exhaustion_does_not_claim_complete_recovery(monkeypatch)
     rpc = CodexAppServer()
     calls = []
 
-    def request(method, params):
+    def request(method, params, **_kwargs):
         calls.append((method, params))
         if method == 'thread/turns/list':
             return {'data': [{'id': 'turn-one', 'status': 'completed'}], 'nextCursor': str(len(calls))}

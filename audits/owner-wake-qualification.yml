@@ -398,7 +398,7 @@ p21_addendum:
   - Existing RPC recovery reads bounded original turn/item pages; exact marker location, turn correlation, complete bounded population and one shared deadline need discriminating controls.
   - Existing run_once must recheck exact session and workspace authorization immediately before resume and start; after-resume owner observation can reject already-discharged work, but cannot make check-and-dispatch atomic.
   - Existing bind and status must preserve unresolved accepted attempts and accepted-wake rate history without initializing an observer first or advertising false readiness after candidates disappear.
-  execution_state: Characterizations committed; consuming baseline and correction tests await scheduler allocation. No production correction or final proof claimed yet.
+  execution_state: Immutable pre-correction characterization input retained at commit2c15c84; candidate guards and negative controls authored. Consuming baseline and correction tests await scheduler allocation; no qualified correction or final proof claimed.
   end_turn_and_later_receive_without_inference:
     claim_scope: AgentBus integration through exact installed actual owner, not upstream internal capability.
     native_hosted_root: UNPROVED
