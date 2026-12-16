@@ -386,12 +386,13 @@ def test_empty_start_identity_remains_unknown_acceptance(monkeypatch, turn_id):
 
 
 def test_history_requests_share_one_existing_rpc_deadline(monkeypatch):
+    from types import SimpleNamespace
+
     import src.agentbus_codex_rpc_client as module
 
     rpc = CodexAppServer(timeout=1)
     clock = [0.0]
     sent = {}
-    from types import SimpleNamespace
     monkeypatch.setattr(module, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
     monkeypatch.setattr(rpc, '_send', lambda frame, **_kwargs: sent.update(frame))
 
@@ -456,8 +457,9 @@ def test_matching_history_cannot_hide_malformed_population(monkeypatch, malforme
 
 
 def test_expired_deadline_cannot_consume_buffered_notifications(monkeypatch):
-    import src.agentbus_codex_rpc_client as module
     from types import SimpleNamespace
+
+    import src.agentbus_codex_rpc_client as module
 
     rpc = CodexAppServer()
     rpc.proc = SimpleNamespace(stdout=object())
