@@ -10,13 +10,6 @@
     "characters": 63680,
     "utf8_bytes": 63777
   },
-  "candidate": {
-    "issue": "https://github.com/mjgolaszewski/AgentBus/issues/75",
-    "sha256": "5b42541482733b251d5dab69f86ce508d042a315695a0b4581387ef67271cf69",
-    "publication_status": "written_and_independently_readback_verified",
-    "characters": 59437,
-    "utf8_bytes": 59596
-  },
   "rule": "Original line hashes refer to the verbatim archive. Target IDs locate the consolidated normative contract. Historical evidence relocation never retires a behavioral requirement. Scope satisfaction is limited to named exact-subject P20 proof.",
   "records": [
     {
@@ -750,5 +743,17 @@
         "R121"
       ]
     }
-  ]
+  ],
+  "consolidation_write": {
+    "issue": "https://github.com/mjgolaszewski/AgentBus/issues/75",
+    "sha256": "5b42541482733b251d5dab69f86ce508d042a315695a0b4581387ef67271cf69",
+    "publication_status": "written_and_independently_readback_verified",
+    "characters": 59437,
+    "utf8_bytes": 59596,
+    "hash_scope": "First consolidated body, independently verified2026-12-16; later exact execution/proof dispositions are subsequent issue evidence, not a replacement of this historical hash."
+  },
+  "unchanged_historical_bodies": {
+    "128": "2afc7ddb9651e26ae38b17db4211337fef45b524827a452ed8c32767ecf0071b",
+    "130": "f2d398000e6743b670e111b86064748561737f4d5f7417e6d93ea85255d93c43"
+  }
 }
