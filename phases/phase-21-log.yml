@@ -4,13 +4,13 @@ document:
   id: agentbus-phase-21-log
   version: 1.0.0
   generated_at_utc: '2026-12-16T00:00:00Z'
-  status: active
+  status: completed
   path: phases/phase-21-log.yml
 phase:
   id: P21
   build_block: owner_runtime_recovery_qualification
 summary:
-  outcome: active
+  outcome: completed
   highlights:
   - P21 implements independently testable current-consumer guards while refreshing actual-owner qualification; production
     wake remains blocked.
@@ -18,16 +18,16 @@ summary:
     before consolidation.
 workitems:
 - id: P21-P0-01
-  status: TODO
+  status: DONE
   summary: deliver Preserve and consolidate current qualification authority and source inventory
 - id: P21-P0-02
-  status: TODO
+  status: DONE
   summary: deliver Qualify exact bounded history recovery and fresh session dispatch guards
 - id: P21-P0-03
-  status: TODO
+  status: DONE
   summary: deliver Reconcile topology decisions, installed evidence, skill and canary proposal
 - id: P21-P0-04
-  status: TODO
+  status: DONE
   summary: deliver Authenticate protected integration and hand off release recommendation without publication
 execution_evidence:
   planned_commands:
@@ -37,8 +37,7 @@ execution_evidence:
   - make release-check
   executed_commands: []
   notes:
-  - Pre-edit scope, owners, positive/negative acceptance and forbidden surfaces are recorded in phase plan. No consuming
-    test executed yet.
+  - Authored completion requests canonical verification; it does not claim verified/closed state or final proof. Pre-edit scope and forbidden surfaces remain in the plan.
   - Predecessor P20 phase_closed on exact protected3a9b3fbf9316e9cc640d744d54ee1afcd88638a1/tree2d4f2e7a8ba01e9a8f966dc6092e5fbbdcdfa34d;
     run49026890677/1 original truth artifact16639371566 digest revalidated against provider on2026-12-16. This proof
     is predecessor-only.
@@ -49,6 +48,7 @@ execution_evidence:
   - Issue75 consolidated to59437 characters with67 source records and245 atomic I1-I6 clauses reviewed; exact updated body independently readback-verified. Archive134 remains verbatim. Dated128 comment7785082275 records source/containment and unresolved owner boundaries; historical128/130 bodies untouched.
   - Source-only inspection found blocking stdin write/flush before receive-timeout enforcement; candidate now includes nonblocking deadline-bound writes and an inert full-pipe regression with safeguard-removal control. This is an actual request/recovery consumer, not a new transport or live owner adapter. Execution remains pending.
   - Scheduler GO57421 admitted focused offline units on original fence; release57424 confirmed terminality. Corrected pre-fix source comparison29fail/1pass across30cases; corrected candidate174/174pass, zero skips. Initial three fixture errors retained and not counted as product failures. Test tree c353891dd452c72328f70406a71ef26b480b8547; final canonical proof remains required. audits/owner-wake/focused-results.json records scope and JUnit digests.
+  - P21 source and documentation are authored complete; final canonical graph, all13 new mutations, archive/install and protected integration remain pending. Four additional malformed-population cases strengthen the already-tested bounds and require final execution. Patch recommendation is separate from publication authority.
 closeout_requirements:
   claims:
     workitems_closed:
@@ -86,4 +86,4 @@ known_constraints:
   uses canonical submission.
 - No new release, production activation or live canary is authorized.
 next_work:
-- implement scoped workitems and record execution evidence in this log
+- Complete canonical protected PR/main verification and append exact evidence without releasing or deploying.

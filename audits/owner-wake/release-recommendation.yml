@@ -1,0 +1,31 @@
+document:
+  kind: release_recommendation
+  path: audits/owner-wake/release-recommendation.yml
+  status: recommendation_only_no_publication_authority
+  observed_at_utc: '2026-12-16'
+recommended_classification: patch
+suggested_future_version: 0.15.2
+reason: Correct existing optional adapter recovery, deadline, eligibility and readiness behavior without a new wire protocol, storage schema, public endpoint or supported production owner adapter.
+package_version_in_this_assignment: 0.15.1
+publication: Not authorized; do not create tags, publish assets, move immutable releases or deploy.
+construction:
+  production_modules: 2
+  production_net_physical_lines: 51
+  module_physical_lines:
+    src/agentbus_codex_rpc_client.py: 312
+    src/agentbus_codex_wake_client.py: 788
+  new_periodic_network_work: 0
+  candidate_effects: Two additional exact-session observations and one post-resume host read occur only when considering a launch; no new standby worker or polling schedule.
+  lookup_bound: At most3 turn pages,8 turns per page,2 item pages per turn,8 items per page under one existing ten-second RPC deadline including outbound backpressure.
+  native_adapter: Not implemented; supported actual-owner ingress and atomic eligibility remain dependencies.
+compatibility:
+- Protocol2 messages, CLI/HTTP entrypoints, original attempt identities, binding schema and ACK boundaries remain unchanged.
+- Stricter history refuses partial/ambiguous/malformed populations even beside an apparent match. Long histories may require explicit owner recovery; capped lookup never authorizes a retry.
+- Explicit rebind preserves accepted-wake rate history and refuses unresolved accepted work before host observation.
+- Existing POSIX select/fcntl runtime requirement remains; no Windows/macOS transport claim.
+readiness:
+  focused:174 cases passed on the recorded development tree; four additional malformed-population controls require final graph execution.
+  canonical: Pending scheduler admission and exact-subject protected PR/main proof; authored completion is not closure.
+  installation: Final archive and isolated installation/skill checks required through the existing canonical producer.
+  live_owner: Unqualified; separate bounded disposable-owner authorization and all issue75 admission gates required.
+  idle_inference: Authoritative actual-owner usage telemetry unavailable; no zero-inference claim.
