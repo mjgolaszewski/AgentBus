@@ -73,12 +73,22 @@ class CodexAppServer:
                 self.proc.wait(timeout=2)
         self.proc = None
 
-    def _send(self, message: dict[str, Any]) -> None:
+    def _send(self, message: dict[str, Any], *, deadline: float | None = None) -> None:
         if self.proc is None or self.proc.stdin is None:
             raise CodexHostError("Codex host connection is closed")
+        deadline = deadline if deadline is not None else time.monotonic() + self.timeout
+        payload = memoryview(json.dumps(message, separators=(",", ":")).encode() + b"\n")
         try:
-            self.proc.stdin.write(json.dumps(message, separators=(",", ":")).encode() + b"\n")
-            self.proc.stdin.flush()
+            descriptor = self.proc.stdin.fileno()
+            os.set_blocking(descriptor, False)
+            while payload:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or not select.select([], [descriptor], [], remaining)[1]:
+                    raise CodexHostError("Codex host request timed out during send")
+                try:
+                    payload = payload[os.write(descriptor, payload):]
+                except BlockingIOError:
+                    continue
         except (OSError, BrokenPipeError):
             raise CodexHostError("Codex host connection closed during request") from None
 
@@ -115,7 +125,7 @@ class CodexAppServer:
             raise CodexHostError("Codex host recovery deadline exhausted")
         request_id = self.next_id
         self.next_id += 1
-        self._send({"method": method, "id": request_id, "params": params})
+        self._send({"method": method, "id": request_id, "params": params}, deadline=deadline)
         while True:
             frame = self._receive(deadline)
             if frame.get("id") == request_id and "method" not in frame:

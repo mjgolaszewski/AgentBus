@@ -47,6 +47,7 @@ execution_evidence:
   - Research-only snapshots inspect source/tests and supported metadata, not private conversations or live model/provider
     endpoints. Inference usage and actual owning-host binding remain unproved.
   - Issue75 consolidated to59437 characters with67 source records and245 atomic I1-I6 clauses reviewed; exact updated body independently readback-verified. Archive134 remains verbatim. Dated128 comment7785082275 records source/containment and unresolved owner boundaries; historical128/130 bodies untouched.
+  - Source-only inspection found blocking stdin write/flush before receive-timeout enforcement; candidate now includes nonblocking deadline-bound writes and an inert full-pipe regression with safeguard-removal control. This is an actual request/recovery consumer, not a new transport or live owner adapter. Execution remains pending.
 closeout_requirements:
   claims:
     workitems_closed:

@@ -393,7 +393,7 @@ def test_history_requests_share_one_existing_rpc_deadline(monkeypatch):
     sent = {}
     from types import SimpleNamespace
     monkeypatch.setattr(module, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
-    monkeypatch.setattr(rpc, '_send', lambda frame: sent.update(frame))
+    monkeypatch.setattr(rpc, '_send', lambda frame, **_kwargs: sent.update(frame))
 
     def receive(deadline):
         if clock[0] + 0.6 > deadline:
@@ -408,3 +408,38 @@ def test_history_requests_share_one_existing_rpc_deadline(monkeypatch):
     with pytest.raises(CodexHostError):
         rpc.find_attempt('thread-one', 'attempt-one')
     assert clock[0] <= 1
+
+
+def test_request_deadline_includes_blocked_outbound_pipe():
+    """A host that stops reading cannot strand recovery before receive starts."""
+    import os
+    import threading
+    from types import SimpleNamespace
+
+    read_fd, write_fd = os.pipe()
+    writer = os.fdopen(write_fd, 'wb', buffering=0)
+    rpc = CodexAppServer(timeout=0.05)
+    rpc.proc = SimpleNamespace(stdin=writer)
+    outcomes = []
+
+    def submit():
+        try:
+            rpc.request('thread/items/list', {'fixture': 'x' * 262144})
+        except Exception as exc:
+            outcomes.append(exc)
+
+    worker = threading.Thread(target=submit, daemon=True)
+    try:
+        worker.start()
+        worker.join(timeout=1)
+        assert not worker.is_alive(), 'outbound send exceeded the existing RPC budget'
+        assert len(outcomes) == 1 and isinstance(outcomes[0], CodexHostError)
+        assert 'send' in str(outcomes[0]) and 'timed out' in str(outcomes[0])
+    finally:
+        # Closing the unused read endpoint also releases a deliberately broken
+        # blocking-write mutation; no helper process or leaked thread survives.
+        os.close(read_fd)
+        worker.join(timeout=1)
+        writer.close()
+        rpc.proc = None
+    assert not worker.is_alive()
