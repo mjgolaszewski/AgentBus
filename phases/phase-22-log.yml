@@ -33,6 +33,7 @@ execution_evidence:
   - Focused pytest on poll client, projection recovery, presentation, launcher, Slack commands, participation contract and architecture. 232 passed, one failed in 30.54s. The independent launcher inventory omitted station. Added the expected operation and reran that node successfully in 0.23s.
   - Simulated one-minute fallback verified at most 12 foreground idle scans against 240 at the previous 250ms interval. Compact ready fixture under one quarter of the full JSON bytes. No model token telemetry or live wake qualification inferred.
   - Final focused poll and projection recovery run after alarm review passed 47 cases in 1.04s, with no skips.
+  - At 18310757c3a6e45b7971bb2b758017b1979e99d9, poll projection recovery plus the dashboard report case passed 10 tests in 1.12s. The crash fixture repeats the same cursor after output and before retirement with unchanged ACK.
   notes:
   - Operator expanded acceptance during submission of 3f04030. Preserve its local submission and PR136 as historical for subsequent revisions. Issue75 owns native eligibility, Issue108 overlaps receipt recovery and Issue128 records research only.
   - The station matrix separates output from actual consumption. Scope includes independent negatives for counters and interruption between output and local retirement. Full owner telemetry and supported live admission remain missing.
