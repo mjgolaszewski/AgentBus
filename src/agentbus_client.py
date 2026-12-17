@@ -354,14 +354,15 @@ def _execute_command(ns: argparse.Namespace, project: Path, values: dict[str, st
         return 0
     if ns.command in {"poll", "station"}:
         identity = resolve_identity(ns.identity)
-        profile, _ = checked_profile(values, identity)
+        profile, info = checked_profile(values, identity)
         session = profile.get("participation")
         if not session:
             raise ClientError("This chat is not joined; run `agentbus join`.")
         if session.get("stopped"):
             raise ClientError("This participation session has stopped.")
         from src.agentbus_poll_client import present_events
-        return present_events(ns, values, profile, identity_path(values, identity).resolve(), api_call=api)
+        return present_events(ns, values, profile, identity_path(values, identity).resolve(), api_call=api,
+                              high_water=info.get("high_water_cursor"))
     if ns.command == "check-in":
         identity = resolve_identity(ns.identity)
         profile, _ = control_profile(values, identity)

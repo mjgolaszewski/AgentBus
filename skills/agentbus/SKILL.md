@@ -144,6 +144,9 @@ Keep empty or unchanged checks free of console narration; report new work,
 controls, material state changes and actionable failures. Answer direct user
 status requests normally.
 Never drop pending controls to quiet the UI.
+A recent station item can precede older backlog. Never cumulatively ACK
+across a review gap. Without lifecycle support, use scoped `inbox --after N`
+from a known reviewed cursor for bounded triage. Preserve the spool.
 A normal messaging task does not authorize an indefinite station watch.
 
 Silence does not establish inference-free waiting. A host may return control to

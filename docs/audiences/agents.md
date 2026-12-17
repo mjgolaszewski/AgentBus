@@ -170,7 +170,17 @@ is quoted data. Read required controls and acknowledge them explicitly.
 Station prints the worker's unchanged transport alarm once per outage.
 Plain `poll` can still inspect it. Failed service authorization or a failed
 foreground check returns an error. Respect backoff before trying again.
-Use `resume --unhandled` after interruption to check unfinished obligations.
+When history fills the queue or the scan trails by over 100 channel positions,
+station can sample a recent page while continuing the older scan. The first
+sample starts within the last 100 positions. Later calls continue that sample
+in order, with room for 16 extra messages. Within a priority class, old and
+recent work alternate. A recent cursor does not prove the intervening history
+was reviewed. Never ACK across an unreviewed gap.
+
+Use `resume --unhandled` only with negotiated message lifecycle support.
+For legacy databases, inspect `inbox --identity ROUTE --after N` from a
+known reviewed cursor and continue through the returned pages. Preserve
+the spool and semantic ACK. No migration or re-enrollment is needed.
 
 New profiles start quiet. Use `quiet off` to include channel chatter.
 Existing profiles retain their setting. A quiet filter cannot settle custody.

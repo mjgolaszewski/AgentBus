@@ -1,0 +1,42 @@
+document:
+  kind: execution_phase_plan
+  name: Phase 23 Plan
+  id: agentbus-phase-23-plan
+  version: 1.0.0
+  generated_at_utc: '2026-12-17T00:00:00Z'
+  status: completed
+  path: plans/phase-23-plan.yml
+phase:
+  id: P23
+  build_block: station_backlog
+  planner: codex
+  date: '2026-12-17'
+  scope_source:
+  - AGENTS.yml
+  - plans/product-spec.yml
+  - plans/build-plan.yml
+  - plans/phase-ledger.yml
+  - MEMORY.yml
+delivery_contract:
+  tightly_scoped_deliverables:
+  - Preserve historical scan and explicit ACK while projecting recent scoped messages
+  - Verify control precedence, bounded overlap and legacy recovery
+  parallelizable_workstreams:
+  - id: P23-WS1
+    name: single_executor
+  hard_dependencies:
+  - P22
+  docker_first_local_runtime: repo_native_validation_and_governance_commands
+  completeness_standard: full_completeness_for_declared_scope
+scope_lock:
+- order: 1
+  statement: keep the phase narrowly scoped to declared deliverables and update canonical governed artifacts in
+    the same change
+- order: 2
+  statement: Issue 108. Reuse client projection and authenticated inbox, participation v2 and existing session worker.
+    No migration, semantic acknowledgement, new background request or host wake.
+verification_plan:
+- make governance-validate
+- make test
+- make contract-test
+- make release-check
