@@ -128,7 +128,7 @@ def _routine_message(event: dict, identity: str) -> bool:
     )
 
 
-def peek_event(profile_path: Path, profile: dict, *, quiet: bool = False) -> dict | None:
+def peek_event(profile_path: Path, profile: dict, *, quiet: bool = False, station: bool = False) -> dict | None:
     def priority(event: dict) -> int:
         if event["kind"] == "CONTROL":
             control = event.get('control')
@@ -160,7 +160,12 @@ def peek_event(profile_path: Path, profile: dict, *, quiet: bool = False) -> dic
             priority(event),
             event["message"]["cursor"] if event["kind"] == "MESSAGE" else event["id"],
         ))
-        return events[0] if events else None
+        for event in events:
+            if (station and event["kind"] == "ATTENTION_REQUIRED" and event["id"] == "transport"
+                    and state.get("transport_shown") == event):
+                continue
+            return event
+        return None
 
     return change_spool(profile_path, profile, pick)
 
@@ -193,6 +198,8 @@ def reconcile_announcement_snapshot(profile_path: Path, profile: dict, response:
 
 def retire_event(profile_path: Path, profile: dict, kind: str, event_id: str, *, presented_bytes=0) -> None:
     def retire(state: dict) -> None:
+        if (kind, event_id) == ("ATTENTION_REQUIRED", "transport"):
+            state.pop("transport_shown", None)
         if presented_bytes:
             state["message_count"] = min(2**53 - 1, state.get("message_count", 0) + 1)
             state["output_bytes"] = min(2**53 - 1, state.get("output_bytes", 0) + presented_bytes)
@@ -333,7 +340,7 @@ def present_events(ns, values, profile, path, *, api_call):
                 if last_ensure is None or time.monotonic() - last_ensure >= 5:
                     ensure_worker(path, values)
                     last_ensure = time.monotonic()
-                event = peek_event(path, profile, quiet=bool(profile.get("quiet_mode", False)))
+                event = peek_event(path, profile, quiet=bool(profile.get("quiet_mode", False)), station=station)
                 if event is None:
                     if count or ns.check:
                         return 0
@@ -346,10 +353,6 @@ def present_events(ns, values, profile, path, *, api_call):
                     waited = False
                     continue
                 profile = watcher.current_profile(profile)
-                if count and event["kind"] != "MESSAGE":
-                    # Required events are never deferred behind another batch.
-                    print(render_event(event, json_mode=False, budget_bytes=None), flush=True)
-                    return 0
                 if reconcile_message_event(values, path, profile, event, api_call=api_call):
                     continue
                 budget = profile["participation"]["policy_values"].get("presentation_budget_bytes")
@@ -360,10 +363,15 @@ def present_events(ns, values, profile, path, *, api_call):
                     complete = ns.json or budget is None or rendered == render_event(
                         event, json_mode=False, budget_bytes=None)
                 length = len(rendered.encode()) + 1
-                if count and size + length > 4096:
+                if count and event["kind"] == "MESSAGE" and size + length > 4096:
                     return 0
                 print(rendered, flush=True)
                 if event["kind"] != "MESSAGE":
+                    if station and event["kind"] == "ATTENTION_REQUIRED" and event["id"] == "transport":
+                        def remember(state):
+                            if event in state["events"]:
+                                state["transport_shown"] = event
+                        change_spool(path, profile, remember)
                     return 0
                 if complete:
                     profile = record_observed_cursor(values, profile, event["message"]["cursor"])

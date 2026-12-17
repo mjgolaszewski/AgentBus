@@ -32,7 +32,9 @@ execution_evidence:
   executed_commands:
   - Focused pytest on poll client, projection recovery, presentation, launcher, Slack commands, participation contract and architecture. 232 passed, one failed in 30.54s. The independent launcher inventory omitted station. Added the expected operation and reran that node successfully in 0.23s.
   - Simulated one-minute fallback verified at most 12 foreground idle scans against 240 at the previous 250ms interval. Compact ready fixture under one quarter of the full JSON bytes. No model token telemetry or live wake qualification inferred.
+  - Final focused poll and projection recovery run after alarm review passed 47 cases in 1.04s, with no skips.
   notes:
+  - Official reconcile first rejected the 96.9 KiB gate registry. Reused its existing test oracle alias, verified parsed equivalence, and observed convergence. Review added station-only transport episode suppression with durable alarm preservation and an independent recurrence control.
   - Protected predecessor b99f51357b360173775564249879cd48ca358f07 closed P21 on provider run 49915548067. No prior
     evidence transferred.
   - Existing blocking poll checks the spool every 250ms. CLI check verifies scope and controls over HTTP. Skill

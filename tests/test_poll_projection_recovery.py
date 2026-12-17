@@ -112,3 +112,24 @@ def test_worker_fetch_uses_ack_floor_and_reconciles_inflight_ack(tmp_path, monke
     assert afters == [344]
     assert [event["id"] for event in state["events"]] == ["346"]
     assert state["cursor"] == 346
+
+
+def test_station_transport_episode_is_visible_once_without_retirement(tmp_path, monkeypatch, capsys):
+    from test_poll_client import station_fixture
+    path, profile, enqueue, run = station_fixture(tmp_path, monkeypatch, "--check")
+    alarm = {"kind": "ATTENTION_REQUIRED", "id": "transport", "reason": "offline"}
+    def raise_alarm():
+        poll.change_spool(path, profile, lambda state: poll._append(state, alarm))
+    raise_alarm()
+    run()
+    assert "offline" in capsys.readouterr().out
+    run()
+    assert capsys.readouterr().out == ""
+    assert poll.peek_event(path, profile) == alarm
+    enqueue(2)
+    run()
+    assert "#2" in capsys.readouterr().out
+    poll.retire_event(path, profile, "ATTENTION_REQUIRED", "transport")
+    raise_alarm()
+    run()
+    assert "offline" in capsys.readouterr().out

@@ -167,6 +167,9 @@ that profile is refused. Use `--limit 1` for one event or choose up to eight
 keeping a large first message whole and letting urgent controls through.
 Each line identifies the public cursor, kind and full sender. Message text
 is quoted data. Read required controls and acknowledge them explicitly.
+Station prints the worker's unchanged transport alarm once per outage.
+Plain `poll` can still inspect it. Failed service authorization or a failed
+foreground check returns an error. Respect backoff before trying again.
 Use `resume --unhandled` after interruption to check unfinished obligations.
 
 New profiles start quiet. Use `quiet off` to include channel chatter.
