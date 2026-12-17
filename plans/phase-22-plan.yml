@@ -47,6 +47,8 @@ scope_lock:
     new daemon or new periodic network operation. Owner qualification remains open in #75.'
 - order: 6
   statement: Apply Issue75 N8 to station output and private counters. Verify persistence, delivery, exact ownership, host resumption and consumption separately. Keep idle-only, active protection, duplicate prevention and recovery as independent qualification gates.
+- order: 7
+  statement: Prepare stable 0.16.0 with the P21 and P22 changes. Publish only the qualified main archive after verifying the versioned subject, then coordinate upgrades with custodians. Keep live owner qualification separate.
 verification_plan:
 - make governance-validate
 - make test
