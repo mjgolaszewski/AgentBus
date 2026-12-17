@@ -9,7 +9,7 @@ class WorkerObservations:
     """No durable authority: a completed cycle does not prove message delivery."""
     def __init__(self):
         self._lock = threading.Lock()
-        self._poll_reports = {}
+        self._poll_reports: dict[str, tuple[float, tuple[int, ...]]] = {}
         self._rows: dict[str, dict] = {name: {'state': 'not_started', 'last_attempt_at': None,
                             'last_completed_at': None, 'last_error_at': None, 'error': None}
                       for name in ('task', 'delivery', 'federation')}

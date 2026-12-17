@@ -731,7 +731,7 @@ def test_station_rejects_duplicate_consumer(tmp_path, monkeypatch):
 
 
 def test_station_compact_metadata_budget(tmp_path, monkeypatch):
-    from src.agentbus_presentation_client import station_text, render_event
+    from src.agentbus_presentation_client import render_event, station_text
     _, _, enqueue, _ = station_fixture(tmp_path, monkeypatch)
     event = enqueue(57, "ready")
     compact, full = station_text(event, 1)
