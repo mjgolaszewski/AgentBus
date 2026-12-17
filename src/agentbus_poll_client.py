@@ -191,8 +191,11 @@ def reconcile_announcement_snapshot(profile_path: Path, profile: dict, response:
     change_spool(profile_path, profile, reconcile)
 
 
-def retire_event(profile_path: Path, profile: dict, kind: str, event_id: str) -> None:
+def retire_event(profile_path: Path, profile: dict, kind: str, event_id: str, *, presented_bytes=0) -> None:
     def retire(state: dict) -> None:
+        if presented_bytes:
+            state["message_count"] = min(2**53 - 1, state.get("message_count", 0) + 1)
+            state["output_bytes"] = min(2**53 - 1, state.get("output_bytes", 0) + presented_bytes)
         state["events"] = [event for event in state["events"]
                            if (event["kind"], event["id"]) != (kind, event_id)]
 
@@ -231,6 +234,144 @@ def _append(state: dict, event: dict) -> None:
     if not any((item["kind"], item["id"]) == (event["kind"], event["id"])
                for item in state["events"]):
         state["events"].append(event)
+
+
+class ProjectionWait:
+    """Watch atomic profile/spool replacements. Always rescan within five seconds."""
+
+    def __init__(self, path):
+        self.path = path
+        self.fd = -1
+
+    def __enter__(self):
+        if sys.platform == "linux":
+            try:
+                import ctypes
+                libc = ctypes.CDLL(None)
+                self.fd = libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
+                if self.fd >= 0:
+                    # MOVED_TO, DELETE, CLOSE_WRITE. Watch the directory since atomic_json replaces inodes.
+                    if libc.inotify_add_watch(self.fd, os.fsencode(self.path.parent), 0x288) < 0:
+                        self.close()
+            except (ImportError, AttributeError, OSError):
+                self.close()
+        return self
+
+    def current_profile(self, previous):
+        from src.agentbus_transport_client import profile_session_token
+        if self.path.is_symlink():
+            raise ClientError("Refusing symlinked polling profile.")
+        try:
+            current = json.loads(self.path.read_text())
+        except (OSError, ValueError):
+            raise ClientError("Polling profile unavailable; reload the joined identity.") from None
+        if (scope(current) != scope(previous) or current["identity"] != previous["identity"]
+                or profile_session_token(current) != profile_session_token(previous)
+                or current["participation"].get("stopped")):
+            raise ClientError("Polling session changed or stopped; check participation before continuing.")
+        return current
+
+    def close(self):
+        if self.fd >= 0:
+            os.close(self.fd)
+            self.fd = -1
+
+    def __exit__(self, *_):
+        self.close()
+
+    def wait(self, seconds=5.0):
+        import select
+        import struct
+        end = time.monotonic() + seconds
+        names = {os.fsencode(self.path.name), os.fsencode(spool_path(self.path).name)}
+        while self.fd >= 0 and time.monotonic() < end:
+            try:
+                poller = select.poll()
+                poller.register(self.fd, select.POLLIN)
+                if not poller.poll(math.ceil(max(0, end - time.monotonic()) * 1000)):
+                    return
+                data = os.read(self.fd, 65536)
+                if not data:
+                    self.close()
+                    break
+                offset = 0
+                while offset < len(data):
+                    _, mask, _, length = struct.unpack_from("iIII", data, offset)
+                    offset += 16
+                    name = data[offset:offset + length].rstrip(b"\0")
+                    offset += length
+                    if mask & 0xC000:  # queue overflow or invalidated watch
+                        self.close()
+                        return
+                    if name in names:
+                        return
+            except OSError:
+                self.close()
+        time.sleep(max(0, end - time.monotonic()))
+
+
+def present_events(ns, values, profile, path, *, api_call):
+    from src.agentbus_client import record_observed_cursor
+    from src.agentbus_presentation_client import render_event, station_text
+
+    lock_path = path.with_name(path.name + ".consumer.lock")
+    if lock_path.is_symlink():
+        raise ClientError("Refusing symlinked presentation lock.")
+    with lock_path.open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ClientError("A poll consumer is already waiting for this profile. Reuse that consumer.") from None
+        station = ns.command == "station"
+        count = 0
+        size = 0
+        foreground_check_in(values, path, profile, api_call=api_call)
+        last_ensure = None
+        waited = False
+        with ProjectionWait(path) as watcher:
+            while True:
+                if last_ensure is None or time.monotonic() - last_ensure >= 5:
+                    ensure_worker(path, values)
+                    last_ensure = time.monotonic()
+                event = peek_event(path, profile, quiet=bool(profile.get("quiet_mode", False)))
+                if event is None:
+                    if count or ns.check:
+                        return 0
+                    watcher.wait()
+                    waited = True
+                    profile = watcher.current_profile(profile)
+                    continue
+                if waited and event["kind"] == "MESSAGE":
+                    foreground_check_in(values, path, profile, api_call=api_call)
+                    waited = False
+                    continue
+                profile = watcher.current_profile(profile)
+                if count and event["kind"] != "MESSAGE":
+                    # Required events are never deferred behind another batch.
+                    print(render_event(event, json_mode=False, budget_bytes=None), flush=True)
+                    return 0
+                if reconcile_message_event(values, path, profile, event, api_call=api_call):
+                    continue
+                budget = profile["participation"]["policy_values"].get("presentation_budget_bytes")
+                if station:
+                    rendered, complete = station_text(event, budget)
+                else:
+                    rendered = render_event(event, json_mode=ns.json, budget_bytes=budget)
+                    complete = ns.json or budget is None or rendered == render_event(
+                        event, json_mode=False, budget_bytes=None)
+                length = len(rendered.encode()) + 1
+                if count and size + length > 4096:
+                    return 0
+                print(rendered, flush=True)
+                if event["kind"] != "MESSAGE":
+                    return 0
+                if complete:
+                    profile = record_observed_cursor(values, profile, event["message"]["cursor"])
+                retire_event(path, profile, "MESSAGE", event["id"], presented_bytes=length)
+                count += 1
+                size += length
+                if not station or count >= ns.limit or size >= 4096:
+                    return 0
 
 
 def _worker_lock(profile_path: Path) -> Path:
@@ -287,6 +428,7 @@ def _worker(profile_path: Path, values: dict[str, str]) -> None:
     next_control = 0.0
     next_inbox = 0.0
     failures = 0
+    checks = empty = suppressed = duplicates = 0
     while True:
         profile = json.loads(profile_path.read_text())
         session = profile.get("participation")
@@ -308,9 +450,12 @@ def _worker(profile_path: Path, values: dict[str, str]) -> None:
                                            interval or float(policy["initial_interval_seconds"])))
                 observed_controls = {event["id"] for event in read_spool_events(profile_path, profile=profile)
                                      if event.get("kind") == "CONTROL"}
+                presented, output = change_spool(profile_path, profile, lambda state: (
+                    state.get("message_count", 0), state.get("output_bytes", 0)))
+                counters = (checks, empty, suppressed, duplicates, presented, output)
                 response = scoped_api(values, f"/v1/sessions/{session['session_id']}/check-in", profile,
                                {"current_backoff_seconds": reported_backoff},
-                               timeout_seconds=request_timeout, api_call=api)
+                               timeout_seconds=request_timeout, api_call=api, poll_counts=counters)
                 service_healthy = True
                 project_check_in(profile_path, profile, response, observed_controls)
                 if "controls" not in response:
@@ -342,6 +487,7 @@ def _worker(profile_path: Path, values: dict[str, str]) -> None:
                     }), profile, timeout_seconds=request_timeout, api_call=api)
                     service_healthy = True
                     def record_messages(state: dict) -> int:
+                        nonlocal suppressed, duplicates
                         relevant = 0
                         ack_floor = _ack_cursor(profile_path, profile)
                         for message in page["messages"]:
@@ -354,11 +500,19 @@ def _worker(profile_path: Path, values: dict[str, str]) -> None:
                             event = {"kind": "MESSAGE", "id": str(message["cursor"]),
                                      "message": message}
                             if not profile.get("quiet_mode", False) or not _routine_message(event, profile["identity"]):
+                                before = len(state["events"])
                                 _append(state, event)
-                                relevant += 1
+                                if len(state["events"]) == before:
+                                    duplicates += 1
+                                else:
+                                    relevant += 1
+                            else:
+                                suppressed += 1
                         state["cursor"] = max(int(state["cursor"]), int(page["next_cursor"]))
                         return relevant
                     relevant = change_spool(profile_path, profile, record_messages)
+                    checks += 1
+                    empty += int(not page["messages"])
                     if relevant:
                         interval = float(policy["initial_interval_seconds"])
                     else:

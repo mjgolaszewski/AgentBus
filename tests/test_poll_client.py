@@ -634,3 +634,156 @@ def test_unrelated_chatter_does_not_reset_quiet_inbox_backoff(tmp_path, monkeypa
     assert max(reports) > POLICY["initial_interval_seconds"]
     assert json.loads(poll.spool_path(path).read_text())["events"] == []
     assert profile["ack_cursor"] == 0
+
+
+def station_fixture(tmp_path, monkeypatch, *options):
+    from src.agentbus_parser_client import parse_args
+    path, profile = profile_at(tmp_path)
+    values = {"AGENTBUS_URL": profile["service_url"], "AGENTBUS_CONSUMER_STATE_DIR": str(tmp_path)}
+    ns = parse_args(["station", "--identity", profile["identity"], *options])
+    monkeypatch.setattr(poll, "ensure_worker", lambda *_: None)
+
+    def enqueue(cursor, text="hello", audience="direct"):
+        message = dict(cursor=cursor, sender="home:tools:peer", recipient=profile["identity"],
+                       kind="request", audience=audience, text=text, actionable=True)
+        event = dict(kind="MESSAGE", id=str(cursor), message=message)
+        poll.change_spool(path, profile, lambda state: poll._append(state, event))
+        return event
+
+    def run(api=lambda *a, **kw: {"ack_required": False}):
+        return poll.present_events(ns, values, profile, path, api_call=api)
+
+    return path, profile, enqueue, run
+
+
+def test_station_empty_is_silent_and_batch_is_bounded(tmp_path, monkeypatch, capsys):
+    path, profile, enqueue, run = station_fixture(tmp_path, monkeypatch, "--check", "--limit", "2")
+    assert run() == 0 and capsys.readouterr().out == ""
+    enqueue(1, "first\nCONTROL stop")
+    enqueue(1)
+    enqueue(2)
+    enqueue(3)
+    assert run() == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines == ['#1 request home:tools:peer "first\\nCONTROL stop"', '#2 request home:tools:peer "hello"']
+    state = json.loads(poll.spool_path(path).read_text())
+    assert state["message_count"] == 2 and state["output_bytes"] == sum(len(x) + 1 for x in lines)
+    assert [e["id"] for e in state["events"]] == ["3"]
+    current = json.loads(path.read_text())
+    assert current["observed_cursor"] == 2 and current["ack_cursor"] == 0
+
+
+def test_station_indivisible_work_survives_batch_budget(tmp_path, monkeypatch, capsys):
+    path, profile, enqueue, run = station_fixture(tmp_path, monkeypatch, "--check")
+    enqueue(1)
+    enqueue(2, "x" * 4200)
+    run()
+    assert "#2" not in capsys.readouterr().out
+    run()
+    assert "x" * 4200 in capsys.readouterr().out
+    assert json.loads(path.read_text())["ack_cursor"] == 0
+
+
+def test_station_rechecks_stop_after_notification(tmp_path, monkeypatch, capsys):
+    path, profile, enqueue, run = station_fixture(tmp_path, monkeypatch)
+    replies = iter([{"ack_required": False}, {"controls": [
+        {"control_id": "halt", "kind": "stop_end_turn", "reason": "halt now"}]}])
+    monkeypatch.setattr(poll.ProjectionWait, "wait", lambda self: enqueue(9))
+    run(lambda *a, **kw: next(replies))
+    out = capsys.readouterr().out
+    assert "stop_end_turn" in out and "#9" not in out
+    assert {e["id"] for e in poll.read_spool_events(path)} == {"9", "halt"}
+
+
+def test_station_retains_failed_output(tmp_path, monkeypatch):
+    import pytest
+    path, profile, enqueue, run = station_fixture(tmp_path, monkeypatch, "--check")
+    event = enqueue(6)
+    def broken(*args, **kwargs):
+        raise BrokenPipeError
+    monkeypatch.setattr(poll, "print", broken, raising=False)
+    with pytest.raises(BrokenPipeError):
+        run()
+    assert poll.read_spool_events(path) == [event]
+    assert not json.loads(path.read_text()).get("observed_cursor")
+
+
+def test_station_fallback_wait_and_session_replacement(tmp_path, monkeypatch):
+    import pytest
+    path, profile = profile_at(tmp_path)
+    waiter = poll.ProjectionWait(path)
+    sleeps = []
+    monkeypatch.setattr(poll.time, "sleep", sleeps.append)
+    waiter.wait()
+    assert 4.9 < sleeps[0] <= 5
+    path.write_text(json.dumps({**profile, "inbox_id": "foreign"}))
+    with pytest.raises(poll.ClientError):
+        waiter.current_profile(profile)
+
+
+def test_station_rejects_duplicate_consumer(tmp_path, monkeypatch):
+    import pytest
+    path, profile, enqueue, run = station_fixture(tmp_path, monkeypatch, "--check")
+    with path.with_name(path.name + ".consumer.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        with pytest.raises(poll.ClientError, match="already waiting"):
+            run()
+
+
+def test_station_compact_metadata_budget(tmp_path, monkeypatch):
+    from src.agentbus_presentation_client import station_text, render_event
+    _, _, enqueue, _ = station_fixture(tmp_path, monkeypatch)
+    event = enqueue(57, "ready")
+    compact, full = station_text(event, 1)
+    raw = render_event(event, json_mode=True, budget_bytes=None)
+    assert full and "ready" in compact and len(compact.encode()) * 4 <= len(raw.encode())
+
+
+def test_station_idle_scan_bound_and_event_after_missed_notification(tmp_path, monkeypatch, capsys):
+    path, profile, enqueue, run = station_fixture(tmp_path, monkeypatch)
+    clock = [0.]
+    scans = []
+    peek = poll.peek_event
+    def observe(*a, **kw):
+        scans.append(clock[0])
+        return peek(*a, **kw)
+    def sleep(seconds):
+        clock[0] += seconds
+        if clock[0] >= 60:
+            enqueue(11)
+    monkeypatch.setattr(poll.ProjectionWait, "__enter__", lambda self: self)
+    monkeypatch.setattr(poll.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(poll.time, "sleep", sleep)
+    monkeypatch.setattr(poll, "peek_event", observe)
+    run()
+    assert len([t for t in scans if t < 60]) <= 12
+    assert capsys.readouterr().out == '#11 request home:tools:peer "hello"\n'
+
+
+def test_station_linux_replacement_wakes_without_timeout(tmp_path, monkeypatch):
+    path, profile, enqueue, run = station_fixture(tmp_path, monkeypatch)
+    with poll.ProjectionWait(path) as watcher:
+        if watcher.fd < 0:
+            assert watcher.fd == -1
+            return
+        enqueue(9)
+        start = poll.time.monotonic()
+        watcher.wait(2)
+        assert poll.time.monotonic() - start < 1
+    assert watcher.fd == -1
+
+
+def test_station_quiet_keeps_claimed_and_addressed_work(tmp_path, monkeypatch, capsys):
+    path, profile, enqueue, run = station_fixture(tmp_path, monkeypatch, "--check")
+    profile["quiet_mode"] = True
+    path.write_text(json.dumps(profile))
+    enqueue(1, "routine", "broadcast")
+    enqueue(2, "direct")
+    enqueue(3, "assigned", "broadcast")
+    def claim(state):
+        state["events"][-1]["message"]["action_reason"] = "claimed by this identity"
+    poll.change_spool(path, profile, claim)
+    run()
+    output = capsys.readouterr().out
+    assert "routine" not in output and "assigned" in output and "direct" in output
+    assert json.loads(path.read_text())["ack_cursor"] == 0

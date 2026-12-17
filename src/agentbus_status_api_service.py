@@ -147,7 +147,10 @@ def service_dashboard(settings, store, *, socket=None, bridge=None, version=None
 def operator_dashboard(app):
     delivery = getattr(app.state, 'delivery', None)
     observations = getattr(delivery, 'observations', None)
-    return service_dashboard(app.state.settings, app.state.store, socket=app.state.socket,
+    dashboard = service_dashboard(app.state.settings, app.state.store, socket=app.state.socket,
                              bridge=app.state.federation_bridge, version=app.version,
                              started_at=getattr(app.state,'runtime_started',None),
                              workers=observations.snapshot() if observations is not None else None)
+    if observations is not None:
+        dashboard["polling"] = observations.poll_summary()
+    return dashboard

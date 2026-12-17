@@ -22,7 +22,16 @@ def workers_text(snapshot):
                 lines.append(f"Last attempt: `{_timestamp(row['last_attempt_at'])}`; completed cycle: `{_timestamp(row['last_completed_at'])}`")
             if row['error']:
                 lines.append(f"Warning: `{row['error']}` at `{_timestamp(row['last_error_at'])}`")
-    lines.extend(['Workspace poll workers: not observed', 'Host wake supervisor: not observed',
+    polling = snapshot.get("polling")
+    if polling:
+        lines.extend(["", "*Polling · client reports within 3 min*",
+                      f"Sessions `{polling['sessions']}` · checks `{polling['checks']}` · empty `{polling['empty']}`",
+                      f"Quiet filtered `{polling['suppressed']}` · duplicates `{polling['duplicates']}`",
+                      f"Messages shown `{polling['messages']}` · output bytes `{polling['bytes']}`",
+                      "Worker and local spool totals reset independently. Model tokens unknown.", ""])
+    else:
+        lines.append('Workspace poll workers: not observed')
+    lines.extend(['Host wake supervisor: not observed',
                   'Process-local observations reset on restart. A completed cycle is not proof of delivery or execution.'])
     return '\n'.join(lines)
 

@@ -148,7 +148,7 @@ def api(values: dict[str, str], path: str, payload: dict | None = None, *,
         bearer_token: str | None = None, session_token: str | None = None,
         timeout_seconds: float | None = None, delivery_key: str | None = None, inbox_id: str | None = None,
         delivery_epoch: str | None = None, publication_key: str | None = None,
-        publication_epoch: str | None = None) -> dict:
+        publication_epoch: str | None = None, poll_counts=None) -> dict:
     token = bearer_token if bearer_token is not None else values.get("AGENTBUS_API_TOKEN", "")
     if path != "/healthz" and not token:
         raise ClientError("Set AGENTBUS_API_TOKEN in the environment or AgentBus .env file.")
@@ -164,6 +164,8 @@ def api(values: dict[str, str], path: str, payload: dict | None = None, *,
         raise ClientError("Use HTTPS for a remote AgentBus URL; HTTP is supported on loopback only.")
     body = json.dumps(payload).encode() if payload is not None else None
     headers = {"Content-Type": "application/json"}
+    if poll_counts is not None and path.endswith("/check-in"):
+        headers["X-AgentBus-Poll-Counts"] = ",".join(str(n) for n in poll_counts)
     headers["X-AgentBus-Client-Capabilities"] = "participation-v1"
     headers['X-AgentBus-Lifecycle-Version'] = '1'
     if token and path != "/healthz":

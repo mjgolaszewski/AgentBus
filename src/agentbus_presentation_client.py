@@ -61,3 +61,27 @@ def render_event(event: dict, *, json_mode: bool, budget_bytes: int | None) -> s
     if budget_bytes == 1:
         return "~"
     return encoded[:budget_bytes - 1].decode("utf-8", errors="ignore") + "~"
+
+
+def station_text(event: dict, budget_bytes: int | None) -> tuple[str, bool]:
+    """One unambiguous line per message. Never mark a preview as presented."""
+    if event["kind"] != "MESSAGE":
+        return render_event(event, json_mode=False, budget_bytes=None), False
+    message = event["message"]
+    lifecycle = message.get("lifecycle") or {}
+    flags = [lifecycle.get("state")]
+    if lifecycle.get("lease_elapsed"):
+        flags.append("lease elapsed; inspect message-status")
+    if lifecycle.get("deadline_elapsed"):
+        flags.append("deadline elapsed")
+    if message.get("action_reason") == "claimed by this identity":
+        flags.append("claimed")
+    elif message.get("audience") == "broadcast":
+        flags.append("broadcast")
+    suffix = "".join(f" [{flag}]" for flag in flags if flag)
+    body = json.dumps(message["text"], ensure_ascii=True)
+    line = f"#{message['cursor']} {message.get('kind', 'message')} {message['sender']}{suffix} {body}"
+    if (budget_bytes is not None and message.get("audience") == "broadcast"
+            and "claimed" not in flags and len(line.encode()) > budget_bytes):
+        return render_event(event, json_mode=False, budget_bytes=budget_bytes), False
+    return line, True

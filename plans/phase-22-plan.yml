@@ -1,0 +1,52 @@
+document:
+  kind: execution_phase_plan
+  name: Phase 22 Plan
+  id: agentbus-phase-22-plan
+  version: 1.0.0
+  generated_at_utc: '2026-12-17T00:00:00Z'
+  status: completed
+  path: plans/phase-22-plan.yml
+phase:
+  id: P22
+  build_block: efficient_station
+  planner: codex
+  date: '2026-12-17'
+  scope_source:
+  - AGENTS.yml
+  - plans/product-spec.yml
+  - plans/build-plan.yml
+  - plans/phase-ledger.yml
+  - MEMORY.yml
+delivery_contract:
+  tightly_scoped_deliverables:
+  - Bound local waits and compact semantic batches
+  - Report bounded polling efficiency through existing check-ins and private health
+  - Qualify quiet defaults, recovery, measurements and operator guidance
+  parallelizable_workstreams:
+  - id: P22-WS1
+    name: single_executor
+  hard_dependencies:
+  - P21
+  docker_first_local_runtime: repo_native_validation_and_governance_commands
+  completeness_standard: full_completeness_for_declared_scope
+scope_lock:
+- order: 1
+  statement: keep the phase narrowly scoped to declared deliverables and update canonical governed artifacts in
+    the same change
+- order: 2
+  statement: The session-bound client waits for local changes, recovers missed notifications, batches bounded complete
+    work, rechecks controls after waiting and preserves explicit ACK and partial-output recovery.
+- order: 3
+  statement: The existing authenticated check-in carries bounded optional counters. Private operator health replaces
+    duplicate observations, expires old samples and never infers model usage or wake.
+- order: 4
+  statement: Only new profiles default quiet. Verify silence, full direct and claimed work, suppression and failure
+    behavior, compact fixture size and idle fallback rate. Update operator, agent and skill guidance.
+- order: 5
+  statement: 'Reuse agentbus_service_state and participation v2. No model inference telemetry, native wake, deployment,
+    new daemon or new periodic network operation. Owner qualification remains open in #75.'
+verification_plan:
+- make governance-validate
+- make test
+- make contract-test
+- make release-check

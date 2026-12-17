@@ -322,6 +322,9 @@ def api_session_check_in(
             session_id, session_token or "",
             body.current_backoff_seconds if body else None,
         )
+        observations = getattr(getattr(request.app.state, "delivery", None), "observations", None)
+        if observations is not None:
+            observations.report_poll(session_id, request.headers.get("X-AgentBus-Poll-Counts"))
         controls = request.app.state.store.controls.deliver(session_id, session_token or "")
         snapshot = {"pending_announcement_ids": [control["control_id"] for control in controls
                     if control["kind"] in {"broadcast", "poll"}]}
