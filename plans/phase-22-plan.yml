@@ -45,6 +45,8 @@ scope_lock:
 - order: 5
   statement: 'Reuse agentbus_service_state and participation v2. No model inference telemetry, native wake, deployment,
     new daemon or new periodic network operation. Owner qualification remains open in #75.'
+- order: 6
+  statement: Apply Issue75 N8 to station output and private counters. Verify persistence, delivery, exact ownership, host resumption and consumption separately. Keep idle-only, active protection, duplicate prevention and recovery as independent qualification gates.
 verification_plan:
 - make governance-validate
 - make test

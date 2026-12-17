@@ -34,6 +34,8 @@ execution_evidence:
   - Simulated one-minute fallback verified at most 12 foreground idle scans against 240 at the previous 250ms interval. Compact ready fixture under one quarter of the full JSON bytes. No model token telemetry or live wake qualification inferred.
   - Final focused poll and projection recovery run after alarm review passed 47 cases in 1.04s, with no skips.
   notes:
+  - Operator expanded acceptance during submission of 3f04030. Preserve its local submission and PR136 as historical for subsequent revisions. Issue75 owns native eligibility, Issue108 overlaps receipt recovery and Issue128 records research only.
+  - The station matrix separates output from actual consumption. Scope includes independent negatives for counters and interruption between output and local retirement. Full owner telemetry and supported live admission remain missing.
   - Second submit at b48d81e passed selector validation and stopped at Ruff I001. Sorted the new test import and annotated the report cache for static checks.
   - Initial submit at 14d906f rejected station-report-freshness under the unit gate. The Slack oracle belongs to the contract-test manifest. Moved the unchanged mutation and oracle into that gate.
   - Official reconcile first rejected the 96.9 KiB gate registry. Reused its existing test oracle alias, verified parsed equivalence, and observed convergence. Review added station-only transport episode suppression with durable alarm preservation and an independent recurrence control.

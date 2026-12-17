@@ -33,6 +33,7 @@ workitems:
   status: DONE
   summary: deliver Qualify quiet defaults, recovery, measurements and operator guidance
   acceptance:
+  - Distinguish documented, experimental, verified and unqualified evidence. Output counts never establish consumption, ownership, native resumption or explicit ACK. Cover the output-to-retirement crash gap.
   - Only new profiles default quiet. Verify silence, full direct and claimed work, suppression and failure behavior,
     compact fixture size and idle fallback rate. Update operator, agent and skill guidance.
   acceptance_evidence:
