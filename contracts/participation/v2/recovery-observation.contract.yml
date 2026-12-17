@@ -1,6 +1,6 @@
 document:
   kind: recovery_observation_contract
-  version: 1.2.0
+  version: 1.3.0
   status: active
   path: contracts/participation/v2/recovery-observation.contract.yml
 scope:
@@ -114,3 +114,12 @@ unhandled_projection:
   semantics: Preserve unknown and recovery-required records. Never advance presentation or semantic ACK, retire stages or overwrite foreign/concurrent checkpoints.
   priority: Current STOP, hold and policy acknowledgement precede scanning; no host wake or retry.
   retired_gaps: Preserve any retired gap observed across scanned pages; missing gap metadata remains unknown.
+
+station:
+  owner: existing_exact_session_poll_worker_and_client_projection
+  wait: atomic_profile_or_spool_notification_with_five_second_recovery_scan
+  batch: "One to eight queued messages, default four. Stop at 4096 UTF-8 bytes except an indivisible first event or urgent control."
+  visibility: "Keep full sender, public cursor, kind, lifecycle warnings and quoted text. Never clip addressed or claimed work. Controls and policy precede messages."
+  recovery: "Retain pending controls until explicit receipt. Suppression, preview and output do not acknowledge work. A missing consumer or host timeout implies no model continuity."
+  diagnostics: "Optional bounded client counters on existing session check-ins. Private aggregate observations confer no authority or model-usage evidence."
+  new_profile_quiet: true

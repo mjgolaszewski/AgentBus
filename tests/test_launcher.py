@@ -490,6 +490,7 @@ def test_onboard_creates_unique_chat_profiles_for_same_repo(launcher, tmp_path, 
     weed = json.loads((state / "home:tools:weed.json").read_text())
     fern = json.loads((state / "home:tools:fern.json").read_text())
     assert weed["identity"] == "home:tools:weed" and fern["identity"] == "home:tools:fern"
+    assert weed["quiet_mode"] is fern["quiet_mode"] is True
     assert weed["chat_id"] != fern["chat_id"]
     assert weed["ack_cursor"] == fern["ack_cursor"] == 0
     assert weed["inbox_id"] is None and fern["channel"] is None
@@ -666,7 +667,7 @@ def test_public_cli_operation_inventory_matches_parser_surface(launcher):
     assert set(launcher.CLI_OPERATIONS) == {
         "serve", "start", "stop", "status", "autostart", "send", "read", "search", "mcp", "attention",
         "onboard", "persona", "agents", "roster", "inbox", "ack", "rebind", "claim", "reply",
-        "issue-handoff", "issue-rotation", "rotate-secret", "join", "policy-ack", "check-in", "ack-control", "poll", "quiet",
+        "issue-handoff", "issue-rotation", "rotate-secret", "join", "policy-ack", "check-in", "ack-control", "poll", "station", "quiet",
         "policy-set", "policy-show", "control-stop", "control-status", "session-presence",
         "rename",
         "claim-recovery",

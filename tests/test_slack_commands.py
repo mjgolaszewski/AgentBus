@@ -1046,3 +1046,25 @@ def test_explicit_federation_results_preserve_disabled_and_authorization(enrolle
     settings, store, _, web = enrolled
     assert 'not configured' in command(settings, store, web, 'results federated')
     assert 'not enabled' in command(settings, store, web, 'results federated', user='U999')
+
+
+def test_private_poll_reports_replace_expire_and_ignore_invalid_counts(monkeypatch):
+    from src import agentbus_worker_status_service as status
+    from src.agentbus_operator_presentation_service import workers_text
+    now = [10]
+    monkeypatch.setattr(status.time, "monotonic", lambda: now[0])
+    observations = status.WorkerObservations()
+    for bad in ("bad", "-1,0,0,0,0,0", "2,4,0,0,0,0", "3," * 60):
+        observations.report_poll("one", bad)
+    assert observations.poll_summary() is None
+    for _ in range(2):
+        observations.report_poll("one", "3,2,1,0,1,30")
+    observations.report_poll("two", "4,2,0,1,2,60")
+    snapshot = observations.poll_summary()
+    assert snapshot == dict(sessions=2, checks=7, empty=4, suppressed=1, duplicates=1, messages=3, bytes=90)
+    text = workers_text({"polling": snapshot})
+    assert "output bytes `90`" in text and "Model tokens unknown" in text
+    assert "CLI message writes `3`" in text and "Messages shown" not in text
+    assert "does not confirm owner wake, consumption or ACK" in text
+    now[0] += 181
+    assert observations.poll_summary() is None

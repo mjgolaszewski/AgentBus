@@ -414,3 +414,58 @@ p21_addendum:
   - Actual model invocation/token attribution during idle standby and event-to-consumption latency.
   - Incremental idle CPU/RSS/network/connection costs of a future owner adapter; none is introduced here.
   production_decision: Blocked pending owner-enforced atomic eligibility, complete work inventory, effective policy/provenance and scoped live proof; no release/deployment/live model authorization.
+
+station_qualification_2026_12_17:
+  authority: https://github.com/mjgolaszewski/AgentBus/issues/75
+  overlaps: [I1, I2, I3, I4, I5, I6, N8]
+  scope: P22 client, optional check-in counters and private operator presentation
+  evidence_rules:
+    documented: Interface or contract describes behavior. No execution implied.
+    experimental: Controlled fixture or simulated clock with explicitly limited scope.
+    verified: Observed execution on the identified subject for the named boundary only.
+    unqualified: Required independent evidence absent. Do not infer success from adjacent steps.
+  verified_scope:
+    subject: 14d906f8f7eb0140d425420fea266d792f9c3b47
+    class: verified
+    observation: 47 focused polling and recovery cases passed locally on the source of this checkpoint. Only the tested client behavior is established.
+    exclusions: [installed_owner, model_request_count, native_resumption, live_consumption]
+  boundaries:
+    persistence:
+      class: documented
+      observation: Authoritative mailbox and durable request identity are separate from the disposable spool.
+      required: Recover the exact scoped event and original request after service restart independently of the consumer.
+    delivery:
+      class: experimental
+      observation: A fixture demonstrates a flushed CLI line and retained failed output. A preview is incomplete.
+      test: test_station_retains_failed_output
+      required: Correlate exact event and scope with authenticated receipt by the intended consumer.
+    thread_ownership:
+      class: unqualified
+      required: Supported authenticated binding to actual thread, backend, writer and owner generation before and after reconnect.
+    model_resumption:
+      class: unqualified
+      required: Normal prior turn completion, independent host scheduling cause, correlated model request and authoritative idle usage trace without a pending tool.
+    consumption:
+      class: unqualified
+      required: Observe exact original event identity and provenance in model input and a correlated response. Verify any later execution and semantic ACK separately.
+  independent_gates:
+    idle_only:
+      class: unqualified
+      required: Atomic owner admission against expected predecessor, all outstanding work, policy revision and STOP.
+    active_protection:
+      class: unqualified
+      test: test_idle_observation_does_not_supply_atomic_admission
+      required: Race active input, finalization and revocation. Observe no steering, takeover or delayed unwanted turn.
+    duplicate_delivery:
+      class: experimental
+      test: test_station_empty_is_silent_and_batch_is_bounded
+      required: Prove one inclusion across replay, competing delivery, ambiguous outcome and restart. Local queue deduplication cannot establish this.
+    recovery:
+      class: experimental
+      tests: [test_station_transport_episode_is_visible_once_without_retirement, test_station_crash_after_flush_preserves_original_identity_without_ack]
+      required: Preserve original IDs through disconnect and owner replacement. Reconcile uncertain dispatch without blind replay or automatic ACK.
+  local_observations:
+    - Blocking waits, timeout handbacks, empty output and periodic check-ins do not establish post-turn continuation.
+    - The simulated 60-second fallback window bounds foreground scans only. Actual idle model requests and tokens are unmeasured.
+    - A successful local output write followed by interruption before retirement can repeat. The original cursor survives for reconciliation.
+  disposition: Notification only. No topology promotion or release authority.

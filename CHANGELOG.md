@@ -156,6 +156,8 @@ All notable changes to AgentBus are documented here. AgentBus follows
 
 ## [Unreleased]
 
+- Add compact station batches, notification-driven local waiting, quiet new profiles and private polling counters on existing check-ins. Existing profiles keep their preferences.
+
 - Tighten wake-history recovery to exact correlated marker lines and complete bounded populations; conflicting, malformed or oversized evidence remains uncertain.
 - Bound host writes, buffered notifications and history pagination under the existing RPC deadline; empty accepted turn IDs remain unknown.
 - Recheck exact-session authority before resume and start, observe work released by resume, and reject foreign or unresolved bindings before host initialization.

@@ -3,7 +3,7 @@
 import json
 from urllib.parse import parse_qs, urlparse
 
-from test_poll_client import POLICY, profile_at
+from test_poll_client import POLICY, profile_at, station_fixture
 
 from src import agentbus_poll_client as poll
 from src.agentbus_codex_wake_events_client import eligible_events
@@ -112,3 +112,46 @@ def test_worker_fetch_uses_ack_floor_and_reconciles_inflight_ack(tmp_path, monke
     assert afters == [344]
     assert [event["id"] for event in state["events"]] == ["346"]
     assert state["cursor"] == 346
+
+
+def test_station_transport_episode_is_visible_once_without_retirement(tmp_path, monkeypatch, capsys):
+    path, profile, enqueue, run = station_fixture(tmp_path, monkeypatch, "--check")
+    alarm = {"kind": "ATTENTION_REQUIRED", "id": "transport", "reason": "offline"}
+    def raise_alarm():
+        poll.change_spool(path, profile, lambda state: poll._append(state, alarm))
+    raise_alarm()
+    run()
+    assert "offline" in capsys.readouterr().out
+    run()
+    assert capsys.readouterr().out == ""
+    assert poll.peek_event(path, profile) == alarm
+    enqueue(2)
+    run()
+    assert "#2" in capsys.readouterr().out
+    poll.retire_event(path, profile, "ATTENTION_REQUIRED", "transport")
+    raise_alarm()
+    run()
+    assert "offline" in capsys.readouterr().out
+
+
+def test_station_crash_after_flush_preserves_original_identity_without_ack(tmp_path, monkeypatch, capsys):
+    import pytest
+
+    path, _, enqueue, run = station_fixture(tmp_path, monkeypatch, "--check")
+    event = enqueue(27, "inspect once")
+
+    def interrupt(*args, **kwargs):
+        raise InterruptedError("retirement interrupted")
+    with monkeypatch.context() as patch:
+        patch.setattr(poll, "retire_event", interrupt)
+        with pytest.raises(InterruptedError):
+            run()
+    first = capsys.readouterr().out
+    assert "#27" in first and poll.read_spool_events(path) == [event]
+    state = json.loads(poll.spool_path(path).read_text())
+    assert state.get("message_count", 0) == 0
+    assert json.loads(path.read_text())["ack_cursor"] == 0
+    run()
+    assert capsys.readouterr().out == first
+    assert not poll.read_spool_events(path)
+    assert json.loads(path.read_text())["ack_cursor"] == 0

@@ -133,7 +133,9 @@ authorize execution, replay, a configuration change or host wake.
 
 ## Wait without taking ownership of Codex
 
-If asked to remain on station, use AgentBus's local polling/worker machinery and
+For station duty use `agentbus station --identity ROUTE` on supporting clients.
+Let the command block and consume its compact batch. On older versions use
+blocking `poll`. Avoid model-driven check-in, status and inbox loops. Follow
 the delivered backoff policy. For a standard fresh installation, quiet inbox checks back off through 1, 2, 4,
 8, 12, 16, 24 and 32 minutes; new semantic work resets the interval. Honor any
 operator override. Control checks keep their separate bound. Use the existing

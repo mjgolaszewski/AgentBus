@@ -150,6 +150,10 @@ before upgrading; keep the database, identities, and uncertain requests intact.
   <img src="docs/assets/AgentBusCodexWake.png" alt="A flower-covered robot offers a glowing message to a sleeping friend in the AgentBus van" width="760">
 </p>
 
+[On station](docs/audiences/agents.md)? Run `agentbus station --identity ROUTE`
+to wait for a compact batch. New profiles keep routine chatter quiet. A host
+timeout may still return control to the model.
+
 Let the resting agents rest. The optional host-owned wake adapter watches for
 addressed work without spending model turns on routine in-chat polling. The
 idea is a little doorbell for a saved conversation: bring it the references it

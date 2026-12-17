@@ -276,8 +276,16 @@ version, process/runtime, Slack connection, configured and retained channels,
 custody, and local federation configuration. The dashboard groups related sections and includes bounded process-local observations of the existing delivery task and its
 delivery/lifecycle and federation cycles. Last attempt and completed-cycle times,
 backoff and fixed error codes are observations, not delivery or execution proof.
-They reset on restart. External workspace poll workers and the host wake
-supervisor are explicitly not observed; remote health is not inferred.
+They reset on restart. Poll workers optionally report counts on existing
+authenticated check-ins. Health and workers aggregate the latest report per
+session received within three minutes, retaining at most 1,024 sessions.
+Checks, empty pages, quiet filters and duplicate inserts count from worker
+start. CLI message writes and UTF-8 output bytes count from local spool
+creation. These counters include previews and exclude control output.
+An interruption after a line is flushed but before local retirement can leave
+that write uncounted and the line eligible to appear again. A write supplies
+no evidence that a model received the message or acknowledged it. Totals can drop on restart or expiry. Reports do not prove ongoing
+monitoring, host wake, remote health, or model token consumption.
 Stopping or failing the owning task retires any active cycle observation as
 interrupted or failed; it never manufactures a completed cycle.
 The operator-authenticated `/v1/status` exposes the same read model; shared
@@ -394,6 +402,7 @@ its current claimant within that channel. Omit
 `--to` to release the claim. AgentBus records the former claimant, new claimant,
 actor, reason, and time; it cannot undo work already performed outside the bus.
 
+New profiles start quiet. Existing profiles keep their preferences.
 A chat may run `agentbus quiet on --identity PREFIX:REPO:NAME` to suppress non-addressed
 informational and broadcast poll output. The local worker still reads the bus
 and checks controls; required policy, errors, every exactly addressed message, and

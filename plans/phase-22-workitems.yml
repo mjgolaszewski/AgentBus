@@ -1,0 +1,41 @@
+document:
+  kind: execution_phase_workitem_ledger
+  name: Phase 22 Workitems
+  id: agentbus-phase-22-workitems
+  version: 1.0.0
+  generated_at_utc: '2026-12-17T00:00:00Z'
+  status: completed
+  path: plans/phase-22-workitems.yml
+  phase_id: P22
+workitems:
+- id: P22-P0-01
+  priority: P0
+  status: DONE
+  summary: deliver Bound local waits and compact semantic batches
+  acceptance:
+  - The session-bound client waits for local changes, recovers missed notifications, batches bounded complete work,
+    rechecks controls after waiting and preserves explicit ACK and partial-output recovery.
+  acceptance_evidence:
+  - test
+  - contract-test
+- id: P22-P0-02
+  priority: P0
+  status: DONE
+  summary: deliver Report bounded polling efficiency through existing check-ins and private health
+  acceptance:
+  - The existing authenticated check-in carries bounded optional counters. Private operator health replaces duplicate
+    observations, expires old samples and never infers model usage or wake.
+  acceptance_evidence:
+  - test
+  - contract-test
+- id: P22-P0-03
+  priority: P0
+  status: DONE
+  summary: deliver Qualify quiet defaults, recovery, measurements and operator guidance
+  acceptance:
+  - Distinguish documented, experimental, verified and unqualified evidence. Output counts never establish consumption, ownership, native resumption or explicit ACK. Cover the output-to-retirement crash gap.
+  - Only new profiles default quiet. Verify silence, full direct and claimed work, suppression and failure behavior,
+    compact fixture size and idle fallback rate. Update operator, agent and skill guidance.
+  acceptance_evidence:
+  - test
+  - contract-test

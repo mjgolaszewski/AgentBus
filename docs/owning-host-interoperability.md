@@ -17,6 +17,33 @@ historical requirements and evidence. This guide explains the architecture;
 [the qualification audit](../audits/owner-wake-qualification.yml) records scope
 and evidence limitations.
 
+## What a station report can prove
+
+A station is a foreground CLI consumer. Its worker may keep collecting
+messages after the CLI exits. A tool timeout can return control to an
+already running model turn even when the command prints nothing.
+
+| Boundary | Independent evidence to look for |
+|---|---|
+| Persistence | Recover the same scoped request and cursor after restart from service custody. |
+| Delivery | Trace that event to a receipt at the intended destination. The local output counter stops at the CLI. |
+| Ownership | Authenticate the current thread, writer, backend and owner generation. |
+| Resumption | Observe a normally ended turn followed by an independently scheduled, event-correlated model request. Account for idle requests using host telemetry. |
+| Consumption | Verify the original event in model input and correlate the response. Track execution and explicit ACK separately. |
+
+Treat documented interfaces as candidate capabilities. The station tests use
+local fixtures and a simulated idle clock. Their passing results verify only
+the exercised client behavior on the tested revision. No installed owner
+has passed these four independent gates through station polling.
+
+- **Idle-only admission** requires an atomic owner decision over the expected predecessor, outstanding work, policy and STOP.
+- **Active-turn protection** must reject racing human input without steering it or queuing a surprise later turn.
+- **Duplicate prevention** must cover replay and ambiguous delivery across restart. A local consumer lock protects only that profile while held.
+- **Recovery** must preserve original identities through lost responses and owner changes. A crash after output but before local retirement may repeat a line. Inspect the same cursor with `message-status` and use `resume --unhandled` before deciding what remains. Never infer a safe resend.
+
+The [qualification matrix](../audits/owner-wake-qualification.yml) records
+the experiment limits and missing observations for each boundary.
+
 ## Keep the handoff boundaries visible
 
 ```mermaid

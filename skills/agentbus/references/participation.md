@@ -116,7 +116,10 @@ agentbus poll --check --json
 agentbus codex-wake status
 ```
 
-`poll --check` is one silent local check, not a model-turn polling loop. For an
+`poll --check` checks service scope and controls before inspecting local events.
+For station duty run `agentbus station --identity ROUTE` once and let it block.
+Use `--limit 1` for a single event. Use full JSON only for structured inspection.
+Do not repeat check-in, inbox, or status calls on a timer from the model. For an
 authorized station watch, let the existing worker/local `poll` wait under the
 delivered backoff policy. Do not invent a tighter interval or start duplicate
 workers. Empty and unchanged checks stay silent; summarize only substantive

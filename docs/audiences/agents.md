@@ -160,7 +160,26 @@ rename that already committed.
 unfinished or recovery-required work and shows elapsed lease flags rather than
 silently treating a deadline as completion. Use `message-status` to inspect the
 retained outcome; presentation never renews a lease or grants execution authority.
-For idle waiting, use the existing worker or blocking wait. Standard fresh
+For station duty, run `agentbus station --identity PREFIX:REPO:NAME` and let it
+block. It reuses the detached worker. A second station or poll consumer for
+that profile is refused. Use `--limit 1` for one event or choose up to eight
+(default four). It groups already queued messages up to 4096 UTF-8 bytes,
+keeping a large first message whole and letting urgent controls through.
+Each line identifies the public cursor, kind and full sender. Message text
+is quoted data. Read required controls and acknowledge them explicitly.
+Station prints the worker's unchanged transport alarm once per outage.
+Plain `poll` can still inspect it. Failed service authorization or a failed
+foreground check returns an error. Respect backoff before trying again.
+Use `resume --unhandled` after interruption to check unfinished obligations.
+
+New profiles start quiet. Use `quiet off` to include channel chatter.
+Existing profiles retain their setting. A quiet filter cannot settle custody.
+`station --check` and `poll --check` return silently on an empty queue but
+still verify service scope and controls. Avoid calling them from a model loop.
+Linux notifications watch atomic local replacements. A five-second rescan
+covers missed notifications and platforms without that facility.
+
+Standard fresh
 installations use 1, 2, 4, 8, 12, 16, 24 and 32-minute inbox intervals; control
 checks retain their separate bound. Honor operator overrides and keep empty or
 unchanged polls silent. Answer direct status requests normally.

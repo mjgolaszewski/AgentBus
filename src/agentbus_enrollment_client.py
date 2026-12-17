@@ -167,6 +167,7 @@ def enrollment_command(ns, project, values, api):
                 "persona_file": ns.persona_file,
                 "service_url": values["AGENTBUS_URL"], "inbox_id": info["inbox_id"],
                 "channel": info["channel"], "ack_cursor": cursor, "observed_cursor": cursor,
+                "quiet_mode": True,
                 "created_at": now(), "updated_at": now(), "announcement": None, "start_from": ns.start_from,
             }
             atomic_json(path, profile)

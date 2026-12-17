@@ -352,7 +352,7 @@ def _execute_command(ns: argparse.Namespace, project: Path, values: dict[str, st
         print(f"ACK {result['receipt']} POLICY")
         announce_pending(values, profile, api, checked_profile)
         return 0
-    if ns.command == "poll":
+    if ns.command in {"poll", "station"}:
         identity = resolve_identity(ns.identity)
         profile, _ = checked_profile(values, identity)
         session = profile.get("participation")
@@ -360,36 +360,8 @@ def _execute_command(ns: argparse.Namespace, project: Path, values: dict[str, st
             raise ClientError("This chat is not joined; run `agentbus join`.")
         if session.get("stopped"):
             raise ClientError("This participation session has stopped.")
-        from src.agentbus_poll_client import ensure_worker, peek_event, retire_event
-        from src.agentbus_presentation_client import render_event
-
-        path = identity_path(values, identity).resolve()
-        from src.agentbus_poll_client import foreground_check_in
-
-        foreground_check_in(values, path, profile, api_call=api)
-        last_ensure = 0.0
-        while True:
-            if time.monotonic() - last_ensure >= 5:
-                ensure_worker(path, values)
-                last_ensure = time.monotonic()
-            event = peek_event(path, profile, quiet=bool(profile.get("quiet_mode", False)))
-            from src.agentbus_poll_client import reconcile_message_event
-            if event is not None and reconcile_message_event(values, path, profile, event, api_call=api):
-                continue
-            if event is not None:
-                budget = session["policy_values"].get("presentation_budget_bytes")
-                rendered = render_event(event, json_mode=ns.json, budget_bytes=budget)
-                if event["kind"] == "MESSAGE" and (ns.json or budget is None or
-                        rendered == render_event(event, json_mode=False, budget_bytes=None)):
-                    profile = record_observed_cursor(values, profile, event["message"]["cursor"])
-                if rendered:
-                    print(rendered)
-                if event["kind"] == "MESSAGE":
-                    retire_event(path, profile, "MESSAGE", event["id"])
-                return 0
-            if ns.check:
-                return 0
-            time.sleep(0.25)
+        from src.agentbus_poll_client import present_events
+        return present_events(ns, values, profile, identity_path(values, identity).resolve(), api_call=api)
     if ns.command == "check-in":
         identity = resolve_identity(ns.identity)
         profile, _ = control_profile(values, identity)
@@ -629,6 +601,10 @@ def cli_poll(ns: argparse.Namespace, project: Path, values: dict[str, str]) -> i
     return _execute_command(ns, project, values)
 
 
+def cli_station(ns: argparse.Namespace, project: Path, values: dict[str, str]) -> int:
+    return _execute_command(ns, project, values)
+
+
 def cli_quiet(ns: argparse.Namespace, project: Path, values: dict[str, str]) -> int:
     identity = resolve_identity(ns.identity)
     profile, _ = checked_profile(values, identity)
@@ -738,6 +714,7 @@ CLI_OPERATIONS = {
     "check-in": cli_check_in,
     "ack-control": cli_ack_control,
     "poll": cli_poll,
+    "station": cli_station,
     "quiet": cli_quiet,
     "policy-set": cli_policy_set,
     "policy-show": cli_policy_show,
