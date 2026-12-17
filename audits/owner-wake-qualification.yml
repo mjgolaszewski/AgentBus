@@ -462,7 +462,7 @@ station_qualification_2026_12_17:
       required: Prove one inclusion across replay, competing delivery, ambiguous outcome and restart. Local queue deduplication cannot establish this.
     recovery:
       class: experimental
-      test: test_station_transport_episode_is_visible_once_without_retirement
+      tests: [test_station_transport_episode_is_visible_once_without_retirement, test_station_crash_after_flush_preserves_original_identity_without_ack]
       required: Preserve original IDs through disconnect and owner replacement. Reconcile uncertain dispatch without blind replay or automatic ACK.
   local_observations:
     - Blocking waits, timeout handbacks, empty output and periodic check-ins do not establish post-turn continuation.

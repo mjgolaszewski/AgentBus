@@ -1064,5 +1064,7 @@ def test_private_poll_reports_replace_expire_and_ignore_invalid_counts(monkeypat
     assert snapshot == dict(sessions=2, checks=7, empty=4, suppressed=1, duplicates=1, messages=3, bytes=90)
     text = workers_text({"polling": snapshot})
     assert "output bytes `90`" in text and "Model tokens unknown" in text
+    assert "CLI message writes `3`" in text and "Messages shown" not in text
+    assert "does not confirm owner wake, consumption or ACK" in text
     now[0] += 181
     assert observations.poll_summary() is None

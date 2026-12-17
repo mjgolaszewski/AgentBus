@@ -280,8 +280,11 @@ They reset on restart. Poll workers optionally report counts on existing
 authenticated check-ins. Health and workers aggregate the latest report per
 session received within three minutes, retaining at most 1,024 sessions.
 Checks, empty pages, quiet filters and duplicate inserts count from worker
-start. Message presentations and UTF-8 output bytes count from local spool
-creation. Totals can drop on restart or expiry. Reports do not prove ongoing
+start. CLI message writes and UTF-8 output bytes count from local spool
+creation. These counters include previews and exclude control output.
+An interruption after a line is flushed but before local retirement can leave
+that write uncounted and the line eligible to appear again. A write supplies
+no evidence that a model received the message or acknowledged it. Totals can drop on restart or expiry. Reports do not prove ongoing
 monitoring, host wake, remote health, or model token consumption.
 Stopping or failing the owning task retires any active cycle observation as
 interrupted or failed; it never manufactures a completed cycle.

@@ -27,8 +27,8 @@ def workers_text(snapshot):
         lines.extend(["", "*Polling · client reports within 3 min*",
                       f"Sessions `{polling['sessions']}` · checks `{polling['checks']}` · empty `{polling['empty']}`",
                       f"Quiet filtered `{polling['suppressed']}` · duplicates `{polling['duplicates']}`",
-                      f"Messages shown `{polling['messages']}` · output bytes `{polling['bytes']}`",
-                      "Worker and local spool totals reset independently. Model tokens unknown.", ""])
+                      f"CLI message writes `{polling['messages']}` · output bytes `{polling['bytes']}`",
+                      "Worker and spool totals reset independently. Model tokens unknown. Output does not confirm owner wake, consumption or ACK.", ""])
     else:
         lines.append('Workspace poll workers: not observed')
     lines.extend(['Host wake supervisor: not observed',
