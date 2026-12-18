@@ -787,3 +787,75 @@ def test_station_quiet_keeps_claimed_and_addressed_work(tmp_path, monkeypatch, c
     output = capsys.readouterr().out
     assert "routine" not in output and "assigned" in output and "direct" in output
     assert json.loads(path.read_text())["ack_cursor"] == 0
+
+
+def test_station_recent_while_legacy_history_is_full(tmp_path, monkeypatch, capsys):
+    path, profile, enqueue, _ = station_fixture(tmp_path, monkeypatch, "--check")
+    template = enqueue(1)["message"]
+    def fill(state):
+        state["cursor"] = 100
+        for i in range(2, 101):
+            poll._append(state, dict(kind="MESSAGE", id=str(i), message=dict(template, cursor=i)))
+    poll.change_spool(path, profile, fill)
+    calls = []
+    def api(values, route, *args, **kwargs):
+        if route.endswith("/check-in"):
+            return {"ack_required": False}
+        calls.append(route)
+        return {"messages": [dict(template, cursor=900, text="recent")], "next_cursor": 901}
+    from src.agentbus_parser_client import parse_args
+    ns = parse_args(["station", "--identity", profile["identity"], "--check", "--limit", "1"])
+    values = {"AGENTBUS_URL": profile["service_url"], "AGENTBUS_CONSUMER_STATE_DIR": str(tmp_path)}
+    for expected in ("#900 ", "#1 "):
+        poll.present_events(ns, values, profile, path, api_call=api, high_water=901)
+        assert capsys.readouterr().out.startswith(expected)
+    assert len(calls) == 1 and "after=801" in calls[0]
+    state = json.loads(poll.spool_path(path).read_text())
+    assert state["cursor"] == 100 and len(state["events"]) == 99
+    assert json.loads(path.read_text())["ack_cursor"] == 0
+    assert poll._previewed(state, dict(template, cursor=900))
+    assert not poll._previewed(state, dict(template, cursor=800))
+    assert not poll._previewed(state, dict(template, cursor=902))
+
+
+def test_recent_page_preserves_priority_scope_and_worker_overlap(tmp_path, monkeypatch):
+    path, profile, enqueue, _ = station_fixture(tmp_path, monkeypatch, "--check")
+    values = {"AGENTBUS_URL": profile["service_url"]}
+    template = enqueue(1)["message"]
+    def read(values, route, **kwargs):
+        assert kwargs["inbox_id"] == profile["inbox_id"]
+        assert kwargs["session_token"] == profile["participation"]["session_secret"]
+        poll.change_spool(path, profile, lambda state: state.update(cursor=202))
+        return {"messages": [dict(template, cursor=i) for i in (201, 203)], "next_cursor": 203}
+    poll._recent_page(values, path, profile, 203, read)
+    assert [e["id"] for e in poll.read_spool_events(path)] == ["1", "203"]
+    poll.project_check_in(path, profile, {"controls": [
+        {"control_id": "stop", "kind": "stop_end_turn"}]}, set())
+    poll._recent_page(values, path, profile, 204, lambda *a, **k: 1 / 0)
+    assert poll.peek_event(path, profile, station=True)["id"] == "stop"
+    assert json.loads(path.read_text())["ack_cursor"] == 0
+
+
+def test_worker_restarts_without_replaying_recent_range(tmp_path, monkeypatch):
+    path, profile = profile_at(tmp_path)
+    def prepare(state):
+        state.update(cursor=100, preview_range=[101, 103])
+        for i in range(1, 97):
+            poll._append(state, dict(kind="MESSAGE", id=str(i), message={"cursor": i}))
+    poll.change_spool(path, profile, prepare)
+    reads = []
+    def read(values, route, *args, **kwargs):
+        if route.endswith("/check-in"):
+            profile["participation"]["stopped"] = True
+            path.write_text(json.dumps(profile))
+            return {"revision": "r1", "values": POLICY, "sources": {}, "ack_required": False}
+        reads.append(route)
+        return {"messages": [{"cursor": i} for i in range(101, 105)],
+                "next_cursor": 104, "has_more": False}
+    monkeypatch.setattr(poll, "api", read)
+    poll._worker(path, {"AGENTBUS_URL": profile["service_url"]})
+    assert len(reads) == 1 and reads[0].endswith("after=100&limit=4")
+    state = json.loads(poll.spool_path(path).read_text())
+    assert state["cursor"] == 104 and "preview_range" not in state
+    assert [e["id"] for e in state["events"][96:]] == ["101", "104"]
+    assert json.loads(path.read_text())["ack_cursor"] == 0

@@ -1,0 +1,30 @@
+document:
+  kind: execution_phase_workitem_ledger
+  name: Phase 23 Workitems
+  id: agentbus-phase-23-workitems
+  version: 1.0.0
+  generated_at_utc: '2026-12-17T00:00:00Z'
+  status: completed
+  path: plans/phase-23-workitems.yml
+  phase_id: P23
+workitems:
+- id: P23-P0-01
+  priority: P0
+  status: DONE
+  summary: deliver Preserve historical scan and explicit ACK while projecting recent scoped messages
+  acceptance:
+  - Full legacy queue surfaces recent work without advancing the historical scan or semantic ACK. Enforce session
+    and inbox scope and alternate within priority.
+  acceptance_evidence:
+  - test
+  - contract-test
+- id: P23-P0-02
+  priority: P0
+  status: DONE
+  summary: deliver Verify control precedence, bounded overlap and legacy recovery
+  acceptance:
+  - STOP precedes backlog, concurrent projection survives worker restart, overlap is suppressed and ordinary reads
+    fit available capacity.
+  acceptance_evidence:
+  - test
+  - contract-test

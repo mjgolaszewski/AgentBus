@@ -122,4 +122,5 @@ station:
   visibility: "Keep full sender, public cursor, kind, lifecycle warnings and quoted text. Never clip addressed or claimed work. Controls and policy precede messages."
   recovery: "Retain pending controls until explicit receipt. Suppression, preview and output do not acknowledge work. A missing consumer or host timeout implies no model continuity."
   diagnostics: "Optional bounded client counters on existing session check-ins. Private aggregate observations confer no authority or model-usage evidence."
+  backlog: "At most one scoped recent page per station invocation during lag. Reserve 16 projections beside the 100-message worker queue. Alternate within priority, suppress overlap, preserve ordinary scan and semantic ACK."
   new_profile_quiet: true

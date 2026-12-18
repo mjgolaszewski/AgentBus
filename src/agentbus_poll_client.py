@@ -158,6 +158,7 @@ def peek_event(profile_path: Path, profile: dict, *, quiet: bool = False, statio
                                if not _routine_message(event, profile["identity"])]
         events = sorted(state["events"], key=lambda event: (
             priority(event),
+            station and event["kind"] == "MESSAGE" and bool(event.get("preview")) == state.get("last_preview", False),
             event["message"]["cursor"] if event["kind"] == "MESSAGE" else event["id"],
         ))
         for event in events:
@@ -201,6 +202,7 @@ def retire_event(profile_path: Path, profile: dict, kind: str, event_id: str, *,
         if (kind, event_id) == ("ATTENTION_REQUIRED", "transport"):
             state.pop("transport_shown", None)
         if presented_bytes:
+            state["last_preview"] = any(e.get("preview") and e["id"] == event_id for e in state["events"])
             state["message_count"] = min(2**53 - 1, state.get("message_count", 0) + 1)
             state["output_bytes"] = min(2**53 - 1, state.get("output_bytes", 0) + presented_bytes)
         state["events"] = [event for event in state["events"]
@@ -317,7 +319,62 @@ class ProjectionWait:
         time.sleep(max(0, end - time.monotonic()))
 
 
-def present_events(ns, values, profile, path, *, api_call):
+def _previewed(state, message):
+    start, through = state.get("preview_range", (0, 0))
+    return start < message["cursor"] <= through
+
+
+def _recent_page(values, path, profile, high, api_call):
+    """One scoped page ahead of a lagging scan. Never advance its cursor."""
+    def request(state):
+        cursor = max(state["cursor"], profile["ack_cursor"])
+        if any(e["kind"] != "MESSAGE" for e in state["events"]):
+            return None
+        if "preview_range" in state:
+            after = max(cursor, state["preview_range"][1])
+        elif high - cursor > 100 or (high > cursor and len(state["events"]) >= 100):
+            after = max(cursor, high - 100)
+        else:
+            return None
+        room = 16 - sum(bool(e.get("preview")) for e in state["events"])
+        return (after, room) if room > 0 and high > after else None
+
+    plan = change_spool(path, profile, request)
+    if not plan:
+        return
+    after, room = plan
+    page = scoped_api(values, "/v1/inbox?" + urlencode({
+        "identity": profile["identity"], "after": after, "limit": room,
+    }), profile, api_call=api_call, timeout_seconds=3)
+    messages, through = page["messages"], page["next_cursor"]
+    previous = after
+    for message in messages:
+        if type(message.get("cursor")) is not int or message["cursor"] <= previous:
+            raise ClientError("Invalid recent inbox order; presentation state retained")
+        previous = message["cursor"]
+    if len(messages) > room or type(through) is not int or through < previous:
+        raise ClientError("Invalid recent inbox page; presentation state retained")
+
+    def project(state):
+        # A worker may have committed an overlapping page during the request.
+        if state["cursor"] >= through:
+            return
+        start = state.get("preview_range", (after,))[0]
+        for message in messages:
+            if message["cursor"] <= state["cursor"]:
+                continue
+            lifecycle = message.get("lifecycle")
+            if (profile.get("message_lifecycle_version") == 1 and isinstance(lifecycle, dict)
+                    and lifecycle.get("state") in {"handled", "expired_unclaimed"}):
+                continue
+            event = dict(kind="MESSAGE", id=str(message["cursor"]), message=message, preview=True)
+            if not profile.get("quiet_mode") or not _routine_message(event, profile["identity"]):
+                _append(state, event)
+        state["preview_range"] = [start, through]
+    change_spool(path, profile, project)
+
+
+def present_events(ns, values, profile, path, *, api_call, high_water=None):
     from src.agentbus_client import record_observed_cursor
     from src.agentbus_presentation_client import render_event, station_text
 
@@ -333,6 +390,8 @@ def present_events(ns, values, profile, path, *, api_call):
         count = 0
         size = 0
         foreground_check_in(values, path, profile, api_call=api_call)
+        if station and type(high_water) is int:
+            _recent_page(values, path, profile, high_water, api_call)
         last_ensure = None
         waited = False
         with ProjectionWait(path) as watcher:
@@ -482,7 +541,7 @@ def _worker(profile_path: Path, values: dict[str, str]) -> None:
                 next_inbox = max(next_inbox, time.monotonic() + control_max)
             elif time.monotonic() >= next_inbox:
                 queued = change_spool(profile_path, profile, lambda state: sum(
-                    event["kind"] == "MESSAGE" for event in state["events"]
+                    event["kind"] == "MESSAGE" and not event.get("preview") for event in state["events"]
                 ))
                 if queued >= 100:
                     next_inbox = time.monotonic() + float(policy["initial_interval_seconds"])
@@ -491,7 +550,7 @@ def _worker(profile_path: Path, values: dict[str, str]) -> None:
                         return max(int(state["cursor"]), _ack_cursor(profile_path, profile))
                     cursor = change_spool(profile_path, profile, cursor_of)
                     page = scoped_api(values, "/v1/inbox?" + urlencode({
-                        "identity": profile["identity"], "after": cursor, "limit": 100,
+                        "identity": profile["identity"], "after": cursor, "limit": 100 - queued,
                     }), profile, timeout_seconds=request_timeout, api_call=api)
                     service_healthy = True
                     def record_messages(state: dict) -> int:
@@ -499,7 +558,7 @@ def _worker(profile_path: Path, values: dict[str, str]) -> None:
                         relevant = 0
                         ack_floor = _ack_cursor(profile_path, profile)
                         for message in page["messages"]:
-                            if message["cursor"] <= ack_floor:
+                            if message["cursor"] <= ack_floor or _previewed(state, message):
                                 continue
                             lifecycle = message.get('lifecycle')
                             if (profile.get('message_lifecycle_version') == 1 and isinstance(lifecycle, dict)
@@ -517,6 +576,8 @@ def _worker(profile_path: Path, values: dict[str, str]) -> None:
                             else:
                                 suppressed += 1
                         state["cursor"] = max(int(state["cursor"]), int(page["next_cursor"]))
+                        if "preview_range" in state and state["cursor"] >= state["preview_range"][1]:
+                            state.pop("preview_range")
                         return relevant
                     relevant = change_spool(profile_path, profile, record_messages)
                     checks += 1
