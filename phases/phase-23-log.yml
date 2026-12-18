@@ -27,6 +27,7 @@ execution_evidence:
   - make contract-test
   - make release-check
   executed_commands:
+  - Protected PR 138 and exact main c84d6f34 passed. Run 50204068444 truth artifact 17185189365 verified P23 closed. Versioned changes require their own evidence.
   - python -m pytest -q -p no:cacheprovider tests/test_poll_client.py passed 42 cases in 1.10s including legacy
     backlog, overlap and restart.
   notes:
@@ -63,4 +64,4 @@ known_constraints:
 - Focused tests exercise synthetic projections. No claim of live upgrade, exactly-once output, native resumption
   or semantic consumption. Old workers must be restarted at a safe custody boundary.
 next_work:
-- Canonical CI and protected-main proof remain required. Notify affected custodians after qualification.
+- Qualify the versioned 0.16.1 subject through canonical CI and protected main. Notify affected custodians after qualification.

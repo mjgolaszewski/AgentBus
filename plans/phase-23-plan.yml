@@ -35,6 +35,8 @@ scope_lock:
 - order: 2
   statement: Issue 108. Reuse client projection and authenticated inbox, participation v2 and existing session worker.
     No migration, semantic acknowledgement, new background request or host wake.
+- order: 3
+  statement: Prepare 0.16.1 from verified protected main with no change to service schema or existing custody.
 verification_plan:
 - make governance-validate
 - make test
