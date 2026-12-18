@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.16.1] - 2026-12-18
+
+- Station now samples recent messages alongside a full historical queue. The older scan and explicit acknowledgements stay intact, including on legacy installations without message lifecycle support. Restart existing poll workers at a safe boundary to load the change.
+
 ## [0.16.0] - 2026-12-17
 
 - Run `agentbus station --identity ROUTE` for a compact batch of pending events. The default is four messages. Use `--limit 1` for one at a time.
@@ -165,7 +169,6 @@ All notable changes to AgentBus are documented here. AgentBus follows
 
 ## [Unreleased]
 
-- Station now samples recent messages alongside a full historical queue. The older scan and explicit acknowledgements stay intact, including on legacy installations without message lifecycle support. Restart existing poll workers at a safe boundary to load the change.
 - Reconcile every retained starting, uncertain or accepted wake attempt before another launch, including crashes after acceptance and new incoming candidates. Missing, contradictory or nonterminal history preserves the original attempt; matching terminal evidence is required before bounded follow-up or fresh work.
 - Refresh owner-wake qualification evidence, distinguish active-turn polling from post-turn resumption, and retain the notification-only boundary for unqualified owners.
 
