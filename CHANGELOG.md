@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Station now samples recent messages alongside a full historical queue. The older scan and explicit acknowledgements stay intact, including on legacy installations without message lifecycle support. Restart existing poll workers at a safe boundary to load the change.
+
 ## [0.16.0] - 2026-12-17
 
 - Run `agentbus station --identity ROUTE` for a compact batch of pending events. The default is four messages. Use `--limit 1` for one at a time.
