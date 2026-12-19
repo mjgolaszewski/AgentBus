@@ -561,3 +561,19 @@ def test_stale_worker_cannot_sample_buffer_or_interrupt(monkeypatch):
         with pytest.raises(CodexHostError, match="Stale"):
             pool.submit(rpc._request_interrupt, "thread", "shared", current).result()
     assert rpc.buffer == raw and not writes
+
+
+def test_reused_turn_start_blocks_interrupt_and_terminal(monkeypatch):
+    rpc = CodexAppServer()
+    execution = rpc._reserve("thread")
+    execution.turn = "shared"
+    frame = {"method": "turn/started", "params": {"threadId": "thread",
+             "turn": {"id": "shared", "status": "inProgress"}}}
+    writes = []
+    monkeypatch.setattr(rpc, "request", lambda *args: writes.append(args))
+    rpc._observe_terminal(frame, execution)
+    with pytest.raises(CodexHostError, match="Repeated"):
+        rpc._observe_terminal(frame, execution)
+    with pytest.raises(CodexHostError, match="Stale"):
+        rpc._request_interrupt("thread", "shared", execution)
+    assert not writes and not rpc.terminal_turns

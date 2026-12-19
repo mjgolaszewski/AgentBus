@@ -169,6 +169,8 @@ All notable changes to AgentBus are documented here. AgentBus follows
 
 ## [Unreleased]
 
+- Experimental Codex wake rejects conflicting owner observations, fences local execution and retains ambiguous submissions across empty mailbox views. Native idle-only wake remains unqualified.
+
 - Reconcile every retained starting, uncertain or accepted wake attempt before another launch, including crashes after acceptance and new incoming candidates. Missing, contradictory or nonterminal history preserves the original attempt; matching terminal evidence is required before bounded follow-up or fresh work.
 - Refresh owner-wake qualification evidence, distinguish active-turn polling from post-turn resumption, and retain the notification-only boundary for unqualified owners.
 

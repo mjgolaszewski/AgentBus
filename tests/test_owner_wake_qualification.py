@@ -532,3 +532,28 @@ def test_wake_content_keeps_control_loop_outside_prompt(setup):
     assert "poll --check" not in host.prompts[0]
     assert "MESSAGE:1" in host.prompts[0] and "private-human-text" not in host.prompts[0]
     assert "private-human-text" in path.with_name(path.name + ".poll.json").read_text()
+
+
+def test_busy_execution_lease_retains_unread_input(setup, monkeypatch):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    def busy(_fd, flags):
+        assert flags & wake.fcntl.LOCK_NB
+        raise BlockingIOError
+    monkeypatch.setattr(wake.fcntl, "flock", busy)
+    with pytest.raises(wake.ClientError, match="operation in progress"):
+        wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert not host.prompts and wake.eligible_events(path, profile) == ["MESSAGE:1"]
+
+
+def test_unread_mail_after_aborted_start_is_preserved(setup):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    host.failure = CodexHostRejected("aborted")
+    assert wake.run_once(values, identity, live=True, host_factory=lambda: host)["status"] == "turn_rejected"
+    assert wake.eligible_events(path, profile) == ["MESSAGE:1"]
+    assert profile.get("ack_cursor", 0) == 0
