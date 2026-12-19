@@ -27,6 +27,7 @@ execution_evidence:
   - make contract-test
   - make release-check
   executed_commands:
+  - Prospective e558261 passed 504 positive client tests but the control deferral mutation survived a redundant guard. Unified the guard and moved the original mutation to that sole decision while retaining its oracle.
   - Initial characterization exposed ambiguous ACK and conflicting owner admission. The observer fixture initially
     hit the rate guard and was corrected to exercise two actual mock starts.
   - Focused pytest for RPC, wake client, intent, owner qualification, eligibility and contract passed 207 tests.
