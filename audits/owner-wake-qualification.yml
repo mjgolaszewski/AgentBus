@@ -486,3 +486,11 @@ december_19_execution_custody:
     recovery: Drop confirmation, show empty queue, simulate write error after commit. Require authoritative reconciliation before retry or semantic ACK.
     context: Measure automation retention across compactions separately from verbatim human instruction preservation. Count model requests using owner telemetry.
   live_authorized: false
+  local_only:
+    evidence_class: offline_inert_host_and_projection_tests
+    execution: [test_execution_reservation_cannot_drain_replacement_input, test_stale_worker_cannot_sample_buffer_or_interrupt, test_replacement_during_observation_blocks_terminal_handoff, test_reused_turn_start_blocks_interrupt_and_terminal]
+    abort_and_locks: [test_execution_reservation_never_waits_or_reopens, test_busy_execution_lease_retains_unread_input, test_unread_mail_after_aborted_start_is_preserved]
+    routing_and_interaction: [test_changed_writer_cannot_retarget_bound_thread, test_idle_label_cannot_override_owner_conflicts, test_late_observer_cannot_overwrite_replacement_execution, test_terminal_observer_rejection_preserves_admitted_custody]
+    recovery: [test_internal_start_write_error_has_unknown_outcome, test_empty_view_cannot_settle_uncertain_attempt, test_empty_projection_reconciles_history_without_new_submission, test_write_error_after_commit_retains_reservation_and_unread_mail]
+    context: [test_wake_content_keeps_control_loop_outside_prompt]
+    limitations: Local reservation and optional negative observations cannot fence unseen native recovery. No native mail, writer transfer, instruction retention across compaction, post-turn resumption or model consumption qualification.

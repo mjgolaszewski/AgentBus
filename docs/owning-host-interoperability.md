@@ -212,3 +212,28 @@ inclusion only. No installed editor, writer handoff or model wake is qualified.
   and semantic ACK. [Compaction overhead](https://github.com/openai/codex/issues/69091)
   motivates keeping deterministic protocol traffic local. Test preservation
   of human instructions independently before changing any retention behavior.
+
+### What the experimental adapter can enforce locally
+
+Each dedicated stdio transport gets one local start reservation. It cannot
+be reused after abort or completion. Only its owning worker can sample frames,
+take a terminal result or request interruption. Repeated start notifications
+invalidate the observation. The reservation mutex is try-only and is released
+before I/O. The separate nonblocking binding lease serializes a single writer
+through reconciliation. Mail stays in AgentBus and is never drained by a
+host observer. Failure after a write can leave the original attempt durable.
+Read that attempt and correlate its exact marker before considering a retry.
+
+Optional adapter observations such as `backendId`, `writerBackendId`,
+generation, environment, pending questions and draft state are **vetoes**.
+These names describe local fixtures and adapter checks. They are not a claim
+that current Codex supplies those fields. Unknown fields cannot establish
+authority. Existing standalone mode is still experimental. A local reservation
+cannot fence an unseen server-side replacement. The public interrupt request
+still names a thread and turn, and a lost notification can hide a replacement.
+Native mailbox concurrency and atomic owner admission require owner-side evidence.
+
+Keep protocol bookkeeping and polling loops out of the model prompt. The
+adapter quotes no message body into the start marker. Original content remains
+in the scoped mailbox. Whether a host preserves human instructions through
+compaction requires a separate controlled experiment.

@@ -557,3 +557,16 @@ def test_unread_mail_after_aborted_start_is_preserved(setup):
     assert wake.run_once(values, identity, live=True, host_factory=lambda: host)["status"] == "turn_rejected"
     assert wake.eligible_events(path, profile) == ["MESSAGE:1"]
     assert profile.get("ack_cursor", 0) == 0
+
+
+def test_terminal_observer_rejection_preserves_admitted_custody(setup, monkeypatch):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    def refused(*args, **kwargs):
+        raise CodexHostRejected("observer detached")
+    monkeypatch.setattr(host, "await_turn_terminal", refused)
+    assert wake.run_once(values, identity, live=True, host_factory=lambda: host)["status"] == "turn_completion_unobserved"
+    assert wake.run_once(values, identity, live=True, host_factory=lambda: host)["status"] == "uncertain"
+    assert len(host.prompts) == 1 and profile.get("ack_cursor", 0) == 0

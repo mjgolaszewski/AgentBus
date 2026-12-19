@@ -138,7 +138,7 @@ def attach_observer(host, binding: dict, path: Path, save: Callable) -> Callable
     disconnected = threading.Event()
     setter = getattr(host, "set_turn_observer", None)
     if setter is not None:
-        reservation = binding["last_attempt"]
+        reservation: dict = binding["last_attempt"]
         worker = threading.current_thread()
 
         def observed(thread_id: str, turn_id: str, status: str) -> None:

@@ -568,6 +568,7 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
         rate = None if refs[0].startswith(("CONTROL:", "POLICY_CHANGED:")) else _rate_result(state)
         if rate is not None:
             return finish(rate)
+        attempt: dict | None = None
         try:
             with host_factory() as host:
                 initial = state.get("owner_route") or None
@@ -632,6 +633,8 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
                     if turn_status not in {"completed", "interrupted", "failed"}:
                         raise TurnCompletionUncertain("Codex host returned an invalid terminal status")
                 except CodexHostRejected as exc:
+                    if attempt.get("turn_id") is not None:
+                        raise TurnCompletionUncertain("Terminal observation refused after admission") from exc
                     attempt["state"] = "rejected"
                     state["last_attempt"] = attempt
                     _save(path, state)
@@ -639,6 +642,8 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
                 finally:
                     disconnect()
         except (TurnStartUncertain, TurnCompletionUncertain) as exc:
+            if attempt is None:
+                return finish({"status": "host_unavailable", "reason": str(exc)})
             attempt["state"] = "uncertain"
             state["last_attempt"] = attempt
             _save(path, state)
@@ -648,9 +653,11 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
         except CodexHostError as exc:
             current_attempt = state.get("last_attempt")
             if current_attempt and current_attempt.get("state") == "starting":
-                current_attempt["state"] = "resume_failed"
+                current_attempt["state"] = "uncertain"
                 _save(path, state)
             return finish({"status": "host_unavailable", "reason": str(exc)})
+        if attempt is None or attempt["wake_epoch"] != state["wake_epoch"] or state["last_attempt"] is not attempt:
+            raise ClientError("Wake execution changed before terminal handoff; reconcile retained custody")
         attempt.update(state=turn_status, turn_status=turn_status)
         state["last_attempt"] = attempt
         state["last_fingerprint"] = fingerprint
