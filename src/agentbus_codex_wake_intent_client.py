@@ -133,20 +133,22 @@ def observe_host(binding: dict, thread_id: str, turn_id: str, status: str) -> bo
                                         reason=f"host:{status}", turn_id=turn_id))
 
 
-def attach_observer(host, binding: dict, path: Path, save: Callable) -> None:
+def attach_observer(host, binding: dict, path: Path, save: Callable) -> Callable[[], None]:
     """Only exact host facts can update execution state while the adapter waits."""
+    disconnected = threading.Event()
     setter = getattr(host, "set_turn_observer", None)
     if setter is not None:
         reservation = binding["last_attempt"]
         worker = threading.current_thread()
 
         def observed(thread_id: str, turn_id: str, status: str) -> None:
-            if (threading.current_thread() is not worker or binding.get("last_attempt") is not reservation
+            if (disconnected.is_set() or threading.current_thread() is not worker or binding.get("last_attempt") is not reservation
                     or reservation["state"] != "accepted" or reservation["wake_epoch"] != binding["wake_epoch"]):
                 return
             if observe_host(binding, thread_id, turn_id, status):
                 save(path, binding)
         setter(observed)
+    return disconnected.set
 
 
 def record_result(binding: dict, profile: dict, refs: list[str], result: dict) -> bool:
@@ -178,6 +180,9 @@ def routing_conflict(thread: dict, previous: dict | None = None) -> str | None:
     if "backendId" in thread or "writerBackendId" in thread or "registered" in thread:
         if not isinstance(backend, str) or not backend.strip() or backend != thread.get("writerBackendId"):
             return "writer_backend_unverified"
+    if any(k in thread and (type(thread[k]) not in (int, str) or not str(thread[k]).strip())
+           for k in ("ownerGeneration", "connectionGeneration")):
+        return "owner_generation_invalid"
     if previous is not None and any(thread.get(k) != previous.get(k)
                                     for k in ("backendId", "ownerGeneration", "connectionGeneration")):
         return "owner_changed"
@@ -200,3 +205,27 @@ def _turn_max_seconds(values: dict[str, str]) -> int:
     if not 60 <= seconds <= 3600:
         raise ClientError("AGENTBUS_CODEX_TURN_MAX_SECONDS must be 60 to 3600")
     return seconds
+
+
+def wake_rate_result(state: dict, hourly: int, interval: int) -> dict | None:
+    now = datetime.now(timezone.utc)
+    recent: list[str] = []
+    for item in state["wake_history"]:
+        try:
+            observed = datetime.fromisoformat(item)
+            age = (now - observed).total_seconds()
+        except (TypeError, ValueError):
+            raise ClientError("Codex wake history is invalid") from None
+        if age < 0:
+            raise ClientError("Codex wake history is in the future")
+        if age < 3600:
+            recent.append(item)
+    state["wake_history"] = recent
+    if len(recent) >= hourly:
+        return {"status": "wake_rate_limited", "reason": "hourly budget exhausted",
+                "operator_action": "inspect pending work and the chat before re-enabling"}
+    if recent:
+        age = (now - datetime.fromisoformat(recent[-1])).total_seconds()
+        if age < interval:
+            return {"status": "wake_deferred", "retry_after_seconds": round(interval - age)}
+    return None

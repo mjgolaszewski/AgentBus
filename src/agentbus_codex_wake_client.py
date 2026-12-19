@@ -38,6 +38,7 @@ from src.agentbus_codex_wake_intent_client import (
     record_result,
     recover_legacy_scope,
     routing_conflict,
+    wake_rate_result,
 )
 from src.agentbus_poll_client import ensure_worker, worker_running
 from src.agentbus_scope_client import FIELDS, scope, scoped_api, verify_projection
@@ -256,7 +257,8 @@ def bind(values: dict[str, str], identity: str, thread_id: str,
                 thread = host.read_thread(thread_id)
         except CodexHostError as exc:
             raise ClientError(str(exc)) from None
-        if routing_conflict(thread):
+        if thread.get("id") != thread_id or routing_conflict(
+                thread, prior.get("owner_route") if prior and prior["thread_id"] == thread_id else None):
             raise ClientError("Cannot bind an unverified or unavailable conversation owner")
         if thread.get("ephemeral") is True:
             raise ClientError("An ephemeral Codex thread cannot be a durable wake target")
@@ -272,6 +274,7 @@ def bind(values: dict[str, str], identity: str, thread_id: str,
         state = WakeBinding({
             "schema_version": 1, **scope(profile), "chat_id": profile["chat_id"],
             "session_id": session["session_id"], "thread_id": thread_id,
+            "owner_route": {k: thread[k] for k in ("backendId", "ownerGeneration", "connectionGeneration") if k in thread},
             "binding_generation": (prior["binding_generation"] + 1) if prior else 1,
             "enabled": enabled, "actor": "local-workspace-user" if auto_enable else "local-host-operator", "created_at": _now(),
             "last_fingerprint": None, "last_attempt": None,
@@ -317,27 +320,7 @@ def _validate_binding(state: WakeBinding, profile: dict, session: dict) -> None:
 
 
 def _rate_result(state: WakeBinding) -> dict | None:
-    now = datetime.now(timezone.utc)
-    recent: list[str] = []
-    for item in state["wake_history"]:
-        try:
-            observed = datetime.fromisoformat(item)
-            age = (now - observed).total_seconds()
-        except (TypeError, ValueError):
-            raise ClientError("Codex wake history is invalid") from None
-        if age < 0:
-            raise ClientError("Codex wake history is in the future")
-        if age < 3600:
-            recent.append(item)
-    state["wake_history"] = recent
-    if len(recent) >= MAX_WAKES_PER_HOUR:
-        return {"status": "wake_rate_limited", "reason": "hourly budget exhausted",
-                "operator_action": "inspect pending work and the chat before re-enabling"}
-    if recent:
-        age = (now - datetime.fromisoformat(recent[-1])).total_seconds()
-        if age < MIN_WAKE_INTERVAL_SECONDS:
-            return {"status": "wake_deferred", "retry_after_seconds": round(MIN_WAKE_INTERVAL_SECONDS - age)}
-    return None
+    return wake_rate_result(state, MAX_WAKES_PER_HOUR, MIN_WAKE_INTERVAL_SECONDS)
 
 
 def status(values: dict[str, str], identity: str) -> dict:
@@ -505,18 +488,16 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
                 _save(path, state)
             except ClientError as exc:
                 return {'status':'notification_only', 'reason':str(exc), 'eligible':refs}
-        if not refs:
-            prior = state.get("last_attempt") or {}
-            if live and not state.get("lifecycle_recovery_required") and prior.get("state") in {"starting", "uncertain", "accepted"}:
-                return {"status": "uncertain", "attempt_id": prior["attempt_id"],
-                        "operator_action": "empty projection cannot settle submission; reconcile original host history"}
+        prior = state.get("last_attempt") or {}
+        unresolved = prior.get("state") in {"starting", "uncertain", "accepted"}
+        if not refs and (not live or not unresolved or state.get("lifecycle_recovery_required")):
             if live and state.get('lifecycle_recovery_required'):
                 return finish({'status':'notification_only', 'reason':'expired_work_lease_requires_owner_recovery', 'eligible':[]})
             if scan_error:
                 return finish({"status": "service_unavailable", "reason": scan_error, "eligible": []})
             return finish({"status": "no_action", "eligible": []})
         fingerprint = _fingerprint(refs)
-        if live and record_intent(state, "pending", refs):
+        if live and refs and record_intent(state, "pending", refs):
             _save(path, state)
         if not live:
             return finish({"status": "dry_run", "eligible": refs, "enabled": state["enabled"]})
@@ -535,6 +516,10 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
         if previous.get("state") in {"starting", "uncertain", "accepted"}:
             try:
                 with host_factory() as host:
+                    if state.get("owner_route"):
+                        conflict = routing_conflict(host.read_thread(state["thread_id"]), state["owner_route"])
+                        if conflict:
+                            return finish({"status": "uncertain", "reason": conflict})
                     found = host.find_attempt(state["thread_id"], previous["attempt_id"])
             except CodexHostError:
                 found = None
@@ -557,6 +542,8 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
             if terminal is None:
                 return finish({"status": "uncertain", "attempt_id": previous["attempt_id"],
                         "turn_id": found[0], "operator_action": "await matching terminal history; do not retry blindly"})
+            if not refs:
+                return {"status": "already_woken", "turn_id": found[0], "host_turn_status": terminal}
             reconciled = True
         if previous.get("state") == "rejected" and previous.get("fingerprint") == fingerprint:
             return finish({"status": "turn_rejected", "operator_action": "inspect host rejection before retry"})
@@ -583,7 +570,7 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
             return finish(rate)
         try:
             with host_factory() as host:
-                initial = None
+                initial = state.get("owner_route") or None
                 for observation in range(2):
                     thread = host.read_thread(state["thread_id"])
                     if not isinstance(thread, dict) or thread.get("id") != state["thread_id"] or thread.get("ephemeral") is not False:
@@ -624,7 +611,7 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
                 state["last_attempt"] = attempt
                 record_intent(state, "submitting", refs, reason=attempt_id)
                 _save(path, state)
-                attach_observer(host, state, path, _save)
+                disconnect = attach_observer(host, state, path, _save)
                 # The marker lets a later host-history read prove a turn started
                 # if the response is lost after the request crossed the wire.
                 try:
@@ -649,6 +636,8 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
                     state["last_attempt"] = attempt
                     _save(path, state)
                     return finish({"status": "turn_rejected", "reason": str(exc)})
+                finally:
+                    disconnect()
         except (TurnStartUncertain, TurnCompletionUncertain) as exc:
             attempt["state"] = "uncertain"
             state["last_attempt"] = attempt

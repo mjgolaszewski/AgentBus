@@ -492,3 +492,43 @@ def test_write_error_after_commit_retains_reservation_and_unread_mail(setup, mon
     assert result["status"] == "uncertain" and len(host.prompts) == 1
     assert wake.eligible_events(path, profile) == ["MESSAGE:2", "MESSAGE:1"]
     assert profile.get("ack_cursor", 0) == 0
+
+
+def test_changed_writer_cannot_retarget_bound_thread(setup, monkeypatch):
+    values, identity, profile, path, host = setup
+    read = host.read_thread
+    owner = {"backendId": "a", "writerBackendId": "a", "ownerGeneration": 1}
+    monkeypatch.setattr(host, "read_thread", lambda thread: {**read(thread), **owner})
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    owner.update(backendId="b", writerBackendId="b")
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert result["reason"] == "owner_changed" and not host.prompts
+    assert ("resume", "thread-one") not in host.calls
+
+
+def test_empty_projection_reconciles_history_without_new_submission(setup):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    host.failure = TurnStartUncertain("lost")
+    wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    profile["ack_cursor"] = 1
+    host.found = ("turn-one", "completed")
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    state = wake._load(wake._state_path(values, profile["chat_id"]))
+    assert result["status"] == "already_woken" and len(host.prompts) == 1
+    assert state["wake_intent"]["state"] == "completed"
+
+
+def test_wake_content_keeps_control_loop_outside_prompt(setup):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1, text="private-human-text"))
+    wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert "poll --check" not in host.prompts[0]
+    assert "MESSAGE:1" in host.prompts[0] and "private-human-text" not in host.prompts[0]
+    assert "private-human-text" in path.with_name(path.name + ".poll.json").read_text()
