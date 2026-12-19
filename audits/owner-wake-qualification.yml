@@ -469,3 +469,20 @@ station_qualification_2026_12_17:
     - The simulated 60-second fallback window bounds foreground scans only. Actual idle model requests and tokens are unmeasured.
     - A successful local output write followed by interruption before retirement can repeat. The original cursor survives for reconciliation.
   disposition: Notification only. No topology promotion or release authority.
+december_19_execution_custody:
+  extends: [I1, I2, I3, I4, I5, I6, N8, CW-INV-019, CW-INV-023]
+  issues: [75, 128]
+  published: {tag: rust-v0.180.0-alpha.8, commit: f3be2adf3d79cb6e53b017b22f852bc98cf9af51, published_utc: '2026-12-18T22:17:00Z'}
+  supersedes_research_only: rust-v0.180.0-alpha.5
+  verified_merge_ancestry:
+    included: {68501: 109340dbeb4272be16637e43606216b2c04ccf55, 68887: f4e57c4f29c78750ffc27192ac49a446efc327f8, 69151: 137c8858bf9db9b120d68c4b96ac8f54fa4eb2b2, 69198: 2224f455515c1d6d524b6595f6f033ebcf1aafd0}
+    excluded: {69207: 88d25487212e02b9828122f7fd6be7bda07c7c0d, 69206: 512c3f277f3e6bc4433afae8fd20cc264f29fc7f, 69298: c1d4e2d284de0ad171d22952f8e139e70a5c97e3, 69301: 9598f4931424bdf0863b86a5d4d2d1d733575b3f, 69320: 228aae5e05dec4fc82fef2cac39c74659d197b25}
+  reporter_only: [69341, 69392, 69091]
+  host_gates_unqualified:
+    execution: Replace under the same public ID before enqueue, sample, dequeue, interruption and final handoff. Abort reservations and prove unread input remains eligible exactly once.
+    locking: Establish one acquisition order. Never await mailbox, persistence, transport or callbacks under active-turn state. Race shutdown against late input and final-answer deferral.
+    interaction: Complete model output with unanswered question and unsent draft. Disconnect observer and clean up blank sessions independently. Preserve human text and active work.
+    routing: Reject registered non-writer backend. Revalidate incarnation after reconnect, environment readiness and executor connectivity independently.
+    recovery: Drop confirmation, show empty queue, simulate write error after commit. Require authoritative reconciliation before retry or semantic ACK.
+    context: Measure automation retention across compactions separately from verbatim human instruction preservation. Count model requests using owner telemetry.
+  live_authorized: false

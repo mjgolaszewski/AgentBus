@@ -1,3 +1,4 @@
+# Historical December 16 snapshot. Current published comparator and ancestry are in ../owner-wake-qualification.yml under december_19_execution_custody.
 document:
   kind: owner_wake_research_inventory
   status: deterministic_research_only
