@@ -478,3 +478,86 @@ def test_server_request_rejection_retains_original_rpc_deadline(monkeypatch):
     rpc._reject_server_request({'id': 99, 'params': {}}, deadline=1.25)
     assert sent[0][1] == {'deadline': 1.25}
     assert sent[0][0]['error']['code'] == -32601
+
+
+def test_execution_reservation_cannot_drain_replacement_input(monkeypatch):
+    old = CodexAppServer()
+    stale = old._reserve("thread-one")
+    stale.turn = "shared"
+    rpc = CodexAppServer()
+    current = rpc._reserve("thread-one")
+    current.turn = "shared"
+    frame = {"method": "turn/completed", "params": {"threadId": "thread-one",
+             "turn": {"id": "shared", "status": "completed"}}}
+    unread = [frame]
+    writes = []
+    monkeypatch.setattr(rpc, "_receive", lambda _: unread.pop())
+    monkeypatch.setattr(rpc, "request", lambda *a: writes.append(a))
+    with pytest.raises(CodexHostError, match="Stale"):
+        rpc._observe_terminal(frame, stale)
+    with pytest.raises(CodexHostError, match="Stale"):
+        rpc._terminal_until("thread-one", "shared", time.monotonic() + 1, stale)
+    with pytest.raises(CodexHostError, match="Stale"):
+        rpc._request_interrupt("thread-one", "shared", stale)
+    assert unread == [frame] and not writes and not rpc.terminal_turns
+    assert rpc._terminal_until("thread-one", "shared", time.monotonic() + 1, current) == "completed"
+    with pytest.raises(CodexHostError, match="Stale"):
+        rpc._observe_terminal(frame, current)
+
+
+def test_execution_reservation_never_waits_or_reopens(monkeypatch):
+    rpc = CodexAppServer()
+    with rpc._reservation:
+        with pytest.raises(CodexHostError, match="busy"):
+            rpc._reserve("thread-one")
+    def fail(*args):
+        assert not rpc._reservation.locked()
+        raise CodexHostError("response lost")
+    monkeypatch.setattr(rpc, "request", fail)
+    with pytest.raises(TurnStartUncertain):
+        rpc.start_turn("thread-one", "message")
+    assert rpc._execution.closed
+    with pytest.raises(CodexHostError, match="fresh transport"):
+        rpc.start_turn("thread-one", "replacement")
+
+
+def test_replacement_during_observation_blocks_terminal_handoff():
+    rpc = CodexAppServer()
+    current = rpc._reserve("thread-one")
+    current.turn = "shared"
+    rpc.set_turn_observer(lambda *_: setattr(current, "closed", True))
+    with pytest.raises(CodexHostError, match="Stale"):
+        rpc._observe_terminal({"method": "turn/completed", "params": {"threadId": "thread-one",
+                              "turn": {"id": "shared", "status": "completed"}}}, current)
+    assert not rpc.terminal_turns
+
+
+def test_internal_start_write_error_has_unknown_outcome(monkeypatch):
+    rpc = CodexAppServer()
+    monkeypatch.setattr(rpc, "_send", lambda *args, **kwargs: None)
+    monkeypatch.setattr(rpc, "_receive", lambda _: {"id": 1, "error": {"code": -32603, "message": "write failed"}})
+    with pytest.raises(TurnStartUncertain):
+        rpc.start_turn("thread", "input")
+    assert rpc._execution.closed
+
+
+def test_stale_worker_cannot_sample_buffer_or_interrupt(monkeypatch):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    from types import SimpleNamespace
+
+    rpc = CodexAppServer()
+    current = rpc._reserve("thread")
+    current.turn = "shared"
+    rpc.proc = SimpleNamespace(stdout=object())
+    raw = b'{"method":"turn/started"}\n'
+    rpc.buffer = bytearray(raw)
+    writes = []
+    monkeypatch.setattr(rpc, "request", lambda *args: writes.append(args))
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        assert pool.submit(threading.current_thread).result() is not current.worker
+        with pytest.raises(CodexHostError, match="Stale"):
+            pool.submit(rpc._receive, time.monotonic() + 1).result()
+        with pytest.raises(CodexHostError, match="Stale"):
+            pool.submit(rpc._request_interrupt, "thread", "shared", current).result()
+    assert rpc.buffer == raw and not writes

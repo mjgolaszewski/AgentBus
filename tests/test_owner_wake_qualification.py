@@ -471,3 +471,24 @@ def test_idle_label_cannot_override_owner_conflicts(setup, monkeypatch, facts):
     assert result["status"] == "notification_only"
     assert not host.prompts and ("resume", "thread-one") not in host.calls
     assert profile.get("ack_cursor", 0) == 0
+
+
+def test_write_error_after_commit_retains_reservation_and_unread_mail(setup, monkeypatch):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    save = wake._save
+    def committed(binding_path, state):
+        save(binding_path, state)
+        if (state.get("last_attempt") or {}).get("state") == "accepted":
+            raise OSError("lost persistence confirmation")
+    monkeypatch.setattr(wake, "_save", committed)
+    with pytest.raises(OSError, match="lost persistence"):
+        wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    monkeypatch.setattr(wake, "_save", save)
+    put(path, profile, message(2))
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert result["status"] == "uncertain" and len(host.prompts) == 1
+    assert wake.eligible_events(path, profile) == ["MESSAGE:2", "MESSAGE:1"]
+    assert profile.get("ack_cursor", 0) == 0
