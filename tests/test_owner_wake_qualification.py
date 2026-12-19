@@ -419,3 +419,55 @@ def test_foreign_binding_is_rejected_before_host_observation(setup, field, forei
     with pytest.raises(wake.ClientError):
         wake.bind(values, identity, 'thread-two', factory)
     assert binding_path.read_bytes() == before and not host.calls and not initialized
+
+
+def test_empty_view_cannot_settle_uncertain_attempt(setup):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    host.failure = TurnStartUncertain("reply lost")
+    wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    profile["ack_cursor"] = 1
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    state = wake._load(wake._state_path(values, profile["chat_id"]))
+    assert state["wake_intent"]["state"] == "uncertain"
+    assert result["status"] == "uncertain"
+    assert len(host.prompts) == 1
+
+
+def test_late_observer_cannot_overwrite_replacement_execution(setup, monkeypatch):
+    monkeypatch.setattr(wake, "MIN_WAKE_INTERVAL_SECONDS", 0)
+    values, identity, profile, path, host = setup
+    callbacks = []
+    monkeypatch.setattr(host, "set_turn_observer", callbacks.append, raising=False)
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    for i in (1, 2):
+        put(path, profile, message(i))
+        wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert len(callbacks) == 2
+    binding = wake._state_path(values, profile["chat_id"])
+    before = binding.read_bytes()
+    callbacks[0]("thread-one", "turn-one", "interrupted")
+    assert binding.read_bytes() == before
+
+
+@pytest.mark.parametrize("facts", [
+    {"backendId": "remote", "writerBackendId": "other", "registered": True},
+    {"environment": {"selected": True, "ready": False, "connected": True}},
+    {"environment": {"selected": True, "ready": True, "connected": False}},
+    {"pendingInteractions": ["question"]}, {"unsentDraft": "private"},
+    {"observerOnly": True}, {"cleanupPending": True},
+])
+def test_idle_label_cannot_override_owner_conflicts(setup, monkeypatch, facts):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    read = host.read_thread
+    monkeypatch.setattr(host, "read_thread", lambda thread: {**read(thread), **facts})
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert result["status"] == "notification_only"
+    assert not host.prompts and ("resume", "thread-one") not in host.calls
+    assert profile.get("ack_cursor", 0) == 0

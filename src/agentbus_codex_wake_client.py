@@ -31,11 +31,13 @@ from src.agentbus_codex_rpc_client import (
 )
 from src.agentbus_codex_wake_events_client import _candidate, _fingerprint, _prompt, controls_projected, eligible_events
 from src.agentbus_codex_wake_intent_client import (
+    _turn_max_seconds,
     attach_observer,
     observe_host,
     record_intent,
     record_result,
     recover_legacy_scope,
+    routing_conflict,
 )
 from src.agentbus_poll_client import ensure_worker, worker_running
 from src.agentbus_scope_client import FIELDS, scope, scoped_api, verify_projection
@@ -53,17 +55,6 @@ class WakeBinding(dict[str, Any]):
 
 MAX_WAKES_PER_HOUR = 12
 MIN_WAKE_INTERVAL_SECONDS = 20
-
-
-def _turn_max_seconds(values: dict[str, str]) -> int:
-    raw = values.get("AGENTBUS_CODEX_TURN_MAX_SECONDS", "600")
-    try:
-        seconds = int(raw)
-    except ValueError:
-        raise ClientError("AGENTBUS_CODEX_TURN_MAX_SECONDS must be 60 to 3600") from None
-    if not 60 <= seconds <= 3600:
-        raise ClientError("AGENTBUS_CODEX_TURN_MAX_SECONDS must be 60 to 3600")
-    return seconds
 
 
 def _now() -> str:
@@ -180,7 +171,10 @@ def _locked(path: Path) -> Iterator[None]:
         raise ClientError("Refusing symlinked Codex wake state")
     with lock_path.open("a") as lock:
         os.chmod(lock_path, 0o600)
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ClientError("Wake operation in progress; retain pending mail and retry after reconciliation") from None
         yield
 
 
@@ -262,6 +256,8 @@ def bind(values: dict[str, str], identity: str, thread_id: str,
                 thread = host.read_thread(thread_id)
         except CodexHostError as exc:
             raise ClientError(str(exc)) from None
+        if routing_conflict(thread):
+            raise ClientError("Cannot bind an unverified or unavailable conversation owner")
         if thread.get("ephemeral") is True:
             raise ClientError("An ephemeral Codex thread cannot be a durable wake target")
         if prior and prior.legacy_scope_recovered:
@@ -510,6 +506,10 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
             except ClientError as exc:
                 return {'status':'notification_only', 'reason':str(exc), 'eligible':refs}
         if not refs:
+            prior = state.get("last_attempt") or {}
+            if live and not state.get("lifecycle_recovery_required") and prior.get("state") in {"starting", "uncertain", "accepted"}:
+                return {"status": "uncertain", "attempt_id": prior["attempt_id"],
+                        "operator_action": "empty projection cannot settle submission; reconcile original host history"}
             if live and state.get('lifecycle_recovery_required'):
                 return finish({'status':'notification_only', 'reason':'expired_work_lease_requires_owner_recovery', 'eligible':[]})
             if scan_error:
@@ -583,10 +583,15 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
             return finish(rate)
         try:
             with host_factory() as host:
+                initial = None
                 for observation in range(2):
                     thread = host.read_thread(state["thread_id"])
                     if not isinstance(thread, dict) or thread.get("id") != state["thread_id"] or thread.get("ephemeral") is not False:
                         return finish({"status": "host_identity_mismatch", "eligible": refs})
+                    conflict = routing_conflict(thread, initial)
+                    if conflict:
+                        return finish({"status": "notification_only", "reason": conflict, "eligible": refs})
+                    initial = dict(thread)
                     status = thread.get("status")
                     host_state = status.get("type") if isinstance(status, dict) else None
                     if host_state == "active":

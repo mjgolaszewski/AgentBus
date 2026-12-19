@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
@@ -125,7 +126,7 @@ def observe_host(binding: dict, thread_id: str, turn_id: str, status: str) -> bo
     phase = {"queued": "queued", "inProgress": "running", "completed": "completed",
              "interrupted": "blocked", "failed": "blocked"}.get(status)
     current = (binding.get("wake_intent") or {}).get("state")
-    if ((current in {"completed", "acknowledged"} and phase in {"queued", "running"})
+    if (current in {"completed", "acknowledged"}
             or (current == "running" and phase == "queued")):
         return False
     return bool(phase and record_intent(binding, phase, attempt["candidate_ids"],
@@ -136,7 +137,13 @@ def attach_observer(host, binding: dict, path: Path, save: Callable) -> None:
     """Only exact host facts can update execution state while the adapter waits."""
     setter = getattr(host, "set_turn_observer", None)
     if setter is not None:
+        reservation = binding["last_attempt"]
+        worker = threading.current_thread()
+
         def observed(thread_id: str, turn_id: str, status: str) -> None:
+            if (threading.current_thread() is not worker or binding.get("last_attempt") is not reservation
+                    or reservation["state"] != "accepted" or reservation["wake_epoch"] != binding["wake_epoch"]):
+                return
             if observe_host(binding, thread_id, turn_id, status):
                 save(path, binding)
         setter(observed)
@@ -146,6 +153,9 @@ def record_result(binding: dict, profile: dict, refs: list[str], result: dict) -
     status = result["status"]
     if status == "control_projection_pending" and (binding.get("wake_intent") or {}).get("state") in IN_FLIGHT:
         return False
+    if (binding.get("last_attempt") or {}).get("state") in {"starting", "uncertain", "accepted"}:
+        if status not in {"uncertain", "turn_completion_unobserved"}:
+            return False
     if status == "no_action":
         intent = binding.get("wake_intent")
         pending = intent["candidate_ids"] if intent else []
@@ -160,3 +170,33 @@ def record_result(binding: dict, profile: dict, refs: list[str], result: dict) -
              "turn_completed": "completed"}.get(status, "blocked")
     return record_intent(binding, phase, refs, reason=status,
                          turn_id=(binding.get("last_attempt") or {}).get("turn_id"))
+
+
+def routing_conflict(thread: dict, previous: dict | None = None) -> str | None:
+    """Optional adapter observations are vetoes only, never proof of authority."""
+    backend = thread.get("backendId")
+    if "backendId" in thread or "writerBackendId" in thread or "registered" in thread:
+        if not isinstance(backend, str) or not backend.strip() or backend != thread.get("writerBackendId"):
+            return "writer_backend_unverified"
+    if previous is not None and any(thread.get(k) != previous.get(k)
+                                    for k in ("backendId", "ownerGeneration", "connectionGeneration")):
+        return "owner_changed"
+    if "environment" in thread:
+        env = thread["environment"]
+        if not isinstance(env, dict) or any(env.get(k) is not True for k in ("selected", "ready", "connected")):
+            return "environment_not_ready"
+    for field in ("pendingInteractions", "unsentDraft", "observerOnly", "cleanupPending"):
+        if thread.get(field):
+            return field
+    return None
+
+
+def _turn_max_seconds(values: dict[str, str]) -> int:
+    raw = values.get("AGENTBUS_CODEX_TURN_MAX_SECONDS", "600")
+    try:
+        seconds = int(raw)
+    except ValueError:
+        raise ClientError("AGENTBUS_CODEX_TURN_MAX_SECONDS must be 60 to 3600") from None
+    if not 60 <= seconds <= 3600:
+        raise ClientError("AGENTBUS_CODEX_TURN_MAX_SECONDS must be 60 to 3600")
+    return seconds
