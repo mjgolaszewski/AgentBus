@@ -4,7 +4,7 @@ document:
   id: agentbus-phase-24-workitems
   version: 1.0.0
   generated_at_utc: '2026-12-19T00:00:00Z'
-  status: active
+  status: completed
   path: plans/phase-24-workitems.yml
   phase_id: P24
 workitems:
