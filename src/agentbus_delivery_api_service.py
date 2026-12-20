@@ -11,7 +11,8 @@ from src.agentbus_federation_service import CustodyCapacityError
 from src.agentbus_local_delivery_service import LocalDeliveryRejected, fingerprint, request_identity
 from src.agentbus_message_lifecycle_service import LifecycleRejected
 from src.agentbus_participation_store_service import StoppedMessageSession
-from src.agentbus_send_policy_service import SessionAuthorityError, validate_new_send
+from src.agentbus_reply_policy_service import ExpiredReplyThread, MissingReplyClaim
+from src.agentbus_send_policy_service import SessionAuthorityError, UnsupportedSlackTarget, validate_new_send
 from src.agentbus_send_rate_service import SendRateExceeded
 
 
@@ -68,6 +69,12 @@ async def send_message(request, message, session_token, response):
             store.lifecycle.observe_clock()
         raise HTTPException(exc.status, str(exc),
                             headers={'Retry-After': '60'} if exc.status == 503 else None) from None
+    except MissingReplyClaim as exc:
+        raise HTTPException(409, str(exc), headers={'X-AgentBus-Recovery-Code': 'reply_claim_required'}) from None
+    except ExpiredReplyThread as exc:
+        raise HTTPException(409, str(exc), headers={'X-AgentBus-Recovery-Code': 'reply_thread_expired'}) from None
+    except UnsupportedSlackTarget as exc:
+        raise HTTPException(422, str(exc), headers={'X-AgentBus-Recovery-Code': 'unsupported_slack_target'}) from None
     except PermissionError as exc:
         raise HTTPException(409, str(exc)) from None
     except ValueError as exc:
