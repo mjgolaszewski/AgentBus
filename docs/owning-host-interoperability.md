@@ -181,3 +181,59 @@ live canary requires a disposable supported owner, exact harmless input, bounded
 resources, independent observations, stop conditions and separate authorization.
 Until its applicable gates pass, keep unqualified owners notification-only and
 leave the human's working conversation undisturbed.
+
+## December 19 update to the owner gates
+
+The [published alpha.8](https://github.com/openai/codex/releases/tag/rust-v0.180.0-alpha.8)
+supersedes **0.180.0-alpha.5** for research. The installed 0.178-era observations
+above remain historical. The [qualification matrix](../audits/owner-wake-qualification.yml)
+pins merge hashes compared with the peeled tag. An ancestor proves source
+inclusion only. No installed editor, writer handoff or model wake is qualified.
+
+* [Final-answer deferral](https://github.com/openai/codex/pull/68501),
+  [shutdown](https://github.com/openai/codex/pull/68887),
+  [stale completion](https://github.com/openai/codex/pull/69151) and
+  [execution-scoped input](https://github.com/openai/codex/pull/69198)
+  are included. A recovered execution can reuse a public turn ID. Fence each
+  enqueue, sample, dequeue, interruption and final handoff. Abort must leave
+  unread mail available to its rightful consumer. The [lock-order change](https://github.com/openai/codex/pull/69207)
+  is outside this tag. Never wait for a mailbox while holding active turn state.
+* Also outside this tag, [draft handling](https://github.com/openai/codex/pull/69206)
+  and [blank session cleanup](https://github.com/openai/codex/pull/69298)
+  distinguish model termination from a pending human answer, unsent draft,
+  observer attachment and deletion eligibility. Preserve each independently.
+  [Environment lifecycle](https://github.com/openai/codex/pull/69301)
+  separates selection, readiness and current connectivity. A [failed write](https://github.com/openai/codex/pull/69320)
+  can still commit. Reconcile the original effect before repeating it.
+* Reporter evidence only. [Remote registration](https://github.com/openai/codex/issues/69341)
+  cannot confer writer authority. Reject another backend without takeover.
+  An [empty queue after reconnect](https://github.com/openai/codex/issues/69392)
+  cannot settle a lost submission. Retain the original attempt and withhold retry
+  and semantic ACK. [Compaction overhead](https://github.com/openai/codex/issues/69091)
+  motivates keeping deterministic protocol traffic local. Test preservation
+  of human instructions independently before changing any retention behavior.
+
+### What the experimental adapter can enforce locally
+
+Each dedicated stdio transport gets one local start reservation. It cannot
+be reused after abort or completion. Only its owning worker can sample frames,
+take a terminal result or request interruption. Repeated start notifications
+invalidate the observation. The reservation mutex is try-only and is released
+before I/O. The separate nonblocking binding lease serializes a single writer
+through reconciliation. Mail stays in AgentBus and is never drained by a
+host observer. Failure after a write can leave the original attempt durable.
+Read that attempt and correlate its exact marker before considering a retry.
+
+Optional adapter observations such as `backendId`, `writerBackendId`,
+generation, environment, pending questions and draft state are **vetoes**.
+These names describe local fixtures and adapter checks. They are not a claim
+that current Codex supplies those fields. Unknown fields cannot establish
+authority. Existing standalone mode is still experimental. A local reservation
+cannot fence an unseen server-side replacement. The public interrupt request
+still names a thread and turn, and a lost notification can hide a replacement.
+Native mailbox concurrency and atomic owner admission require owner-side evidence.
+
+Keep protocol bookkeeping and polling loops out of the model prompt. The
+adapter quotes no message body into the start marker. Original content remains
+in the scoped mailbox. Whether a host preserves human instructions through
+compaction requires a separate controlled experiment.

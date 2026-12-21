@@ -854,3 +854,62 @@ def test_http_capacity_reason_does_not_mislabel_other_storage_rejections(tmp_pat
             assert not store.read(CHANNEL).messages
     finally:
         asyncio.run(http.aclose())
+
+
+def test_expired_slack_reply_diagnostic_requires_complete_root_expiry(tmp_path):
+    from src.agentbus_message_lifecycle_service import LifecyclePolicy
+    settings = Settings(api_token='local-test-secret', slack_bot_token='xoxb-test',
+        slack_app_token='xapp-test', slack_channel=CHANNEL, db_path=tmp_path / 'expiry.sqlite3',
+        local_delivery_version=1)
+    def respond(request):
+        assert request.url.path == '/api/auth.test'
+        return httpx.Response(200, json={'ok': True, 'bot_id': BOT_ID})
+    http = httpx.AsyncClient(transport=httpx.MockTransport(respond))
+    app = create_app(settings, http_client=http, socket_factory=FakeSocket)
+    try:
+        with TestClient(app) as client:
+            store = app.state.store
+            secret = 'lifecycle-http-session-secret-at-least-32'
+            enroll_for_thread(store, 'agentbus:flower', secret)
+            enroll_for_thread(store, 'agentbus:other', 'lifecycle-other-session-secret-at-least-32')
+            store.lifecycle.activate_fresh(LifecyclePolicy())
+            headers = {**AUTH, 'X-AgentBus-Session-Token': secret,
+                'X-AgentBus-Inbox-ID': store.channels.inbox_id(CHANNEL), 'X-AgentBus-Lifecycle-Version': '1',
+                'X-AgentBus-Delivery-Version': '2', 'Idempotency-Key': str(uuid4())}
+            headers['X-AgentBus-Request-Epoch'] = client.get('/v1/info', headers=headers).json()['lifecycle']['request_epoch']
+            root = SendMessage(sender='agentbus:other', text='root', audience='broadcast', recipient='all')
+            root._sender_assurance = 'session'
+            saved = store.append(CHANNEL, '100.000001', root)
+            raw = SendMessage(sender='slack:U12345678', audience='unrouted', thread_ts=saved.slack_ts, text='question')
+            raw._sender_assurance = 'slack-human'
+            item = store.append(CHANNEL, '100.000002', raw)
+            body = {'sender': 'agentbus:flower', 'text': 'answer'}
+            reply = {**body, 'reply_to_cursor': store.channels.public_cursor(CHANNEL, item.cursor)}
+            def check(expected):
+                result = client.post('/v1/messages', headers=headers, json=reply)
+                assert result.status_code == 409, result.text
+                assert result.headers.get('X-AgentBus-Recovery-Code') == expected
+            check('reply_claim_required')
+            with store._lock, store._db:
+                assert store._db.execute("UPDATE lifecycle_targets SET state='expired_unclaimed' WHERE cursor=? "
+                    "AND chat_id=(SELECT min(chat_id) FROM lifecycle_targets WHERE cursor=?)",
+                    (saved.cursor, saved.cursor)).rowcount == 1
+            check('reply_claim_required')
+            with store._lock, store._db:
+                store._db.execute("UPDATE lifecycle_targets SET state='expired_unclaimed' WHERE cursor=?", (saved.cursor,))
+            check('reply_thread_expired')
+            direct = client.post('/v1/messages', headers={**headers, 'Idempotency-Key': str(uuid4())},
+                                 json={**body, 'recipient': raw.sender})
+            assert direct.status_code == 422
+            assert direct.headers['X-AgentBus-Recovery-Code'] == 'unsupported_slack_target'
+            assert store.claimant(CHANNEL, item.cursor) is None
+            assert store._db.execute('SELECT count(*) FROM messages').fetchone()[0] == 2
+            fresh = SendMessage(sender=raw.sender, audience='unrouted', text='other')
+            fresh._sender_assurance = 'slack-human'
+            other = store.append(CHANNEL, '100.000003', fresh)
+            reply['reply_to_cursor'] = store.channels.public_cursor(CHANNEL, other.cursor)
+            check('reply_claim_required')
+            store.claim(CHANNEL, other.cursor, 'agentbus:other')
+            check(None)
+    finally:
+        asyncio.run(http.aclose())

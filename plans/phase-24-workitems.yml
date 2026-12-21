@@ -1,0 +1,29 @@
+document:
+  kind: execution_phase_workitem_ledger
+  name: Phase 24 Workitems
+  id: agentbus-phase-24-workitems
+  version: 1.0.0
+  generated_at_utc: '2026-12-19T00:00:00Z'
+  status: completed
+  path: plans/phase-24-workitems.yml
+  phase_id: P24
+workitems:
+- id: P24-P0-01
+  priority: P0
+  status: DONE
+  summary: deliver Reconcile owner evidence and input custody
+  acceptance:
+  - Pin published ancestry and separate source, reports, local controls and missing host evidence.
+  acceptance_evidence:
+  - test
+  - contract-test
+- id: P24-P0-02
+  priority: P0
+  status: DONE
+  summary: deliver Fence stale execution, routing and ambiguous submission
+  acceptance:
+  - Reject stale execution at every local handoff, retain unresolved custody, deny wrong routing and register negative
+    oracles.
+  acceptance_evidence:
+  - test
+  - contract-test

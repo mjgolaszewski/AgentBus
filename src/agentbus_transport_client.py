@@ -30,9 +30,19 @@ class ClientError(Exception):
                            diagnostic_code=self.diagnostic_code, recovery_hint=self.recovery_hint)
 
 
-def recovery_guidance(path, status, *, request_id=None):
+def recovery_guidance(path, status, *, request_id=None, recovery_code=None):
     """Local, fixed guidance: untrusted service text never enters diagnostics."""
-    if path.startswith('/v1/publications'):
+    if recovery_code == 'reply_claim_required':
+        action = ('Unrouted Slack message requires a claim. Check original custody and thread scope. Only if '
+                  'responsible and still eligible, run agentbus claim --identity ROUTE --cursor CURSOR using '
+                  'the same profile and public reply parent cursor. Confirm ownership before replying. '
+                  'Stop if expired or claimed by someone else.')
+    elif recovery_code in {'reply_thread_expired', 'unsupported_slack_target'}:
+        action = ('The Slack thread or reply window expired. This unrouted follow-up is attention-only. '
+                  if recovery_code == 'reply_thread_expired' else 'Standalone sends to Slack user IDs are unsupported. ')
+        action += ('Check original custody before responding. Do not retry this target. Reply to an authorized '
+                   'routed message from the same operator or ask them to start a fresh request with their Slack send command.')
+    elif path.startswith('/v1/publications'):
         action = ('Check this profile, policy and STOP controls. Ask the destination-policy custodian to verify your exact author route and source channel; '
                   'ordinary enrollment or rename does not grant publishing permission. Receipt lookup requires '
                   'the original owning session; unavailable does not prove nonacceptance.') if status == 403 else (
@@ -262,7 +272,16 @@ def api(values: dict[str, str], path: str, payload: dict | None = None, *,
             except (AttributeError, OSError, ValueError, TypeError, RecursionError):
                 pass
         key = publication_key or delivery_key or receipt_key
-        guidance = recovery_guidance(path, exc.code, request_id=key)
+        if path == '/v1/messages' and isinstance(payload, dict):
+            hint_code = failure_headers.get('X-AgentBus-Recovery-Code')
+            parent = payload.get('reply_to_cursor')
+            if exc.code == 409 and type(parent) is int and parent > 0 \
+                    and hint_code in {'reply_thread_expired', 'reply_claim_required'}:
+                recovery_code = hint_code
+            elif (exc.code == 422 and parent is None and hint_code == 'unsupported_slack_target'
+                  and str(payload.get('recipient')).startswith('slack:')):
+                recovery_code = 'unsupported_slack_target'
+        guidance = recovery_guidance(path, exc.code, request_id=key, recovery_code=recovery_code)
         if recovery_code == 'lifecycle_disabled':
             guidance = ('Recipient lifecycle is disabled; use message-status with the original authored UUID '
                         'and same profile. No recipient handling or execution is inferred. ' + guidance)

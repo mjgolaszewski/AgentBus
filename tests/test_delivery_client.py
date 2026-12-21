@@ -657,3 +657,35 @@ def test_retry_status_locator_uses_current_profile_without_rewriting_original_se
     receipt=deliver_payload({"_AGENTBUS_DELIVERY_VERSION":"1"},profile,{},payload,post,message_id=key)["delivery_receipt"]
     assert receipt["request_id"]==key and receipt["status"]["identity"]==profile["identity"]
     assert calls[0][0]["sender"]=="local:agentbus:original" and calls[0][1]["delivery_key"]==key
+
+
+@pytest.mark.parametrize('status,code,body,expected', [
+    (409, 'reply_thread_expired', {'reply_to_cursor': 3}, 'attention-only'),
+    (409, 'reply_claim_required', {'reply_to_cursor': 3}, 'agentbus claim'),
+    (422, 'unsupported_slack_target', {'recipient': 'slack:U123'}, 'Standalone sends'),
+    (409, 'reply_thread_expired', {}, None),
+    (422, 'reply_thread_expired', {'reply_to_cursor': 3}, None),
+    (409, 'private-code', {'reply_to_cursor': 3}, None),
+    (422, 'unsupported_slack_target', {'recipient': 'agentbus:other'}, None),
+])
+def test_reply_diagnostic_is_scoped(monkeypatch, status, code, body, expected):
+    import io
+    from urllib.error import HTTPError
+
+    from src import agentbus_transport_client as transport
+    class Opener:
+        def open(self, *_args, **_kwargs):
+            raise HTTPError('http://localhost', status, 'blocked', {'X-AgentBus-Recovery-Code': code},
+                            io.BytesIO(b'private-response-body'))
+    monkeypatch.setattr(transport, 'build_opener', lambda *_: Opener())
+    key = '00000000-0000-4000-8000-000000000099'
+    with pytest.raises(ClientError) as failed:
+        transport.api({'AGENTBUS_URL': 'http://localhost', 'AGENTBUS_API_TOKEN': 'private-bearer',
+                       '_AGENTBUS_DELIVERY_VERSION': '1'}, '/v1/messages', body,
+                      session_token='private-session', delivery_key=key)
+    assert failed.value.recovery_code == (code if expected else None)
+    text = str(failed.value)
+    if expected:
+        assert expected in text
+        assert ('agentbus claim' in text) == (code == 'reply_claim_required')
+    assert 'private-' not in text and key in text and 'message-status' in text

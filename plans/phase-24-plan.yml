@@ -1,0 +1,42 @@
+document:
+  kind: execution_phase_plan
+  name: Phase 24 Plan
+  id: agentbus-phase-24-plan
+  version: 1.0.0
+  generated_at_utc: '2026-12-19T00:00:00Z'
+  status: completed
+  path: plans/phase-24-plan.yml
+phase:
+  id: P24
+  build_block: execution_custody
+  planner: codex
+  date: '2026-12-19'
+  scope_source:
+  - AGENTS.yml
+  - plans/product-spec.yml
+  - plans/build-plan.yml
+  - plans/phase-ledger.yml
+  - MEMORY.yml
+delivery_contract:
+  tightly_scoped_deliverables:
+  - Reconcile owner evidence and input custody
+  - Fence stale execution, routing and ambiguous submission
+  parallelizable_workstreams:
+  - id: P24-WS1
+    name: single_executor
+  hard_dependencies:
+  - P23
+  docker_first_local_runtime: repo_native_validation_and_governance_commands
+  completeness_standard: full_completeness_for_declared_scope
+scope_lock:
+- order: 1
+  statement: keep the phase narrowly scoped to declared deliverables and update canonical governed artifacts in
+    the same change
+- order: 2
+  statement: 'Continue #75 and archive #128 under agentbus_host_adapter, Codex wake v1. Local execution custody
+    only. No native host implementation, release, takeover or live invocation.'
+verification_plan:
+- make governance-validate
+- make test
+- make contract-test
+- make release-check

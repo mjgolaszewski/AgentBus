@@ -98,6 +98,8 @@ def deliver_payload(values, send_profile, info, payload, api, *, message_id=None
                 'status': {'command': 'message-status', 'identity': send_profile.get('identity', payload['sender']),
                            'message_id': key, 'scope': 'same_session'}}}
     except ClientError as exc:
+        if exc.recovery_code in {'reply_thread_expired', 'reply_claim_required', 'unsupported_slack_target'}:
+            raise
         if exc.status == 410:
             raise exc.with_context(f'Request expired. Its identity {key} is retained; do not resubmit under a new UUID. {exc}',
                                    request_id=key) from None

@@ -6,6 +6,7 @@ import json
 import os
 import select
 import subprocess
+import threading
 import time
 from typing import Any, Callable
 
@@ -26,11 +27,24 @@ class CodexHostRejected(CodexHostError):
     """The host explicitly rejected a request."""
 
 
+class _Execution:
+    """One opaque local reservation per dedicated stdio transport, never a host lease."""
+
+    def __init__(self, thread: str):
+        self.worker = threading.current_thread()
+        self.thread = thread
+        self.turn: str | None = None
+        self.started = False
+        self.closed = False
+
+
 class CodexAppServer:
     """Connect to the local host daemon without owning its threads or credentials."""
 
     def __init__(self, command: tuple[str, ...] = ("codex", "app-server", "--listen", "stdio://"),
                  timeout: float = 10.0):
+        self._execution: _Execution | None = None
+        self._reservation = threading.Lock()
         self.command = command
         self.timeout = timeout
         self.proc: subprocess.Popen[bytes] | None = None
@@ -41,6 +55,25 @@ class CodexAppServer:
         self.interrupt_requested: set[tuple[str, str]] = set()
         self.last_turn_status = "unknown"
         self.turn_observer: Callable[[str, str, str], None] | None = None
+
+    def _reserve(self, thread_id: str) -> _Execution:
+        if not self._reservation.acquire(blocking=False):
+            raise CodexHostError("Codex execution reservation busy")
+        try:
+            if self._execution is not None:
+                raise CodexHostError("Use a fresh transport for a new execution")
+            self._execution = _Execution(thread_id)
+            self.terminal_turns.clear()
+            self.rejected_turn_requests.clear()
+            self.interrupt_requested.clear()
+            return self._execution
+        finally:
+            self._reservation.release()
+
+    def _check(self, execution: _Execution | None) -> None:
+        if (execution is not self._execution or (execution is not None and
+                (execution.closed or execution.worker is not threading.current_thread()))):
+            raise TurnCompletionUncertain("Stale Codex execution; retain unread input and reconcile")
 
     def set_turn_observer(self, observer: Callable[[str, str, str], None]) -> None:
         self.turn_observer = observer
@@ -62,6 +95,9 @@ class CodexAppServer:
         return self
 
     def __exit__(self, *_args: object) -> None:
+        if self._execution is not None:
+            self._execution.closed = True
+        self.turn_observer = None
         if self.proc is None:
             return
         if self.proc.poll() is None:
@@ -93,11 +129,14 @@ class CodexAppServer:
             raise CodexHostError("Codex host connection closed during request") from None
 
     def _receive(self, deadline: float) -> dict[str, Any]:
+        execution = self._execution
+        self._check(execution)
         if self.proc is None or self.proc.stdout is None:
             raise CodexHostError("Codex host connection is closed")
         while True:
             if time.monotonic() >= deadline:
                 raise CodexHostError("Codex host request timed out")
+            self._check(execution)
             if b"\n" in self.buffer:
                 line, _, remainder = self.buffer.partition(b"\n")
                 self.buffer = bytearray(remainder)
@@ -122,6 +161,8 @@ class CodexAppServer:
                 raise CodexHostError("Codex host frame exceeded size limit")
 
     def request(self, method: str, params: dict[str, Any], *, deadline: float | None = None) -> dict[str, Any]:
+        execution = self._execution
+        self._check(execution)
         deadline = min(deadline, time.monotonic() + self.timeout) if deadline is not None else time.monotonic() + self.timeout
         if time.monotonic() >= deadline:
             raise CodexHostError("Codex host recovery deadline exhausted")
@@ -129,11 +170,16 @@ class CodexAppServer:
         self.next_id += 1
         self._send({"method": method, "id": request_id, "params": params}, deadline=deadline)
         while True:
+            self._check(execution)
             frame = self._receive(deadline)
+            self._check(execution)
             if frame.get("id") == request_id and "method" not in frame:
                 if "error" in frame:
                     error = frame["error"]
                     detail = error.get("message", "unknown error") if isinstance(error, dict) else "unknown error"
+                    if method == "turn/start" and (not isinstance(error, dict) or
+                            error.get("code") not in (-32601, -32602, 400, 401, 403, 409)):
+                        raise TurnStartUncertain("Host write may have committed; reconcile original attempt")
                     raise CodexHostRejected(f"Codex host rejected {method}: {detail}")
                 result = frame.get("result")
                 if not isinstance(result, dict):
@@ -142,7 +188,7 @@ class CodexAppServer:
             if "method" in frame and "id" in frame:
                 self._reject_server_request(frame, deadline=deadline)
                 continue
-            self._observe_terminal(frame)
+            self._observe_terminal(frame, execution)
 
     def _reject_server_request(self, frame: dict[str, Any], *, deadline: float | None = None) -> None:
         params = frame.get("params")
@@ -153,9 +199,12 @@ class CodexAppServer:
         self._send({"id": frame["id"], "error": {"code": -32601,
                                                  "message": "AgentBus wake adapter cannot approve host requests"}}, deadline=deadline)
 
-    def _request_interrupt(self, thread_id: str, turn_id: str) -> None:
+    def _request_interrupt(self, thread_id: str, turn_id: str, execution: _Execution | None) -> None:
+        self._check(execution)
+        if execution is None or (execution.thread, execution.turn) != (thread_id, turn_id):
+            raise TurnCompletionUncertain("No matching local execution for interrupt")
         key = (thread_id, turn_id)
-        if key in self.interrupt_requested or turn_id in self.terminal_turns:
+        if key in self.interrupt_requested or key in self.terminal_turns:
             return
         self.interrupt_requested.add(key)
         try:
@@ -165,15 +214,27 @@ class CodexAppServer:
             # The caller still waits for the exact terminal fact or times out.
             pass
 
-    def _observe_terminal(self, frame: dict[str, Any]) -> None:
+    def _observe_terminal(self, frame: dict[str, Any], execution: _Execution | None = None) -> None:
+        self._check(execution)
         if frame.get("method") not in {"turn/started", "turn/completed"}:
             return
         params = frame.get("params")
         turn = params.get("turn") if isinstance(params, dict) else None
+        if execution is not None:
+            if (not isinstance(params, dict) or params.get("threadId") != execution.thread
+                    or not isinstance(turn, dict) or not isinstance(turn.get("id"), str) or not turn["id"]
+                    or (execution.turn is not None and turn["id"] != execution.turn)):
+                return
+            if frame["method"] == "turn/started":
+                if execution.started or (execution.thread, turn["id"]) in self.terminal_turns:
+                    execution.closed = True
+                    raise TurnCompletionUncertain("Repeated start; execution identity uncertain")
+                execution.started = True
         if (self.turn_observer is not None and isinstance(params, dict)
                 and isinstance(params.get("threadId"), str) and isinstance(turn, dict)
                 and isinstance(turn.get("id"), str) and isinstance(turn.get("status"), str)):
             self.turn_observer(params["threadId"], turn["id"], turn["status"])
+            self._check(execution)
         if frame.get("method") != "turn/completed":
             return
         if (isinstance(params, dict) and isinstance(params.get("threadId"), str)
@@ -182,34 +243,47 @@ class CodexAppServer:
                 and turn.get("status") in {"completed", "interrupted", "failed"}):
             self.terminal_turns[(params["threadId"], turn["id"])] = turn["status"]
 
-    def _terminal_until(self, thread_id: str, turn_id: str, deadline: float) -> str:
+    def _terminal_until(self, thread_id: str, turn_id: str, deadline: float,
+                        execution: _Execution | None = None) -> str:
+        self._check(execution)
+        if execution and (execution.thread, execution.turn) != (thread_id, turn_id):
+            raise TurnCompletionUncertain("Cannot consume another execution's terminal")
         key = (thread_id, turn_id)
         if key in self.rejected_turn_requests and key not in self.terminal_turns:
-            self._request_interrupt(thread_id, turn_id)
+            self._request_interrupt(thread_id, turn_id, execution)
         while key not in self.terminal_turns:
+            self._check(execution)
             frame = self._receive(deadline)
+            self._check(execution)
             if "method" in frame and "id" in frame:
                 self._reject_server_request(frame, deadline=deadline)
                 if (thread_id, turn_id) in self.rejected_turn_requests:
-                    self._request_interrupt(thread_id, turn_id)
+                    self._request_interrupt(thread_id, turn_id, execution)
                 continue
-            self._observe_terminal(frame)
+            self._observe_terminal(frame, execution)
+        self._check(execution)
         self.rejected_turn_requests.discard((thread_id, turn_id))
         self.interrupt_requested.discard((thread_id, turn_id))
+        if execution is not None:
+            execution.closed = True
         return self.terminal_turns.pop(key)
 
     def await_turn_terminal(self, thread_id: str, turn_id: str, *, max_seconds: float = 3600) -> str:
         """Keep the owning stdio transport open through exact terminal status."""
+        execution = self._execution
+        self._check(execution)
+        if execution is None or (execution.thread, execution.turn) != (thread_id, turn_id):
+            raise TurnCompletionUncertain("No matching execution for terminal wait")
         try:
-            return self._terminal_until(thread_id, turn_id, time.monotonic() + max_seconds)
+            return self._terminal_until(thread_id, turn_id, time.monotonic() + max_seconds, execution)
         except CodexHostError:
             # A malformed frame can be recoverable while the accepted turn is
             # still running. Give every first wait error the same exact-turn
             # interrupt and terminal grace as a timeout.
             pass
-        self._request_interrupt(thread_id, turn_id)
+        self._request_interrupt(thread_id, turn_id, execution)
         try:
-            return self._terminal_until(thread_id, turn_id, time.monotonic() + self.timeout)
+            return self._terminal_until(thread_id, turn_id, time.monotonic() + self.timeout, execution)
         except CodexHostError:
             raise TurnCompletionUncertain("Codex turn did not reach a terminal host state") from None
 
@@ -229,6 +303,17 @@ class CodexAppServer:
             raise CodexHostError("Codex host resumed a different thread")
 
     def start_turn(self, thread_id: str, prompt: str) -> str:
+        execution = self._reserve(thread_id)
+        try:
+            turn_id = self._submit(thread_id, prompt)
+            self._check(execution)
+            execution.turn = turn_id
+            return turn_id
+        finally:
+            if execution.turn is None:
+                execution.closed = True
+
+    def _submit(self, thread_id: str, prompt: str) -> str:
         try:
             result = self.request("turn/start", {"threadId": thread_id,
                                                   "input": [{"type": "text", "text": prompt}]})

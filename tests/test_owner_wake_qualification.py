@@ -419,3 +419,154 @@ def test_foreign_binding_is_rejected_before_host_observation(setup, field, forei
     with pytest.raises(wake.ClientError):
         wake.bind(values, identity, 'thread-two', factory)
     assert binding_path.read_bytes() == before and not host.calls and not initialized
+
+
+def test_empty_view_cannot_settle_uncertain_attempt(setup):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    host.failure = TurnStartUncertain("reply lost")
+    wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    profile["ack_cursor"] = 1
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    state = wake._load(wake._state_path(values, profile["chat_id"]))
+    assert state["wake_intent"]["state"] == "uncertain"
+    assert result["status"] == "uncertain"
+    assert len(host.prompts) == 1
+
+
+def test_late_observer_cannot_overwrite_replacement_execution(setup, monkeypatch):
+    monkeypatch.setattr(wake, "MIN_WAKE_INTERVAL_SECONDS", 0)
+    values, identity, profile, path, host = setup
+    callbacks = []
+    monkeypatch.setattr(host, "set_turn_observer", callbacks.append, raising=False)
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    for i in (1, 2):
+        put(path, profile, message(i))
+        wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert len(callbacks) == 2
+    binding = wake._state_path(values, profile["chat_id"])
+    before = binding.read_bytes()
+    callbacks[0]("thread-one", "turn-one", "interrupted")
+    assert binding.read_bytes() == before
+
+
+@pytest.mark.parametrize("facts", [
+    {"backendId": "remote", "writerBackendId": "other", "registered": True},
+    {"environment": {"selected": True, "ready": False, "connected": True}},
+    {"environment": {"selected": True, "ready": True, "connected": False}},
+    {"pendingInteractions": ["question"]}, {"unsentDraft": "private"},
+    {"observerOnly": True}, {"cleanupPending": True},
+])
+def test_idle_label_cannot_override_owner_conflicts(setup, monkeypatch, facts):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    read = host.read_thread
+    monkeypatch.setattr(host, "read_thread", lambda thread: {**read(thread), **facts})
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert result["status"] == "notification_only"
+    assert not host.prompts and ("resume", "thread-one") not in host.calls
+    assert profile.get("ack_cursor", 0) == 0
+
+
+def test_write_error_after_commit_retains_reservation_and_unread_mail(setup, monkeypatch):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    save = wake._save
+    def committed(binding_path, state):
+        save(binding_path, state)
+        if (state.get("last_attempt") or {}).get("state") == "accepted":
+            raise OSError("lost persistence confirmation")
+    monkeypatch.setattr(wake, "_save", committed)
+    with pytest.raises(OSError, match="lost persistence"):
+        wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    monkeypatch.setattr(wake, "_save", save)
+    put(path, profile, message(2))
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert result["status"] == "uncertain" and len(host.prompts) == 1
+    assert wake.eligible_events(path, profile) == ["MESSAGE:2", "MESSAGE:1"]
+    assert profile.get("ack_cursor", 0) == 0
+
+
+def test_changed_writer_cannot_retarget_bound_thread(setup, monkeypatch):
+    values, identity, profile, path, host = setup
+    read = host.read_thread
+    owner = {"backendId": "a", "writerBackendId": "a", "ownerGeneration": 1}
+    monkeypatch.setattr(host, "read_thread", lambda thread: {**read(thread), **owner})
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    owner.update(backendId="b", writerBackendId="b")
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert result["reason"] == "owner_changed" and not host.prompts
+    assert ("resume", "thread-one") not in host.calls
+
+
+def test_empty_projection_reconciles_history_without_new_submission(setup):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    host.failure = TurnStartUncertain("lost")
+    wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    profile["ack_cursor"] = 1
+    host.found = ("turn-one", "completed")
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    state = wake._load(wake._state_path(values, profile["chat_id"]))
+    assert result["status"] == "already_woken" and len(host.prompts) == 1
+    assert state["wake_intent"]["state"] == "completed"
+
+
+def test_wake_content_keeps_control_loop_outside_prompt(setup):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1, text="private-human-text"))
+    wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert "poll --check" not in host.prompts[0]
+    assert "MESSAGE:1" in host.prompts[0] and "private-human-text" not in host.prompts[0]
+    assert "private-human-text" in path.with_name(path.name + ".poll.json").read_text()
+
+
+def test_busy_execution_lease_retains_unread_input(setup, monkeypatch):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    def busy(_fd, flags):
+        assert flags & wake.fcntl.LOCK_NB
+        raise BlockingIOError
+    monkeypatch.setattr(wake.fcntl, "flock", busy)
+    with pytest.raises(wake.ClientError, match="operation in progress"):
+        wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert not host.prompts and wake.eligible_events(path, profile) == ["MESSAGE:1"]
+
+
+def test_unread_mail_after_aborted_start_is_preserved(setup):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    host.failure = CodexHostRejected("aborted")
+    assert wake.run_once(values, identity, live=True, host_factory=lambda: host)["status"] == "turn_rejected"
+    assert wake.eligible_events(path, profile) == ["MESSAGE:1"]
+    assert profile.get("ack_cursor", 0) == 0
+
+
+def test_terminal_observer_rejection_preserves_admitted_custody(setup, monkeypatch):
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    def refused(*args, **kwargs):
+        raise CodexHostRejected("observer detached")
+    monkeypatch.setattr(host, "await_turn_terminal", refused)
+    assert wake.run_once(values, identity, live=True, host_factory=lambda: host)["status"] == "turn_completion_unobserved"
+    assert wake.run_once(values, identity, live=True, host_factory=lambda: host)["status"] == "uncertain"
+    assert len(host.prompts) == 1 and profile.get("ack_cursor", 0) == 0
