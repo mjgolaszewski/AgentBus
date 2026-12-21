@@ -30,6 +30,8 @@ scope_lock:
 - order: 1
   statement: keep the phase narrowly scoped to declared deliverables and update canonical governed artifacts in
     the same change
+- order: 2
+  statement: Prepare 0.16.2 from verified main, preserving reply authority and experimental wake boundaries.
 verification_plan:
 - make governance-validate
 - make test
