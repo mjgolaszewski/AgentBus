@@ -31,7 +31,7 @@ def query_reply(parts: list[str], settings, store, channel: str, actor=None, com
                 raise ValueError('Use the private page buttons.')
             page = page_number(parts[1]) if len(parts) == 2 else 0
             return (sent_reply(store, channel, actor, page=page) if parts[0] == 'sent'
-                    else attention_reply(store, channel, page=page))
+                    else attention_reply(store, channel, command=command, page=page))
         if parts[0] == 'enrollments':
             if len(parts) > 2:
                 raise ValueError(f'Use {command} enrollments, then choose a request.')
@@ -110,7 +110,7 @@ def execute_interaction(payload: dict, settings, store, web_client) -> str:
         if action.kind in {'sent_page', 'sent_replies', 'sent_open', 'attention_page'}:
             from src.agentbus_operator_mailbox_service import attention_reply, sent_reply
             if action.kind == 'attention_page':
-                return attention_reply(store, channel, page=action.page)
+                return attention_reply(store, channel, command=settings.slack_command, page=action.page)
             return sent_reply(store, channel, uid, page=action.page,
                               target=action.target or None, open_thread=action.kind == 'sent_open')
         if action.kind.startswith('identity_'):

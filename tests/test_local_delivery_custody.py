@@ -913,3 +913,68 @@ def test_expired_slack_reply_diagnostic_requires_complete_root_expiry(tmp_path):
             check(None)
     finally:
         asyncio.run(http.aclose())
+
+
+def test_attention_scopes_parent_to_agent_actor_thread_and_live_claim(tmp_path):
+    from src.agentbus_message_lifecycle_service import LifecyclePolicy
+    settings = Settings(api_token='local-test-secret', slack_bot_token='xoxb-test',
+        slack_app_token='xapp-test', slack_channel=CHANNEL, db_path=tmp_path / 'context.sqlite3',
+        slack_operator_user_ids=frozenset({'U12345678', 'U23456789'}), local_delivery_version=1)
+    http = httpx.AsyncClient(transport=httpx.MockTransport(
+        lambda _: httpx.Response(200, json={'ok': True, 'bot_id': BOT_ID})))
+    app = create_app(settings, http_client=http, socket_factory=FakeSocket)
+    try:
+        with TestClient(app) as client:
+            store = app.state.store
+            secret = 'lifecycle-http-session-secret-at-least-32'
+            other = 'lifecycle-other-session-secret-at-least-32'
+            enroll_for_thread(store, 'agentbus:flower', secret)
+            enroll_for_thread(store, 'agentbus:other', other)
+            store.lifecycle.activate_fresh(LifecyclePolicy())
+            headers = {**AUTH, 'X-AgentBus-Session-Token': secret,
+                'X-AgentBus-Inbox-ID': store.channels.inbox_id(CHANNEL), 'X-AgentBus-Lifecycle-Version': '1'}
+            assert 'attention-reply-context-v1' in client.get('/v1/info', headers=headers).json()['features']
+            def add(index, sender='slack:U12345678', thread='100.000001', assurance='slack-human', **kwargs):
+                body = SendMessage(sender=sender, text='sample', thread_ts=thread,
+                                   audience=kwargs.pop('audience', 'unrouted'), **kwargs)
+                body._sender_assurance = assurance
+                return store.append(CHANNEL, f'100.{index:06}', body)
+            root = add(1, 'agentbus:flower', None, 'session', recipient='all', audience='broadcast')
+            with store._lock, store._db:
+                store._db.execute("UPDATE lifecycle_targets SET state='expired_unclaimed' WHERE cursor=?", (root.cursor,))
+            parent = add(2)
+            store.claim(CHANNEL, parent.cursor, 'agentbus:flower')
+            add(3, 'agentbus:flower', assurance='session', recipient=parent.sender, audience='direct',
+                reply_to_cursor=parent.cursor)
+            notice = add(4)
+            add(5, 'slack:U23456789')
+            add(6, thread='100.000009')
+            add(7, assurance='legacy')
+            add(8, 'slack:U34567890')
+            def public(item):
+                return store.channels.public_cursor(CHANNEL, item.cursor)
+            url = f'/v1/messages?after={public(parent)}'
+            def hints(token=secret):
+                page = client.get(url + '&attention=true', headers={**headers, 'X-AgentBus-Session-Token': token})
+                assert page.status_code == 200
+                return [m.get('reply_context', {}) for m in page.json()['messages']]
+            assert not any('reply_context' in m for m in client.get(url, headers=headers).json()['messages'])
+            rows = hints()
+            assert rows[1] == {'state': 'unclaimed', 'expired_root_cursor': public(root),
+                               'review_parent_cursor': public(parent)}
+            assert all('review_parent_cursor' not in row for row in rows[2:])
+            assert rows[-2:] == [{}, {}]
+            assert 'review_parent_cursor' not in hints(other)[1]
+            assert store.claimant(CHANNEL, notice.cursor) is None
+            denied = client.post('/v1/messages', headers={**headers, 'X-AgentBus-Delivery-Version': '2',
+                'Idempotency-Key': str(uuid4())}, json={'sender': 'agentbus:flower', 'text': 'reply',
+                'reply_to_cursor': public(notice)})
+            assert denied.status_code == 409 and 'agentbus attention' in denied.headers['X-AgentBus-Recovery-Action']
+            with store._lock, store._db:
+                store._db.execute("UPDATE lifecycle_targets SET state='expired_unclaimed' WHERE cursor=?", (parent.cursor,))
+            assert 'review_parent_cursor' not in hints()[1]
+            store.claim(CHANNEL, notice.cursor, 'agentbus:other')
+            assert hints()[1]['state'] == 'claimed_elsewhere'
+            assert hints(other)[1]['review_parent_cursor'] == public(notice)
+    finally:
+        asyncio.run(http.aclose())

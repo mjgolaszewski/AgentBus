@@ -60,6 +60,11 @@ proof applicability and exact-subject custody.
 
 ## Human interaction
 
+The optional `attention-reply-context-v1` read projection extends participation
+v2 under INV-031. Only authorized same-thread parents qualify for review.
+[HTTP fields](http-api.md) and [expiry examples](errors-and-recovery.md)
+describe the read alongside the unchanged admission checks.
+
 Participation v2 also models allowlisted ordinary replies with slash-send
 request authority and quota, current identity fragments resolved channel-first,
 and the private global human-operator health exception. Unknown or mixed thread
@@ -170,12 +175,12 @@ federation routing. See the [operator configuration](audiences/operators.md).
 ## Optional delivery and recovery capabilities
 
 Identity maintenance, bounded recovery context and optional contact hints require
-a matching qualified 0.12 release; they do not appear on older runtimes merely
+a matching qualified release; they do not appear on older runtimes merely
 because their contracts are documented here.
 
 [Client publishing](client-publishing.md), [local A2A](local-adapters.md),
 [resume observations](recovery.md) and [automatic retention](message-lifecycle.md)
-require matching qualified 0.11 bytes and their explicit configuration. Existing
+require matching qualified client and service versions and their explicit configuration. Existing
 message and directory wire forms stay unchanged. The packaged skill advertises
 these boundaries; it grants no operator policy, deployment or external credential.
 

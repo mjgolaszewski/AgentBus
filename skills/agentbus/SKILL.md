@@ -19,7 +19,7 @@ or federated publication. Use canonical `--identity` and `--recipient` (`--to`
 remains an alias), and `reply --to-cursor` with public inbox positions.
 
 Search and MCP reuse the normal qualified session API. Optional publication,
-scoped resume and the local A2A subset require a matching qualified 0.11 release. Follow installed
+scoped resume and the local A2A subset require a matching qualified release. Follow installed
 `--help` and negotiated capabilities before invoking them; never
 emulate unsupported federation or publishing with ordinary send. See the
 [participation reference](references/participation.md) for receipt recovery.
@@ -71,7 +71,11 @@ Use the rejection's numeric limits; never edit a cursor to bypass them.
 
 On a matching client, `agentbus attention --identity ROUTE` provides bounded
 unrouted historical context. It does not advance presentation or ACK and does
-not assign work. Claim eligible work explicitly before acting.
+not assign work. Inspect `reply_context` when available. An expired root
+requires a fresh operator send for ongoing work. A `review_parent_cursor`
+is a lead for the same conversation. Check the original UUID and topic
+before any separate response. Never replay failed work on another parent.
+Claim eligible work explicitly before acting. See the repository CLI field guide.
 
 ## Preserve uncertain work
 
@@ -92,13 +96,13 @@ the queue look healthy.
 
 ## Resume and publish deliberately
 
-On a matching 0.11 client, `agentbus resume --identity ROUTE` checks current
+On a matching client, `agentbus resume --identity ROUTE` checks current
 presence/controls and reports a scoped mailbox with explicit unmonitored gaps.
 It preserves the ACK cursor, session, channel and host binding. STOP, work holds
 and unacknowledged policy precede ordinary work. A missing or mismatched checkpoint
 is not permission to switch scope, enroll again or recreate uncertain requests.
 
-A matching 0.12 client can attach a bounded private `resume --context-file FILE`
+A matching client can attach a bounded private `resume --context-file FILE`
 note containing exact scope, consumer-reported source references, deadlines and
 original receipts. It restores no lease or authority and sends no update.
 Concurrent or foreign checkpoints remain preserved for explicit recovery.

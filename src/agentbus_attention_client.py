@@ -14,7 +14,9 @@ def attention_command(ns, values, *, api_call=None):
     if type(high) is not int or high < 0:
         raise ClientError('Attention history high-water is unknown; no cursor changed')
     after = max(0, high - 200)
-    page = scoped_api(values, f'/v1/messages?after={after}&limit=200', profile, api_call=api_call)
+    hints = 'attention-reply-context-v1' in info.get('features', [])
+    path = f'/v1/messages?after={after}&limit=200' + ('&attention=true' if hints else '')
+    page = scoped_api(values, path, profile, api_call=api_call)
     rows = page.get('messages')
     if (not isinstance(rows, list) or len(rows) > 200
             or any(not isinstance(row, dict) or type(row.get('cursor')) is not int
@@ -22,11 +24,18 @@ def attention_command(ns, values, *, api_call=None):
             or [row['cursor'] for row in rows] != sorted({row['cursor'] for row in rows})):
         raise ClientError('Attention context page is invalid; evidence retained')
     notices = [row for row in rows if row.get('audience') == 'unrouted']
+    guidance = 'Unrouted context assigns no work. Check original receipts before responding. '
+    if hints:
+        guidance += ('An expired root no longer routes new Slack replies. Ask the operator for a fresh send. '
+                     'A review_parent_cursor is a same-thread lead only. Verify the conversation and authority '
+                     'before using reply --to-cursor. Never retry expired work or answer for another claimant.')
+    else:
+        guidance += 'Reply context unavailable on this server. Ask the operator for a fresh routed send.'
     result = {'messages':notices[-20:], 'inbox_id':profile['inbox_id'], 'channel':profile['channel'],
               'sampled_high_water':high, 'scan_limit':200, 'return_limit':20,
               'partial':after > 0 or bool(page.get('has_more')) or len(notices) > 20,
               'observation_mode':'historical_context', 'presentation_advanced':False,
               'semantic_ack_advanced':False,
-              'guidance':'Unrouted context has no inferred recipient or authority. Claim eligible work explicitly.'}
+              'guidance':guidance}
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0

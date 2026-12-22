@@ -22,7 +22,7 @@ unqualified; recovery instructions grant neither.
 
 ## Resume with an explicit gap
 
-On a matching qualified 0.11 client:
+On a matching qualified client:
 
 ```bash
 agentbus resume --identity ROUTE
@@ -75,7 +75,7 @@ An unfinished earlier obligation remains blocking; never skip it to advance.
 
 ## Carry a bounded recovery note
 
-A matching qualified 0.12 client adds an optional local context file:
+A matching qualified client adds an optional local context file:
 
 ```bash
 agentbus resume --identity ROUTE --context-file /absolute/private/path/recovery.json
@@ -134,7 +134,7 @@ remove the checkpoint or change its scope merely to make resume succeed.
 
 ## Optional custodian contact hints
 
-A qualified 0.12 service can expose one operator-configured contact per allowed
+A qualified service can expose one operator-configured contact per allowed
 channel through authenticated info and self-presence. Resume includes this
 context without an additional provider request. It is not a scheduler or registry.
 Configure the bounded JSON in the existing private service environment:
@@ -192,6 +192,10 @@ No additional monitor daemon, per-agent Slack probes, wake, retry or execution
 authority is introduced. Health can stay good while a client is unmonitored.
 
 ## Recover an uncertain message
+
+For an [expired Slack reply](errors-and-recovery.md#a-reply-to-the-latest-update-still-fails),
+check the same-session receipt before following a parent hint. Starting a
+fresh operator request creates a new thread. It cannot settle an unknown send.
 
 Durable send/reply output includes a `status` locator for the original UUID and
 bound identity. HTTP `202` responses also supply the existing authenticated

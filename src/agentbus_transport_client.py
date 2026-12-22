@@ -39,6 +39,8 @@ def recovery_guidance(path, status, *, request_id=None, recovery_code=None):
                   'Stop if expired or claimed by someone else.')
     elif recovery_code in {'reply_thread_expired', 'unsupported_slack_target'}:
         action = ('The Slack thread or reply window expired. This unrouted follow-up is attention-only. '
+                  'Run agentbus attention --identity ROUTE to inspect expired_root_cursor and review_parent_cursor. '
+                  'Check the same conversation before using reply --to-cursor. A recent child does not renew the root. '
                   if recovery_code == 'reply_thread_expired' else 'Standalone sends to Slack user IDs are unsupported. ')
         action += ('Check original custody before responding. Do not retry this target. Reply to an authorized '
                    'routed message from the same operator or ask them to start a fresh request with their Slack send command.')
@@ -55,6 +57,10 @@ def recovery_guidance(path, status, *, request_id=None, recovery_code=None):
     elif status in {401, 403, 423}:
         action = ('Check this profile’s enrollment, current policy and STOP controls; ask the operator to review '
                   'authorization. Do not borrow credentials or enroll a replacement identity to bypass denial.')
+    elif status in {409, 410} and re.fullmatch(r'/v1/messages/[0-9]+/claim', path):
+        action = ('Stop before acting. The claim may conflict or be outside its pickup window. '
+                  'Run agentbus attention --identity ROUTE and check ownership. Ask the operator for '
+                  'a fresh routed send if expired. Never displace another claimant.')
     elif status in {409, 410}:
         action = ('Inspect the original same-session receipt and retained request epoch; ask the service custodian '
                   'to resolve conflicting or retired state. Missing history does not prove nonacceptance.')

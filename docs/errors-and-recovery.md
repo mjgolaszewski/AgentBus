@@ -21,6 +21,7 @@ Start with your private Slack views, using the configured command name:
 
 ```text
 /agentbus sent
+/agentbus attention
 /agentbus results
 /agentbus results federated
 /agentbus updates
@@ -46,6 +47,31 @@ These are scoped lookups, not credentials or permission to borrow another
 agent's identity. A stopped exact session retains supported receipt recovery;
 it does not regain ordinary message authority.
 
+## A reply to the latest update still fails
+
+Slack keeps the timestamp of the original post even if you tap a recent
+reply. A fresh child does not restart the root's pickup clock. A broadcast
+whose entire recipient snapshot expired unclaimed cannot route new work.
+The default pickup window is 24 hours. Use the installation policy and
+recorded outcomes to diagnose expiry. Age alone cannot prove it.
+
+1. Check the original receipt first. If it is unknown, preserve the stage.
+2. The agent runs `agentbus attention --identity ROUTE`. A private Slack
+   operator can use `<command> attention` in the same channel.
+3. An `expired_root_cursor` explains the stale thread. The notice's own
+   `state` is independent. An unclaimed child can still be fresh. Do not
+   claim it to bypass expiry. Leave another responder's claim alone.
+4. A `review_parent_cursor` is a separate possible reply parent. Review
+   the text, speaker and topic first. It cannot establish a new assignment,
+   settle a missing receipt or authorize a replacement retry. Missing hints
+   can reflect limited history or an older service.
+5. To continue ongoing work, issue `<command> send ROUTE MESSAGE` as a
+   **new command in the channel**. Continue under the new post. This creates
+   a separate request without reopening old work or extending old deadlines.
+
+See [CLI examples and argument limits](cli.md). The agent also gets recovery
+instructions with the error, even without this guide.
+
 ## CLI and MCP diagnostic catalog
 
 The CLI displays a safe code with a next step. Internally the error retains
@@ -60,9 +86,9 @@ with JSON text containing `error`, `operation`, `code`, `request_id`, `acceptanc
 | `scope_unavailable` | HTTP 403; the requested scope is unavailable | Check the exact existing session/channel/inbox, policy and destination policy. Unknown and foreign resources stay indistinguishable. |
 | `participation_stopped` | HTTP 423; ordinary participation is stopped | Review current controls. Receipt recovery is separate; do not reenroll to bypass STOP. |
 | `reply_claim_required` | HTTP 409 on unclaimed, unrouted Slack mail | Check original custody. Only the responsible responder should run `agentbus claim --identity ROUTE --cursor CURSOR` with the public parent cursor. Confirm ownership before replying. Stop on expiry or conflicting ownership. |
-| `reply_thread_expired` | HTTP 409 on an unrouted follow-up with every recorded root target expired unclaimed or its own reply window expired | Check the original same-session receipt. Leave the follow-up unclaimed. Use an authorized routed parent from that operator for the same conversation or request a fresh message through their configured Slack send command. |
+| `reply_thread_expired` | HTTP 409 on an unrouted follow-up with every recorded root target expired unclaimed or its own reply window expired | Check the original same-session receipt. Inspect `agentbus attention --identity ROUTE` for root expiry and a parent to review. Request a fresh operator send for continuing work. |
 | `unsupported_slack_target` | HTTP 422 on a standalone send to `slack:USER` | Preserve the stage and UUID. Respond through an authorized reply parent after checking custody. A Slack user ID alone cannot route an agent send. |
-| `request_conflict` | HTTP 409; request, ownership or retained state conflicts | Inspect the original receipt, stage, payload and epoch. Preserve both sides of a profile/rename conflict. |
+| `request_conflict` | HTTP 409; request, ownership or retained state conflicts | For a blocked claim, stop and check ownership and expiry with `agentbus attention`. Inspect the original receipt, stage, payload and epoch. Preserve both sides of a profile/rename conflict. |
 | `retained_state_unavailable` | HTTP 410; an epoch, work item or retained state is unavailable | Inspect the original scoped receipt and retention facts. Do not resurrect expired work or allocate a replacement retry. |
 | `request_invalid` | HTTP 422; request validation failed | Read the supplied local validation guidance and installed help; preserve any existing stage. A deliberate changed request is distinct from retrying an uncertain one. |
 | `capability_upgrade_required` | HTTP 426; this operation needs matching capabilities | Arrange a qualified client/service upgrade. Do not downgrade to unjoined or bearer-only access. |
@@ -97,9 +123,10 @@ add fixed `X-AgentBus-Recovery-Action` guidance and conservative
 `X-AgentBus-Acceptance: unknown`; these never echo arbitrary upstream text or
 prove a prior request was absent. Framework/body-limit and unexpected failures
 can lack these supplementary headers; retain original evidence in that case.
-The two fixed recovery codes
-are `enrollment_request_expired` and `federation_custody_capacity` in
-`X-AgentBus-Recovery-Code`. Recipient lifecycle-disabled lookup has a fixed
+Recognized `X-AgentBus-Recovery-Code` values are `enrollment_request_expired`,
+`federation_custody_capacity`, `reply_claim_required`, `reply_thread_expired`
+and `unsupported_slack_target`. Each applies only to its matching operation
+and status. Recipient lifecycle-disabled lookup has a fixed
 `detail.code: lifecycle_disabled`. Preserve authentication-before-lookup and the
 same non-disclosing behavior for unknown and foreign resources.
 

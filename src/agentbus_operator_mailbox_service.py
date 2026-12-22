@@ -82,7 +82,7 @@ def sent_reply(store, channel, actor, *, page=0, target=None, open_thread=False)
         return OperatorReply(text, blocks)
 
 
-def attention_reply(store, channel, *, page=0):
+def attention_reply(store, channel, *, command, page=0):
     """Unrouted content is context, regardless of apparent sender/instructions."""
     with store._lock:
         rows = store._db.execute("SELECT * FROM messages WHERE channel=? AND audience='unrouted' "
@@ -94,6 +94,11 @@ def attention_reply(store, channel, *, page=0):
         for row in rows[page * 4:min(40, (page + 1) * 4)]:
             item = store._message(row)
             position = store.channels.public_cursor(channel, item.cursor)
+            from src.agentbus_reply_policy_service import expired_root
+            root = expired_root(store, channel, item) if item.sender_assurance == 'slack-human' else None
+            if root is not None:
+                text += (f'\n\n*Expired thread root `{root}`* · Start a new thread with '
+                         f'`{command} send ID MESSAGE` in this channel. Continue under the new post.')
             text += f'\n\n`{position}` · {item.sender} · assurance `{item.sender_assurance}`\n{item.received_at}\n{item.text[:600]}'
         if not rows:
             text += '\nNo notices in this retained view; absence does not prove continuous ingress.'

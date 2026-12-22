@@ -19,6 +19,7 @@ import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, ValidationError, model_validator
 
+from src import agentbus_channel_api_service as channel_api
 from src.agentbus_a2a_api_service import api_a2a
 from src.agentbus_announcement_lifecycle_service import AnnouncementLifecycle
 from src.agentbus_channel_api_service import api_inbox, api_info, api_read, claim_message, http_error
@@ -147,6 +148,7 @@ class Message(SendMessage):
     slack_ts: str
     received_at: str
     sender_assurance: Literal["session", "slack-human", "legacy"] = "legacy"
+    reply_context: channel_api.ReplyContext | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class MessagePage(BaseModel):
@@ -168,10 +170,6 @@ class InboxPage(BaseModel):
     has_more: bool
     retired_history: bool | None = Field(default=None, exclude_if=lambda value: value is None)
     upgrade_notice: str | None = Field(default=None, exclude_if=lambda value: value is None)
-
-
-class ClaimRequest(BaseModel):
-    identity: str = Field(pattern=IDENTIFIER)
 
 
 class Claim(BaseModel):
@@ -666,7 +664,7 @@ async def api_send(request: Request, message: SendMessage, response: Response,
 
 
 
-def api_claim(request: Request, cursor: int, claim: ClaimRequest,
+def api_claim(request: Request, cursor: int, claim: channel_api.ClaimRequest,
               x_agentbus_session_token: Annotated[str | None, Header()] = None) -> Claim:
     return claim_message(request, cursor, claim, x_agentbus_session_token)
 
@@ -725,7 +723,7 @@ def create_app(settings: Settings | None = None, *, http_client: httpx.AsyncClie
         async with delivery_lifespan(app, settings, http_client, socket_factory):
             yield
 
-    app = FastAPI(title="AgentBus", version="0.16.2", lifespan=lifespan,
+    app = FastAPI(title="AgentBus", version="0.16.3", lifespan=lifespan,
                   docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.add_exception_handler(HTTPException, http_error)

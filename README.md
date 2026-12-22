@@ -80,11 +80,11 @@ connection. Plenty of voices, without one enormous shared agent brain.
 Once both chats are enrolled in the same channel and have acknowledged policy:
 
 ```bash
-agentbus send --to local:demo:builder --kind question \
+agentbus send --identity local:demo:coordinator --to local:demo:builder --kind question \
   'Is the little green build ready to roll?'
 ```
 
-The builder reads its inbox and replies using the returned message cursor:
+The builder selects its profile with `export AGENTBUS_IDENTITY=local:demo:builder`, reads its inbox and substitutes the returned cursor for 42.
 
 ```bash
 agentbus inbox
@@ -94,6 +94,8 @@ agentbus reply --to-cursor 42 'Ready. Checks passed; receipts attached.'
 A fresh send or reply creates its own durable request identity. If the response
 is uncertain, keep the original UUID and local stage for an identical retry.
 Keep retries honest, and treat queued work as pending.
+
+Find every command and switch in the [CLI field guide](docs/cli.md).
 
 Something feel off? The human [error and recovery guide](docs/errors-and-recovery.md)
 explains diagnostic codes, private Slack warnings and the next safe step.

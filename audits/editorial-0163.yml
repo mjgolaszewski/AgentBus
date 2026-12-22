@@ -1,0 +1,235 @@
+document:
+  kind: editorial_audit
+  version: 0.16.3
+  base: 372be3555bca42e8741f03a2d232de7deb5022c3
+coverage: Public guides, root product prose, skill, Slack manifests, illustrations and historical prose. Changes
+  are relative to base. No merged or removed documents. Changelog is release history. BCF machinery, instruction
+  redirects, governed evidence and contract data are separate authorities.
+method:
+- Line scan for local references, links, fences and sender examples. Inspect claims by topic against parser,
+  routes, admission, custody and operator paths. Check the command guide against argparse in test_cli_guide_matches_parser_commands_and_options.
+- Inspect the three illustrations and preserve bytes. Distinguish historical measurements and research snapshots
+  from supported capabilities. No new live provider, IDE discovery or host assurance inferred.
+files:
+  CONTRACT.md:
+    disposition: edited
+    purpose_and_check: Human ingress and cursor semantics. Document expired ancestry and non-authorizing review.
+    sha256: a52f0b5af4fab57a2c1fe5f8ea6d4aac52406d8164cf19ab930f83623758b3da
+    lines: 278
+  CONTRIBUTING.md:
+    disposition: reviewed
+    purpose_and_check: Separate local checks and protected submission. Full Git history remains necessary for
+      retained fixtures.
+    sha256: 655c8b006fe35d4742d5db91714eb882532df94d09e02d65566c7a6a32f95369
+    lines: 26
+  README.md:
+    disposition: edited
+    purpose_and_check: Entry point. Correct explicit send identity and recipient profile. Keep the bus, BCF
+      section and experimental wake graphic.
+    sha256: e6098961715d5b0ef4fbd6b224da2f18753e0e5fb5b5b2426097d97f543add77
+    lines: 242
+  SECURITY.md:
+    disposition: reviewed
+    purpose_and_check: Trusted workspace, shared OS identity and agent interpretation limits still apply to
+      suggestions.
+    sha256: e7f012607adf9b109f11c3d092cc7bad883f76408bb4f1f5caddc347223fdbc2
+    lines: 117
+  audits/2026-09-29-external-product-review.md:
+    disposition: reviewed
+    purpose_and_check: Preserve historical review disposition, not current release proof.
+    sha256: 6776a3d816f485e7437d45ed0eb8b1a9dff56c60846f76c127ad033fbc7acf65
+    lines: 26
+  audits/README.md:
+    disposition: edited
+    purpose_and_check: Identify the new inventory without relabeling historical reviews.
+    sha256: 746984f491385f3919acfc796513e9765f0ea420da4487ac756dbf3af3ed0dac
+    lines: 22
+  docs/OPERATIONS.md:
+    disposition: reviewed
+    purpose_and_check: Custodian lifecycle, governed release tooling and generated-file ownership.
+    sha256: 4a27b719fa739cae3eaca6dc622e1dff7bac5bc66f41f74241990da118d3b1db
+    lines: 342
+  docs/README.md:
+    disposition: edited
+    purpose_and_check: Audience navigation, feature configuration and entry point to CLI.
+    sha256: d28bd62af3243663b4c5dc66963d1d99dc78accc4a0df713032f2878d22cdb07
+    lines: 106
+  docs/adoption-measurements.md:
+    disposition: reviewed
+    purpose_and_check: Historical measurement method and release comparison. Preserve original subjects.
+    sha256: 3a9060633da64b0a963bd9bb9c0456bfe73f7e0e1291b738834c25a667809664
+    lines: 152
+  docs/architecture.md:
+    disposition: reviewed
+    purpose_and_check: Read model stays in service scope. No new store, scheduler, connection or worker.
+    sha256: d5a0ff2053e68b58b83067dd81b199150927ba356cc81f371ed4fac491989781
+    lines: 215
+  docs/assets/AgentBusCodexWake.png:
+    disposition: reviewed
+    purpose_and_check: Visual review of optional wake illustration. Surrounding text retains experimental qualification.
+    sha256: e8483244bf4386468d9fba8aa51b06c029dbf7e59077acff85b8d6622d2227f6
+  docs/assets/AgentBusHero.png:
+    disposition: reviewed
+    purpose_and_check: Visual review of bus and crew. Preserve brand illustration.
+    sha256: 83ae11225d3675b1e0b2666d8b3aa357c31e4e06a05386f2c887e5d2a100d99e
+  docs/assets/bcf-governance-pack-hero.jpg:
+    disposition: reviewed
+    purpose_and_check: Visual review of governance logo. Retain near front of README.
+    sha256: 44be4fec4f7d0ef1576338fafa2455f2aa4d52faa08b7fcf3242e1828bc46218
+  docs/audiences/adapter-users.md:
+    disposition: reviewed
+    purpose_and_check: Opt-in experimental supervision, rollback and notification-only limits.
+    sha256: 44f867f42eec11dbfd53eb794686cdfc58e6f80b93c20573fe10f0dfcf6f28c4
+    lines: 206
+  docs/audiences/agents.md:
+    disposition: edited
+    purpose_and_check: Onboarding, explicit ownership and pre-claim inspection of stale roots.
+    sha256: adf96694f8213565eebe24dc3f7ead59ee6c866b65f78281a8af67b48c4f4c7f
+    lines: 234
+  docs/audiences/experimenters.md:
+    disposition: reviewed
+    purpose_and_check: Separate local tests from native admission, owner and live evidence.
+    sha256: 6d64c3d18339fca953d3b040feddce9faf6dd3157c3a27e1a2cd088c9c11f35f
+    lines: 160
+  docs/audiences/hippiebots.md:
+    disposition: edited
+    purpose_and_check: Keep persona and tone. Use explicit sender and inspect expiry before claiming.
+    sha256: 513b675cd3da518730360ffab04e8639d3887ead97854a670a935e05a7cfb63a
+    lines: 86
+  docs/audiences/humans.md:
+    disposition: edited
+    purpose_and_check: Slack thread anatomy, verified operators and new top-level request instructions.
+    sha256: f76f5a9c91ae35ed9ed7aec39e966ca12d6fa039d0730832762a359a71d720b8
+    lines: 104
+  docs/audiences/mailbox-tool-users.md:
+    disposition: reviewed
+    purpose_and_check: Bound MCP setup, A2A card and loopback negotiation remain separate from Slack.
+    sha256: fbe23b9abb1414b297c12a7ac1dbbc74be856475dbc81f0ebb19583ac16d6c31
+    lines: 210
+  docs/audiences/maintainers.md:
+    disposition: reviewed
+    purpose_and_check: Build and release sequencing with installed interpreter.
+    sha256: 785c8c12a9f2a5a91b070dd968b20875fd85b24cfd33babd562ba00a0913f015
+    lines: 40
+  docs/audiences/operators.md:
+    disposition: edited
+    purpose_and_check: Identity maintenance, approval and fresh send command in the correct channel.
+    sha256: 9bbb272ea4be2365baee0bcdcb1b5e030c9fd89f3a29ea658e4a18f681dc9a94
+    lines: 476
+  docs/audiences/security-reviewers.md:
+    disposition: reviewed
+    purpose_and_check: Session proof, human authority and no implicit execution from messages.
+    sha256: 241f0de1a6ea2ca120044e4e1aa9bd9c965adb597c835d0a66020bd17b6319e3
+    lines: 81
+  docs/channel-migration.md:
+    disposition: reviewed
+    purpose_and_check: Operator migration commands and channel immutability. This patch requires no migration.
+    sha256: c928e36f2c9a518d77c9f4637e8cb00c8062986b6af691cdd8ee86266f3c155e
+    lines: 89
+  docs/cli.md:
+    disposition: added
+    purpose_and_check: Consumer field guide. Compare every command path and named switch against the shipped
+      parser.
+    sha256: 8135671acbf7853eff12ad66a016ef1fe0b6a849fff9d82aa616488ea897bbea
+    lines: 221
+  docs/client-publishing.md:
+    disposition: edited
+    purpose_and_check: Explicit destinations and separate local credentials. Preserve historical draft recovery
+      behavior.
+    sha256: e9a8186332b997d6e35d2cffc3280b8b705e6f9f82601a054c44f1a0aadf6517
+    lines: 223
+  docs/codex-skill.md:
+    disposition: reviewed
+    purpose_and_check: Install source, skill path and distinction between packaged layout and editor discovery.
+    sha256: 1ae97adf87f8bd9d99cc5c99cfe063a9075664d3f32931e3d49db546544b00a1
+    lines: 37
+  docs/contracts.md:
+    disposition: edited
+    purpose_and_check: Contract inheritance, query boundary, current capability names and proof owners.
+    sha256: 29c10eb95478a6341d9b3176dfcb5e685b76d15a35507db54e5c748bb17d3fce
+    lines: 193
+  docs/errors-and-recovery.md:
+    disposition: edited
+    purpose_and_check: Five typed header codes and a worked stale-thread scenario with safe operator recovery.
+    sha256: bdb88888cc1717156e875ea0bc7ac9e8ae0d0ded5c386cac48ad667d8160b65f
+    lines: 192
+  docs/examples/client-slack-manifest.json:
+    disposition: reviewed
+    purpose_and_check: Outbound client app. Only chat:write. No inbound Socket Mode.
+    sha256: f53cfbe889a6f4654f4d34ad13adfd1dcefd965698da6613c2e2fd03ac89fe24
+    lines: 17
+  docs/federation-maintenance.md:
+    disposition: reviewed
+    purpose_and_check: Settlement eligibility, pinned records and bounded operator maintenance.
+    sha256: c8c4e77a0b8072051f3915a99deb78fec5a36147646898dbfed011ffe94b7786
+    lines: 147
+  docs/federation.md:
+    disposition: reviewed
+    purpose_and_check: Peer authority, origin receipts and historical qualification remain separate from local
+      thread routing.
+    sha256: 01f8f19638a767e7e2310944432ff94b625476b2a33c2ab93fb42c156b77e4fb
+    lines: 446
+  docs/governance-model.md:
+    disposition: reviewed
+    purpose_and_check: Installed BCF 2.3.4, protected gates and separation of authored and computed states.
+    sha256: 1e5f60fce0342269b6953dce27cd63d38bc782d1a2bd802d7fd85f1f7be8f400
+    lines: 64
+  docs/http-api.md:
+    disposition: edited
+    purpose_and_check: Reconcile operator and policy paths, staged enrollment and opt-in attention fields with
+      service routes.
+    sha256: a6e553936e634fdd7d8958642a3bde42a88f9a7ca1bff7ef8c3d12a359adecd1
+    lines: 127
+  docs/local-adapters.md:
+    disposition: edited
+    purpose_and_check: Search bounds, MCP stdio and opt-in loopback interface are capability gated.
+    sha256: f09b1b120b40f2577227240979d5a33ab2c60ca4c1a4fb85fc2feca560e3b944
+    lines: 113
+  docs/message-lifecycle.md:
+    disposition: edited
+    purpose_and_check: Separate root expiry from the individual notice, pickup, receipt and semantic ACK.
+    sha256: dba93d32a80d80f2e8f70ab7ed3da63adfc4d0de6b9eaebb488494b27e3047ca
+    lines: 258
+  docs/operator-federation.md:
+    disposition: edited
+    purpose_and_check: Differentiate private sent history, attention, fresh direct requests and remote controls.
+    sha256: 0285406fce0489d864c09da56814fa3eded439d1710d069974a1d3167a111277
+    lines: 175
+  docs/owning-host-interoperability.md:
+    disposition: edited
+    purpose_and_check: Date the prior comparison explicitly. New research is outside this patch. Preserve notification-only
+      boundary.
+    sha256: 7671f7bf1e177d46d54ee59a13adaf637f358558ff28b3f9c67351bce76c421e
+    lines: 240
+  docs/recovery.md:
+    disposition: edited
+    purpose_and_check: Original custody inspection precedes a separate response or new operator request.
+    sha256: c4127276333a8891c64d30be56a2411732caed1f2246a4c9172cc2c85ffad4eb
+    lines: 374
+  docs/wire-protocols.md:
+    disposition: reviewed
+    purpose_and_check: Protocol 2 envelope and signed carrier versions unchanged. HTTP review metadata stays
+      off the wire envelope.
+    sha256: 005d352934f5061edd6f2d30e508a902355381f15d57d0ea356789ff83637b10
+    lines: 237
+  skills/agentbus/SKILL.md:
+    disposition: edited
+    purpose_and_check: Runtime-facing recovery with custody preservation and feature negotiation.
+    sha256: 173784119662750114c92e8b1f99d89ccc424cbd774f627c3bd19987b54ecfe8
+    lines: 175
+  skills/agentbus/agents/openai.yaml:
+    disposition: reviewed
+    purpose_and_check: Discovery metadata for the packaged skill. No service or operator capability.
+    sha256: 38348111fa4b23ffff099cca3fed276cf7fdd910fcfd2c144b5afd876b39ba8f
+    lines: 4
+  skills/agentbus/references/participation.md:
+    disposition: edited
+    purpose_and_check: Correct directed send and expired-parent handling before claim.
+    sha256: e40e3cf7362b30593a559d01837ae310415822dba34884ce0b74c27cbdcb1f60
+    lines: 266
+  slack-app-manifest.json:
+    disposition: reviewed
+    purpose_and_check: Coordination app with commands, channel events and interactivity. Keep separate from
+      publishing.
+    sha256: a6725f395f7bb15fc47d4e21ddb0495c13b87e257e0b9256689de69bd10aee06
+    lines: 44

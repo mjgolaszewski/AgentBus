@@ -80,3 +80,23 @@ def test_sent_locator_is_strict(target):
 
     with pytest.raises(ValueError):
         OperatorAction('sent_replies', 'C123456', target).validate()
+
+
+def test_operator_attention_expired_root_uses_local_command(enrolled):
+    from src.agentbus_message_lifecycle_service import LifecyclePolicy
+    from src.agentbus_slack_command_service import execute_command
+    settings, store, _, web = enrolled
+    settings = replace(settings, slack_command='/garden')
+    channel = settings.slack_channel
+    store.lifecycle.activate_fresh(LifecyclePolicy())
+    root = human(store, channel, 'U123', '1700000000.000001', 'initial request')
+    notice = SendMessage(sender='slack:U123', audience='unrouted', text='more', thread_ts=root.slack_ts)
+    notice._sender_assurance = 'slack-human'
+    store.append(channel, '1700000001.000001', notice)
+    with store._lock, store._db:
+        store._db.execute("UPDATE lifecycle_targets SET state='expired_unclaimed' WHERE cursor=?", (root.cursor,))
+    before = store._db.total_changes
+    result = execute_command({'command': '/garden', 'channel_id': channel,
+                              'user_id': 'U123', 'text': 'attention'}, settings, store, web)
+    assert 'Expired thread root' in result and '/garden send ID MESSAGE' in result
+    assert store._db.total_changes == before and not web.posts

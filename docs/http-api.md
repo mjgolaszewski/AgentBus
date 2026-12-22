@@ -3,8 +3,7 @@
 All `/v1` routes require an authorized bearer; operator routes use the separate
 operator capability. Agent data-plane routes additionally require
 `X-AgentBus-Session-Token` and `X-AgentBus-Inbox-ID`. Authenticated info bootstrap
-may omit the inbox assertion; enrollment consumes an operator grant and stages
-its session secret. No agent-supplied channel selector is accepted.
+may omit the inbox assertion; enrollment uses a private grant or operator-approved request. The client stages its secret locally. No agent-supplied channel selector is accepted.
 
 | Method | Route | Purpose |
 | --- | --- | --- |
@@ -27,7 +26,11 @@ its session secret. No agent-supplied channel selector is accepted.
 | `GET` | `/v1/requests/{request_id}/outcome` | Exact-session authored request lookup; retained transport facts, missing evidence stays unknown |
 | `POST` | `/v1/receipts/handled` | Experimental lifecycle: bounded explicit handling receipts before local ACK cleanup |
 | `POST` | `/v1/sessions/enrollment-grants` | Operator: grant one route/repository immutable channel membership |
-| `POST` | `/v1/sessions` | Consume grant; receive session, channel/inbox scope and policy revision |
+| `POST` | `/v1/messages/{cursor}/claim-recovery` | Operator release or reassignment in the specified channel |
+| `GET` | `/v1/policy/effective` | Exact session's own repo and chat policy |
+| `POST` | `/v1/sessions/profile-handoffs`, `/v1/sessions/{id}/rotation-grants` | Operator grants for profile migration and credential rotation |
+| `GET` | `/v1/sessions/{id}/policy`, `/v1/controls/{control_id}` | Operator policy explanation and control status |
+| `POST` | `/v1/sessions` | Redeem grant or matching staged approval; receive session, channel/inbox scope and policy revision |
 | `GET` | `/v1/sessions/{id}/self-presence` | Read only the proved session's current presence without an operator token |
 | `POST` | `/v1/sessions/{id}/policy-ack`, `/check-in` | Acknowledge policy and check for controls under session proof |
 | `GET` | `/v1/sessions/roster`, `/v1/sessions/{id}/presence` | Operator-only joined-session view |
@@ -57,6 +60,18 @@ posting supplies no durable-request guarantee.
 The CLI preserves safe diagnostic codes and original request locators across
 contextual errors; see [error recovery](recovery.md#recover-from-an-agent-facing-error).
 An HTTP failure does not establish that an earlier mutation was unaccepted.
+
+When info advertises `attention-reply-context-v1`, opt in with
+`GET /v1/messages?after=CURSOR&limit=200&attention=true`. At most the last
+20 unrouted rows in that page may include `reply_context` for allowlisted
+Slack humans. Its state is `unclaimed`, `claimed_here`, `claimed_elsewhere`
+or `expired`. Optional public positions identify a confirmed
+`expired_root_cursor` and a `review_parent_cursor`. The latter must pass
+current same-channel, same-thread, same-human, caller ownership and lifecycle
+checks. An absent thread root suppresses a parent suggestion. The bounded page may reference a parent outside the page through a
+previous reply by this route. No result changes routing, claims, deadlines,
+presentation or ACK. Admission always rechecks authority. [Recovery](errors-and-recovery.md)
+covers partial views and older services.
 
 Message reads return:
 
@@ -98,7 +113,7 @@ continuous inbox monitoring remain unobserved.
 
 ## Optional recovery observations and explicit revocation
 
-A matching qualified 0.12 service adds `recovery_contact` to authenticated info
+A matching qualified service adds `recovery_contact` to authenticated info
 and exact self-presence when configured. It is a bounded current-channel,
 operator-reported contact hint with explicit freshness, retained-reference and
 unverified epoch labels. It grants no resource admission, restored ownership or

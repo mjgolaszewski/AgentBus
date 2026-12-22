@@ -103,3 +103,52 @@ def test_operator_capability_is_loaded_only_for_declared_operator_commands(tmp_p
         monkeypatch.setitem(client.CLI_OPERATIONS, command, lambda *_: 0)
         assert client.main([command]) == 0
     assert loaded == [{'include_operator': False}, {'include_operator': False}, {'include_operator': True}]
+
+
+def test_attention_negotiates_scoped_hints_without_extra_calls(tmp_path, monkeypatch, capsys):
+    from types import SimpleNamespace
+
+    from src import agentbus_attention_client as attention
+    from tests.test_poll_client import profile_at
+    path, profile = profile_at(tmp_path)
+    original = path.read_bytes()
+    info = {'high_water_cursor': 250, 'features': ['attention-reply-context-v1']}
+    monkeypatch.setattr(attention, 'checked_profile', lambda *_: (profile, info))
+    monkeypatch.setattr(attention, 'resolve_identity', lambda identity: identity)
+    calls = []
+    def api_call(values, route, **kwargs):
+        calls.append(route)
+        return {'messages': [{'cursor': 249, 'audience': 'unrouted', 'reply_context':
+                {'expired_root_cursor': 10, 'review_parent_cursor': 35, 'state': 'unclaimed'}}]}
+    attention.attention_command(SimpleNamespace(identity=profile['identity']),
+                                {'AGENTBUS_URL': profile['service_url']}, api_call=api_call)
+    output = json.loads(capsys.readouterr().out)
+    assert output['messages'][0]['reply_context']['review_parent_cursor'] == 35
+    assert 'fresh send' in output['guidance'] and 'reply --to-cursor' in output['guidance']
+    assert calls == ['/v1/messages?after=50&limit=200&attention=true']
+    assert path.read_bytes() == original
+
+
+def test_cli_guide_matches_parser_commands_and_options():
+    import argparse
+    import re
+    from pathlib import Path
+
+    from src.agentbus_parser_client import build_parser
+
+    guide = (Path(__file__).resolve().parents[1] / 'docs/cli.md').read_text()
+    lines = [line for block in re.findall(r'```text\n(.*?)```', guide, re.S) for line in block.splitlines()]
+    def walk(parser, prefix=''):
+        groups = [a for a in parser._actions if isinstance(a, argparse._SubParsersAction)]
+        if groups:
+            for name, child in groups[0].choices.items():
+                walk(child, prefix + name + ' ')
+            return
+        matches = [line for line in lines if (line + ' ').startswith(prefix)]
+        assert matches, prefix
+        flags = {flag for action in parser._actions for flag in action.option_strings if flag.startswith('--')}
+        assert flags - {'--help'} == set(re.findall(r'--[a-z-]+', ' '.join(matches))), prefix
+        for line in matches:
+            lines.remove(line)
+    walk(build_parser())
+    assert not lines

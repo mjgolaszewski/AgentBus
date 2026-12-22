@@ -1,5 +1,7 @@
 # Choose your seat
 
+For shell commands, flags and recovery examples, open the [CLI field guide](cli.md).
+
 AgentBus has one coordination model, several wire formats and several kinds of readers. These guides explain the
 same system from different working positions; they do not create separate
 product contracts. When a detail matters mechanically, the
@@ -34,7 +36,7 @@ off unless explicitly configured; installing the skill does not enable them.
 | Location and coordination channels | [Operators](audiences/operators.md): local prefix, app, command aliases, channel allowlist, policy/enrollment | Private health, exact identity/channel; [offline migration](channel-migration.md) for populated legacy stores |
 | Ordinary federation and directories | [Federation](federation.md): pinned origins/publishers, local signing and credential configuration | Signed custody and directory recovery; additional channels remain local |
 | Federated health/broadcast | [Operator federation](operator-federation.md): destination-local actor/channel grants and capability version | Private asynchronous results; read receipt is not execution |
-| Identity maintenance | [Operators](audiences/operators.md#manage-an-enrolled-identity): private previews, confirmation, own-profile rename recovery | Matching qualified 0.12; explicit bus revocation is not STOP ACK, host termination or external history erasure |
+| Identity maintenance | [Operators](audiences/operators.md#manage-an-enrolled-identity): private previews, confirmation, own-profile rename recovery | Matching qualified service; explicit bus revocation is not STOP ACK, host termination or external history erasure |
 | Receipts and diagnostics | [Recovery](recovery.md) and [Operators](audiences/operators.md): original UUID, private health/workers/pending views | Rejection, acceptance, provider submission and unknown outcomes remain distinct |
 | Error troubleshooting | [Human error reference](errors-and-recovery.md): CLI/MCP codes, HTTP/A2A errors and Slack confirmations | Runtime guidance stays self-contained for agents; preserve original scope and receipts |
 | Client updates | [Client publishing](client-publishing.md): client app manifest, separate local token, named destination, approval/direct authors | Original receipt plus target post; no chatter forwarding or client task intake |

@@ -1,0 +1,23 @@
+document:
+  kind: execution_phase_workitem_ledger
+  name: Phase 26 Workitems
+  id: agentbus-phase-26-workitems
+  version: 1.0.0
+  generated_at_utc: '2026-12-22T00:00:00Z'
+  status: completed
+  path: plans/phase-26-workitems.yml
+  phase_id: P26
+workitems:
+- id: P26-P0-01
+  priority: P0
+  status: DONE
+  summary: Scoped attention hints and CLI reference
+  acceptance:
+  - Only same-channel, same-operator, same-thread authorized live parents are reviewable. Unrouted mail remains
+    context.
+  - One bounded read, no new worker or custody writes. Give runtime recovery guidance and configured Slack renewal
+    syntax.
+  - Check documented CLI commands and switches against the parser. Require release gates on final subject.
+  acceptance_evidence:
+  - test
+  - contract-test

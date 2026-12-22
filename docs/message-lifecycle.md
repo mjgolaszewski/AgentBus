@@ -99,7 +99,9 @@ and stays true in `recovery_required`. They describe the applicable lifecycle
 condition, not a generic comparison against every historical timestamp: a picked-up
 message does not expire against its old pickup deadline, and handled work has
 neither pending condition. Reading does not settle, renew a lease or acknowledge work.
-An expired reply parent stays rejected. For a genuinely new status report, create
+An expired reply parent stays rejected. The thread root and the individual
+notice have independent windows. Check [attention context](errors-and-recovery.md)
+before attempting a reply. A fresh Slack child never renews a root. For a genuinely new status report, create
 a new channel-local broadcast; do not replay the expired request under a new UUID.
 Continuing expired actionable work needs a fresh operator request. Archive publishes a bounded,
 compressed, digest-verified payload in the same SQLite database. Purge removes
@@ -194,7 +196,7 @@ planning. See [Experimenters](audiences/experimenters.md) for qualification rule
 
 ## Optional acknowledgement-safe automatic retention
 
-A matching qualified 0.11 service can enable bounded maintenance:
+A matching qualified service can enable bounded maintenance:
 
 ```text
 AGENTBUS_AUTO_RETENTION=1
