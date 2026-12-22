@@ -182,8 +182,9 @@ resources, independent observations, stop conditions and separate authorization.
 Until its applicable gates pass, keep unqualified owners notification-only and
 leave the human's working conversation undisturbed.
 
-## December 19 update to the owner gates
+## December 19 research snapshot
 
+This dated comparison is a historical research pin, independent of the installed host.
 The [published alpha.8](https://github.com/openai/codex/releases/tag/rust-v0.180.0-alpha.8)
 supersedes **0.180.0-alpha.5** for research. The installed 0.178-era observations
 above remain historical. The [qualification matrix](../audits/owner-wake-qualification.yml)

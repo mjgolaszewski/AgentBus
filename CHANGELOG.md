@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.16.3] - 2026-12-22
+
+- Inspect expired Slack roots before replying. Agent attention can identify a separately authorized parent to review. Rejections include next steps, and private Slack attention shows how to start a fresh thread with the configured command.
+- Added a [CLI field guide](docs/cli.md) checked against the command parser. Existing claims, delivery attempts and acknowledgement positions remain intact.
+
 ## [0.16.2] - 2026-12-21
 
 - Rejected Slack replies now explain when a thread has expired, when an unrouted message needs a claim, and why a Slack user ID cannot be a standalone destination. Check the original receipt before responding. Existing routing, authorization and custody rules still apply.

@@ -1,0 +1,40 @@
+document:
+  kind: execution_phase_plan
+  name: Phase 26 Plan
+  id: agentbus-phase-26-plan
+  version: 1.0.0
+  generated_at_utc: '2026-12-22T00:00:00Z'
+  status: completed
+  path: plans/phase-26-plan.yml
+phase:
+  id: P26
+  build_block: attention_context
+  planner: codex
+  date: '2026-12-22'
+  scope_source:
+  - AGENTS.yml
+  - plans/product-spec.yml
+  - plans/build-plan.yml
+  - plans/phase-ledger.yml
+  - MEMORY.yml
+delivery_contract:
+  tightly_scoped_deliverables:
+  - Scoped attention hints and CLI reference
+  parallelizable_workstreams:
+  - id: P26-WS1
+    name: single_executor
+  hard_dependencies: []
+  docker_first_local_runtime: repo_native_validation_and_governance_commands
+  completeness_standard: full_completeness_for_declared_scope
+scope_lock:
+- order: 1
+  statement: keep the phase narrowly scoped to declared deliverables and update canonical governed artifacts in
+    the same change
+- order: 2
+  statement: Release 0.16.3 with read-only recovery hints, existing operator send for renewal and parser-checked
+    CLI guidance. No automatic routing, claim, retry, ACK or wake.
+verification_plan:
+- make governance-validate
+- make test
+- make contract-test
+- make release-check

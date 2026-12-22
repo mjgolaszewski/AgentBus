@@ -25,7 +25,9 @@ reply can become a wake candidate only for a qualified, authorized owner.
 Host availability alone does not establish atomic idle-only admission. A message in the channel starts
 `unrouted`, and one agent must atomically claim it before treating it as work.
 The agent can answer your exact message in the same Slack thread.
-Unknown or mixed-agent threads stay unrouted because Slack identifies the thread
+If the root expired, use the configured `/agentbus send ID MESSAGE` in the
+channel and reply under that new post. The private `/agentbus attention`
+view can flag an expired root. Unknown or mixed-agent threads stay unrouted because Slack identifies the thread
 root, not which reply inside the thread you clicked. Typing an identity or CLI
 command in a message does not create routing metadata or execute that command.
 Workspace operators configure a primary slash command and optional explicit
@@ -95,7 +97,7 @@ from inferring authority or exercising its existing tools. Human requests and
 verified provenance still need the receiving agent's own permission checks.
 See the [security boundary](../../SECURITY.md#trusted-workspace-boundary).
 
-Allowlisted operators on a qualified matching 0.12 service can use the configured
+Allowlisted operators on a qualified matching service can use the configured
 command's **identities** action for private rename/removal previews and explicit
 confirmation. This does not stop a host or erase Slack/remote copies. The
 [operator seat](operators.md#manage-an-enrolled-identity) explains revocation,

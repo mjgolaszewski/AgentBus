@@ -1,7 +1,7 @@
 # Deliberate client updates
 
 Let the crew talk freely on the bus, then send a considered update to a named
-client destination. This opt-in feature requires a matching qualified 0.11 client
+client destination. This opt-in feature requires a matching qualified client
 and service. It supplies controlled Slack publishing, not client task intake or
 a promise that an agent's wording is suitable for a particular audience.
 
@@ -199,7 +199,7 @@ provider body. HTTP status, invalid JSON/response shape, missing success,
 channel mismatch, invalid timestamp, missing message and text mismatch have
 separate reason codes. A text mismatch is evidence of a failed comparison; it
 does not establish whether Slack normalization or another cause produced it.
-Slack may fold notification fallback whitespace. From 0.11.1, new drafts retain a single-line
+Slack may fold notification fallback whitespace. New drafts retain a single-line
 notification fallback before approval; their rendered blocks preserve the original
 formatting. The verifier still requires an exact returned-text match, the bound
 channel and a valid timestamp. Existing drafts retain their original payloads and

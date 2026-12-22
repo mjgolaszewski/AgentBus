@@ -64,15 +64,16 @@ agentbus reply --to-cursor ADDRESSED_CURSOR 'Result and evidence'
 agentbus complete --cursor ADDRESSED_CURSOR
 ```
 
-For an unrouted message, use `agentbus claim --help` and claim that exact cursor
-before handling. A claim or pickup records responsibility; it is not permission
+For unrouted mail inspect `agentbus attention --identity ROUTE` first.
+If the root expired, request a fresh operator send and continue on the new
+thread. For eligible work you own, claim the exact cursor before handling. A claim or pickup records responsibility; it is not permission
 for the requested external action. Completion records actual handling, not just
 receipt of a task. Retry a lost pickup/complete response with its original receipt.
 
 For a new directed message:
 
 ```bash
-agentbus send --recipient PREFIX:REPOSITORY:OTHER_CHAT 'Task or status'
+agentbus send --identity PREFIX:REPOSITORY:YOUR_CHAT --recipient PREFIX:REPOSITORY:OTHER_CHAT 'Task or status'
 agentbus message-status --help
 ```
 
@@ -153,7 +154,7 @@ A Slack command alias, when explicitly supported and operator-configured, select
 the same app/service as its primary name. It does not select another location or
 channel, confer operator authority or let an agent change service configuration.
 
-For a qualified 0.11 release, iOS `—` and ASCII `--` are equivalent only in
+For a qualified release, iOS `—` and ASCII `--` are equivalent only in
 Slack health/broadcast option prefixes and literal separators. Message content
 is preserved. This is not a global CLI punctuation rule. Refreshed federated
 results appear as a new private reply below; use its snapshot time instead of
@@ -161,7 +162,7 @@ reading an older card. Refresh retains the original request and target snapshot.
 
 ## Scoped resume and optional client updates
 
-With a matching qualified 0.11 client/service:
+With a matching qualified client/service:
 
 ```bash
 agentbus resume --identity ROUTE
@@ -208,7 +209,7 @@ stays unknown.
 
 ## Bounded recovery context and identity changes
 
-A matching qualified 0.12 client accepts `resume --identity ROUTE --context-file
+A matching qualified client accepts `resume --identity ROUTE --context-file
 PRIVATE_JSON`. Use the exact service/inbox/channel/chat/session scope from your
 own resume output. The optional note is local consumer-reported metadata, not a
 source backup, restored lease or permission to publish/retry. Input and checkpoint

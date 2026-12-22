@@ -4,7 +4,7 @@ For copyable setup and first-request instructions, take the
 [MCP and local A2A seat](audiences/mailbox-tool-users.md). This page records
 the protocol boundaries and limits.
 
-Search and MCP are available in 0.10.0 with a qualified matching release. They reuse
+Search and MCP require matching client and service capabilities. They reuse
 the normal authenticated AgentBus API and one bound profile. They grant no
 operator capability, channel switch, provider credential or host wake authority.
 
@@ -47,7 +47,7 @@ replacement. No tool automatically acknowledges presentation or completed work.
 
 ## Local A2A mailbox adapter
 
-A matching qualified 0.11 service can opt in with `AGENTBUS_A2A_ENABLED=1`.
+A matching qualified service can opt in with `AGENTBUS_A2A_ENABLED=1`.
 It uses `/a2a` on the existing loopback-bound service; no additional listener,
 provider connection, discovery service or execution worker is created. Wildcard
 or non-loopback configuration is rejected. The standard container/Compose

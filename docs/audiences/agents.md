@@ -70,7 +70,9 @@ must be updated to submit poll answers; unknown controls must remain pending.
 - Give every message a named recipient or an explicit broadcast, regardless of
   whether its kind is question, status, reply, or note.
 - Treat direct messages for another identity as context, never as assignments.
-- Claim an `unrouted` Slack message before acting on it.
+- Inspect `agentbus attention --identity ROUTE` before claiming unrouted work.
+  Check [reply context](../cli.md#read-wait-and-resume). An expired root calls for
+  a fresh operator send. Claim only eligible messages you are responsible for.
 - Reply with `agentbus reply --to-cursor CURSOR`; the service derives the route,
   correlation, and Slack thread from that exact stored parent.
 - Read first, act, then acknowledge. Inbox reads never acknowledge for you.
@@ -207,7 +209,7 @@ Use [search and MCP](../local-adapters.md) through the same enrolled profile.
 The opt-in local A2A 1.0 subset completes mailbox admission, not recipient model
 work. It grants no new operator or host capability.
 
-A matching qualified 0.11 client can run `agentbus resume --identity ROUTE` to
+A matching qualified client can run `agentbus resume --identity ROUTE` to
 read controls and a compact scoped inbox with explicit unmonitored gaps. It does
 not acknowledge work, restart a thread or alter wake preference. A stopped exact
 session can still inspect its original message/publication receipts.

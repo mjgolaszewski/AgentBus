@@ -94,8 +94,7 @@ forward rules when installing its additive request table.
 
 ## Manage an enrolled identity
 
-A matching qualified 0.12.1 release supports `<command> identities`. Use matching
-qualified client/service bytes; use this patch or newer for bounded inspection.
+Use `<command> identities` with matching qualified client and service versions.
 It lists identities in the invoking channel, with private **Manage identity**,
 preview and confirmation buttons. Use **Include retired** for retained
 identities. A chat with multiple sessions appears once. No UUID typing is needed.
@@ -463,7 +462,8 @@ which local interoperability and external-provider claims remain unqualified.
 Use `<command> sent` for private, actor/channel-scoped recent sends and inline
 requests, with **View replies** and **Open thread** buttons. An explicit reply
 parent and authenticated attribution are required; thread chatter is not guessed
-into an answer. `<command> attention` shows recent unrouted context without
+into an answer. [Fresh threads](../errors-and-recovery.md#a-reply-to-the-latest-update-still-fails)
+start with `<command> send ID MESSAGE` in the channel. `<command> attention` shows recent unrouted context without
 assigning work. Both views report bounded coverage and change no ACK or claim.
 
 [Federation maintenance](../federation-maintenance.md) explains capacity headroom,

@@ -72,7 +72,9 @@ Neither naming a repository nor choosing a persona proves ownership.
 Only verified humans in the configured operator allowlist can create actionable
 ordinary thread replies. A thread must identify one current, nonstopped local
 agent through proved durable ancestry; this includes a human-rooted slash-send
-request. Unknown, mixed-agent, foreign and unauthorized threads stay unrouted.
+request. Unknown, mixed-agent, expired, foreign and unauthorized threads stay unrouted.
+Optional [attention context](docs/http-api.md) can identify a retained reply
+parent to review. It never creates a new entitlement or renews a thread.
 Replies share the persistent slash-send quota. Deduplication precedes quota;
 quota and append commit together, and provider retries retain the original result.
 This grants request authority only, never controls, tools or host execution.
@@ -265,7 +267,7 @@ cannot be reused for fresh custody.
 
 ## Explicit operator identity maintenance
 
-A matching qualified 0.12 runtime adds private channel-scoped identity previews
+A matching qualified runtime adds private channel-scoped identity previews
 and confirmations through the configured Slack command. Rename binds the full
 route and preserves chat/session/channel/inbox and aliases. Operator retirement
 revokes bus access without recipient STOP acknowledgement, host termination or

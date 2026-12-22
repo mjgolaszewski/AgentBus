@@ -711,3 +711,37 @@ def test_disabled_lifecycle_outcome_is_explicit_after_session_authorization(chan
     assert result.status_code == 404
     assert result.json()['detail']['code']=='lifecycle_disabled'
     assert 'request UUID' in result.json()['detail']['message']
+
+
+def test_attention_keeps_public_positions_and_operator_parents_channel_local(channel_service):
+    from dataclasses import replace
+
+    from src.agentbus_service import SendMessage
+    client, app, posted, a, _, b, bearer, _operator = channel_service
+    app.state.settings = replace(app.state.settings, slack_operator_user_ids=frozenset({'U123'}))
+    store = app.state.store
+    for channel, route in [('C111', a[0]), ('C222', b[0])]:
+        if channel == 'C222':
+            root = SendMessage(sender=route, text='post', audience='broadcast', recipient='all')
+            root._sender_assurance = 'session'
+            store.append(channel, '100.000001', root)
+        parent = SendMessage(sender='slack:U123', text='question', recipient=route,
+                             thread_ts='100.000001', audience='direct')
+        parent._sender_assurance = 'slack-human'
+        store.append(channel, '100.000002', parent)
+        child = SendMessage(sender=parent.sender, text='later', thread_ts=parent.thread_ts, audience='unrouted')
+        child._sender_assurance = 'slack-human'
+        store.append(channel, '100.000003', child)
+    path = '/v1/messages?attention=true'
+    assert client.get(path, headers=bearer).status_code == 403
+    assert client.get(path + '&channel=C111', headers=b[1]).status_code == 422
+    for route, headers, _ in (a, b):
+        rows = client.get(path, headers=headers).json()['messages']
+        assert rows[-2]['recipient'] == route
+        if route == b[0]:
+            assert rows[-1]['reply_context'] == {'state': 'unclaimed', 'review_parent_cursor': 2}
+        else:
+            # Identical Slack timestamps and an otherwise eligible direct parent.
+            # Only the other channel has the root.
+            assert rows[-1]['reply_context'] == {'state': 'unclaimed'}
+    assert not posted

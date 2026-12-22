@@ -687,5 +687,14 @@ def test_reply_diagnostic_is_scoped(monkeypatch, status, code, body, expected):
     text = str(failed.value)
     if expected:
         assert expected in text
+        assert ('agentbus attention' in text) == (code == 'reply_thread_expired')
         assert ('agentbus claim' in text) == (code == 'reply_claim_required')
     assert 'private-' not in text and key in text and 'message-status' in text
+
+
+def test_claim_conflict_guidance_is_operation_scoped():
+    from src.agentbus_transport_client import recovery_guidance
+    advice = recovery_guidance('/v1/messages/4/claim', 409)
+    assert 'agentbus attention' in advice and 'ownership' in advice and 'fresh routed send' in advice
+    assert 'attention' not in recovery_guidance('/v1/messages/4/claim-recovery', 409)
+    assert 'attention' not in recovery_guidance('/v1/messages/4/claim', 403)

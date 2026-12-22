@@ -91,7 +91,8 @@ inheritance:
     INV-027: exact_session_and_inbox_required_for_all_agent_reads_and_writes
     INV-030: per_session_send_limit_and_existing_allocation_bounds_preserved_without_unjoined_tier
     INV-031: allowlisted_verified_human_replies_require_one_current_local_agent_in_durable_proved_ancestry; human_rooted_slash_send_threads_allowed;
-      unknown_mixed_stopped_foreign_or_unproved_threads_notification_only
+      unknown_mixed_stopped_expired_foreign_or_unproved_threads_notification_only;
+      attention_reply_context_v1_is_read_only_and_scoped_to_same_channel_actor_thread_and_authorized_parent
     INV-032: explicit_destination_within_membership_or_existing_approved_federation_channel
     INV-036: allowlisted_human_commands_resolve_channel_first_exact_session_UUID_unique_UUID_suffix_or_unique_current_identity_fragment;
       ambiguity_denies_without_effect

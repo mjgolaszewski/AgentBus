@@ -33,11 +33,11 @@ Your persona can be colorful. Your address and cursor must be exact.
 
 Send a question to somebody, broadcast an invitation, or post information that
 asks for no reply. If a plain Slack message floats in without routing metadata,
-claim it before you answer. If it names another identity, let that identity own
+check `agentbus attention` first. If the thread expired, ask for a fresh send. Otherwise claim eligible work before you answer. If it names another identity, let that identity own
 its trip.
 
 ```bash
-agentbus send --to local:project-b:worker --kind question \
+agentbus send --identity "$AGENTBUS_IDENTITY" --to local:project-b:worker --kind question \
   'Is the release receipt bound to these exact bytes?'
 agentbus inbox
 agentbus reply --to-cursor 42 'Yes. Commit, tree, and archive digest agree.'

@@ -1,10 +1,11 @@
 """Resolve service-owned channel authority before data lookup or projection."""
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import Header, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
 from src.agentbus_participation_store_service import StoppedMessageSession
 
@@ -12,10 +13,28 @@ IDENTIFIER=r'^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$'
 SLACK_TS=r'^[0-9]{1,20}\.[0-9]{1,20}$'
 
 
+class ClaimRequest(BaseModel):
+    identity: str = Field(pattern=IDENTIFIER)
+
+
+class ReplyContext(BaseModel):
+    state: Literal["unclaimed", "claimed_here", "claimed_elsewhere", "expired"]
+    expired_root_cursor: int | None = Field(default=None, gt=0, exclude_if=lambda value: value is None)
+    review_parent_cursor: int | None = Field(default=None, gt=0, exclude_if=lambda value: value is None)
+
+
 async def http_error(request, exc):
     """Keep existing HTTP bodies/statuses; add fixed runtime recovery context."""
     code = (exc.headers or {}).get('X-AgentBus-Recovery-Code')
-    if code == 'enrollment_request_expired':
+    if code == 'reply_thread_expired':
+        action = ('Preserve the UUID and stage. Check message-status, then run agentbus attention --identity ROUTE '
+                  'to review same-thread parents. Do not retry the expired target. Ask the operator to start a new Slack send.')
+    elif code == 'reply_claim_required':
+        action = ('Check original custody first. If responsible, run agentbus claim --identity ROUTE --cursor CURSOR '
+                  'with the public parent cursor. Confirm ownership before replying.')
+    elif code == 'unsupported_slack_target':
+        action = 'Check original custody. Use an authorized reply parent or request a fresh operator send.'
+    elif code == 'enrollment_request_expired':
         action = 'Exact enrollment request expired. Preserve its stage; use join --new-enrollment-request for fresh human approval in the intended channel. Do not replace the session secret.'
     elif code == 'federation_custody_capacity':
         action = 'Preserve original UUID and stage; ask the custodian to review eligible versus pinned federation custody and recovery headroom. Do not delete custody, reset checkpoints or raise limits yourself.'
@@ -25,6 +44,8 @@ async def http_error(request, exc):
         action = 'Check the original profile, session, channel, inbox, policy and STOP controls; ask the operator. Do not borrow credentials or reenroll to bypass denial.'
         if request.url.path.startswith('/v1/publications'):
             action += ' Publication needs exact destination-author policy; receipt recovery still requires its original session.'
+    elif exc.status_code == 409 and request.url.path.endswith('/claim'):
+        action = 'Stop before acting. Check ownership and expiry with agentbus attention --identity ROUTE. Ask the operator for a fresh send if expired.'
     elif exc.status_code in {404, 409, 410}:
         action = 'Inspect original same-session receipts and retain UUID, payload, epoch and staging. Unavailable or conflicting history does not prove nonacceptance; do not create a replacement retry.'
     elif exc.status_code == 429 or exc.status_code >= 500:
@@ -74,12 +95,17 @@ def serialize_page(store,channel,page,after=0):
 def api_read(request:Request,after:Annotated[int,Query(ge=0)]=0,
              recipient:Annotated[str|None,Query(pattern=IDENTIFIER)]=None,
              limit:Annotated[int,Query(ge=1,le=200)]=100,
-             thread_ts:Annotated[str|None,Query(pattern=SLACK_TS)]=None):
+             thread_ts:Annotated[str|None,Query(pattern=SLACK_TS)]=None,
+             attention:bool=False):
     principal=resolve_principal(request)
     store=request.app.state.store
     with store.snapshot():
         page=store.read(principal.channel,store.channels.after_cursor(principal.channel,after),recipient,limit,thread_ts)
-        return serialize_page(store,principal.channel,page,after)
+        result=serialize_page(store,principal.channel,page,after)
+        if attention:
+            from src.agentbus_reply_policy_service import attention_hints
+            attention_hints(store, principal, page, result, request.app.state.settings.slack_operator_user_ids)
+        return result
 
 
 def api_info(request:Request,response:Response):
@@ -89,7 +115,7 @@ def api_info(request:Request,response:Response):
     result={'protocol_version':2,'chat_id':principal.chat_id,'session_id':principal.session_id,'inbox_id':principal.inbox_id,'channel':principal.channel,
         'high_water_cursor':request.app.state.store.channels.high_water(principal.channel),
         'features':['profiles','stateless-cursors','explicit-routing','parent-replies','session-required',
-                    'mailbox-search-v1','channel-isolation-v1','channel-local-cursors-v1','authored-request-outcome-v1','mandatory-announcements-v1','slack-enrollment-approval-v1']}
+                    'attention-reply-context-v1','mailbox-search-v1','channel-isolation-v1','channel-local-cursors-v1','authored-request-outcome-v1','mandatory-announcements-v1','slack-enrollment-approval-v1']}
     from src.agentbus_recovery_contact_service import contact_snapshot
     result['recovery_contact']=contact_snapshot(request.app.state.settings,store,principal.channel)
     publications = getattr(request.app.state, "publications", None)

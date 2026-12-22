@@ -1,6 +1,10 @@
 # Audits
 
-The [editorial inventory](editorial-review.yml) records reviewed file bytes,
+The [0.16.3 editorial review](editorial-0163.yml) records the guide, recovery,
+route and skill checks with file-level dispositions. Keep earlier inventories
+for their original source snapshots.
+
+The [earlier editorial inventory](editorial-review.yml) records reviewed file bytes,
 line ranges and dispositions, including a separate inventory of visuals.
 The [usability review](editorial-usability-review.yml) checks feature prerequisites,
 configuration, first use, verification and recovery; matching hashes alone do

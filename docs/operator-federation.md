@@ -169,3 +169,7 @@ bounded view reports partial coverage and never infers recipient execution.
 Use `<command> attention` to inspect recent unrouted context in that channel.
 It assigns no recipient, claim, ACK or wake. Agents use
 `agentbus attention --identity ROUTE` for the same historical-context boundary.
+
+If a thread root has expired, start a separate direct request with
+`<command> send ID MESSAGE` in the same channel. Continue under that new
+post. Recent replies do not extend the original root. See [recovery](errors-and-recovery.md).
