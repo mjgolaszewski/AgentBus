@@ -175,7 +175,7 @@ def test_accepted_crash_cannot_replay_with_unresolved_history_and_new_mail(setup
         put(path, profile, message(cursor))
         replacement = type(host)()
         if history == "unavailable":
-            def unavailable(thread_id, _attempt_id):
+            def unavailable(thread_id, _attempt_id, *, digest=None):
                 replacement.calls.append(("find", thread_id))
                 raise CodexHostError("history is unavailable")
             monkeypatch.setattr(replacement, "find_attempt", unavailable)
@@ -570,3 +570,44 @@ def test_terminal_observer_rejection_preserves_admitted_custody(setup, monkeypat
     assert wake.run_once(values, identity, live=True, host_factory=lambda: host)["status"] == "turn_completion_unobserved"
     assert wake.run_once(values, identity, live=True, host_factory=lambda: host)["status"] == "uncertain"
     assert len(host.prompts) == 1 and profile.get("ack_cursor", 0) == 0
+
+
+@pytest.mark.parametrize("key", ["writerGeneration", "storageProfileId", "hostId", "threadInstanceId",
+                                 "settingsFingerprint", "composerRevision", "executionGeneration"])
+def test_resume_cannot_hide_transient_destination_change(setup, monkeypatch, key):
+    values, identity, profile, path, host = setup
+    read = host.read_thread
+    monkeypatch.setattr(host, "read_thread", lambda thread: {**read(thread), key: "original"})
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    monkeypatch.setattr(host, "resume", lambda thread: {**read(thread), key: "replacement"})
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert result["status"] == "notification_only" and not host.prompts
+    assert wake.eligible_events(path, profile) == ["MESSAGE:1"]
+
+
+def test_intervening_composer_change_during_pickup_vetoes_dispatch(setup, monkeypatch):
+    import threading
+
+    from src import agentbus_lifecycle_client as lifecycle
+
+    values, identity, profile, path, host = setup
+    changed = threading.Event()
+    read = host.read_thread
+    monkeypatch.setattr(host, "read_thread", lambda thread: {**read(thread), "composerRevision": int(changed.is_set())})
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    pickup = lifecycle.pickup_wake_refs
+
+    def race(*args, **kwargs):
+        pickup(*args, **kwargs)
+        human = threading.Thread(target=changed.set)
+        human.start()
+        human.join(2)
+
+    monkeypatch.setattr(lifecycle, "pickup_wake_refs", race)
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert changed.is_set() and result["status"] == "notification_only"
+    assert not host.prompts and profile.get("ack_cursor", 0) == 0

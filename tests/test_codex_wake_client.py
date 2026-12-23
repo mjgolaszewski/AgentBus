@@ -59,7 +59,7 @@ class FakeHost:
         self.calls.append(("terminal", turn_id))
         return self.terminal_status
 
-    def find_attempt(self, thread_id: str, attempt_id: str) -> tuple[str, str] | None:
+    def find_attempt(self, thread_id: str, attempt_id: str, *, digest=None) -> tuple[str, str] | None:
         self.calls.append(("find", thread_id))
         return self.found
 
@@ -484,7 +484,7 @@ def test_live_wake_is_opt_in_compact_and_not_repeated(setup):
     host.calls.clear()
     accepted = wake.run_once(values, identity, live=True, host_factory=lambda: host)
     assert accepted["status"] == "turn_completed" and accepted["turn_id"] == "turn-one"
-    assert [name for name, _ in host.calls] == ["read", "resume", "read", "start", "terminal"]
+    assert [name for name, _ in host.calls] == ["read", "resume", "read", "read", "start", "terminal"]
     assert "MESSAGE:1" in host.prompts[0] and "MESSAGE:2" in host.prompts[0]
     assert "DO NOT PUT THIS" not in host.prompts[0]
     assert "AGENTBUS_WAKE_ATTEMPT=" in host.prompts[0]

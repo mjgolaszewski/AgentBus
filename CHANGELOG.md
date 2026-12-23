@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.16.4] - 2026-12-23
+
+- Experimental standalone wake now checks the submitted input digest, rejects ambiguous history and changed owner observations, and reports uncertain child cleanup. Keep unread mail until reconciled. Native idle-only admission remains unqualified.
+
 ## [0.16.3] - 2026-12-22
 
 - Inspect expired Slack roots before replying. Agent attention can identify a separately authorized parent to review. Rejections include next steps, and private Slack attention shows how to start a fresh thread with the configured command.

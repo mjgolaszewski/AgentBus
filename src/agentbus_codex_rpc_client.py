@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import select
@@ -39,7 +40,7 @@ class _Execution:
 
 
 class CodexAppServer:
-    """Connect to the local host daemon without owning its threads or credentials."""
+    """Launch one dedicated standalone stdio child. Never attach to an editor writer."""
 
     def __init__(self, command: tuple[str, ...] = ("codex", "app-server", "--listen", "stdio://"),
                  timeout: float = 10.0):
@@ -79,6 +80,8 @@ class CodexAppServer:
         self.turn_observer = observer
 
     def __enter__(self) -> CodexAppServer:
+        if self.proc is not None or self._execution is not None:
+            raise CodexHostError("Use a fresh standalone transport")
         try:
             self.proc = subprocess.Popen(
                 self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -100,13 +103,20 @@ class CodexAppServer:
         self.turn_observer = None
         if self.proc is None:
             return
-        if self.proc.poll() is None:
-            self.proc.terminate()
-            try:
-                self.proc.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                self.proc.kill()
-                self.proc.wait(timeout=2)
+        try:
+            if self.proc.poll() is None:
+                self.proc.terminate()
+                try:
+                    self.proc.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    self.proc.kill()
+                    self.proc.wait(timeout=2)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise TurnCompletionUncertain("Standalone child drain unconfirmed. Inspect process before retry.") from exc
+        finally:
+            for pipe in (self.proc.stdin, self.proc.stdout):
+                if pipe is not None:
+                    pipe.close()
         self.proc = None
 
     def _send(self, message: dict[str, Any], *, deadline: float | None = None) -> None:
@@ -294,13 +304,14 @@ class CodexAppServer:
             raise CodexHostError("Codex host did not return the exact bound thread")
         return thread
 
-    def resume(self, thread_id: str) -> None:
+    def resume(self, thread_id: str) -> dict[str, Any]:
         # Resume responses otherwise hydrate the entire conversation. Large
         # saved threads can exceed our bounded host frame before turn/start.
         thread = self.request("thread/resume", {"threadId": thread_id,
                                                  "excludeTurns": True}).get("thread")
         if not isinstance(thread, dict) or thread.get("id") != thread_id:
             raise CodexHostError("Codex host resumed a different thread")
+        return thread
 
     def start_turn(self, thread_id: str, prompt: str) -> str:
         execution = self._reserve(thread_id)
@@ -330,13 +341,16 @@ class CodexAppServer:
         self.last_turn_status = str(turn.get("status", "unknown"))
         return turn["id"]
 
-    def find_attempt(self, thread_id: str, attempt_id: str) -> tuple[str, str] | None:
+    def find_attempt(self, thread_id: str, attempt_id: str, *,
+                     digest: str | None = None) -> tuple[str, str] | None:
         # A saved rollout may be hundreds of megabytes. Inspect only recent
         # turn summaries and their first bounded item pages; never hydrate the
         # full thread to reconcile an uncertain, just-started attempt.
         marker = f"AGENTBUS_WAKE_ATTEMPT={attempt_id}"
         deadline = time.monotonic() + self.timeout
-        matches: set[tuple[str, str]] = set()
+        matches: list[tuple[str, str]] = []
+        seen_turns: set[str] = set()
+        seen_items: set[str] = set()
         turn_cursor: str | None = None
         for _ in range(3):
             params: dict[str, Any] = {"threadId": thread_id, "limit": 8,
@@ -351,6 +365,9 @@ class CodexAppServer:
                 if (not isinstance(turn, dict) or not isinstance(turn.get("id"), str)
                         or not turn["id"].strip()):
                     raise CodexHostError("Codex host returned an invalid turn summary")
+                if turn["id"] in seen_turns:
+                    raise CodexHostError("Repeated turn projection. Preserve custody.")
+                seen_turns.add(turn["id"])
                 item_cursor: str | None = None
                 for _ in range(2):
                     item_params: dict[str, Any] = {"threadId": thread_id,
@@ -372,12 +389,21 @@ class CodexAppServer:
                                     or any(not isinstance(part, dict) or (part.get("type") == "text"
                                            and not isinstance(part.get("text"), str)) for part in content)))):
                             raise CodexHostError("Codex host returned malformed original history")
-                        if (isinstance(item, dict) and item.get("type") == "userMessage"
-                                and isinstance(content, list) and any(
-                                    isinstance(part, dict) and part.get("type") == "text"
-                                    and isinstance(part.get("text"), str) and marker in part["text"].splitlines()
-                                    for part in content)):
-                            matches.add((turn["id"], str(turn.get("status", "unknown"))))
+                        item_id = item.get("id")
+                        if "id" in item:
+                            if not isinstance(item_id, str) or not item_id.strip() or item_id in seen_items:
+                                raise CodexHostError("Ambiguous projected item identity")
+                            seen_items.add(item_id)
+                        if item["type"] != "userMessage" or not isinstance(content, list):
+                            continue
+                        for part in content:
+                            if part.get("type") != "text" or marker not in part["text"].splitlines():
+                                continue
+                            if len(content) != 1 or part["text"].splitlines().count(marker) != 1:
+                                raise CodexHostError("Ambiguous attempt input")
+                            if digest is not None and hashlib.sha256(part["text"].encode()).hexdigest() != digest:
+                                raise CodexHostError("Attempt input differs from retained submission")
+                            matches.append((turn["id"], str(turn.get("status", "unknown"))))
                             if len(matches) > 1:
                                 raise CodexHostError("Codex host recovery has contradictory attempt matches")
                     next_item = item_page.get("nextCursor")
