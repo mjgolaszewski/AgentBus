@@ -238,3 +238,78 @@ Keep protocol bookkeeping and polling loops out of the model prompt. The
 adapter quotes no message body into the start marker. Original content remains
 in the scoped mailbox. Whether a host preserves human instructions through
 compaction requires a separate controlled experiment.
+
+## December 23 qualification update
+
+The [comparison matrix](../audits/owner-wake-qualification.yml) supersedes
+earlier research pins. Read its three columns as [stable 0.180.0](https://github.com/openai/codex/releases/tag/rust-v0.180.0),
+[0.181.0-alpha.10](https://github.com/openai/codex/releases/tag/rust-v0.181.0-alpha.10)
+and the December 21 alpha.16 checkpoint. Stable has hosted final-answer deferral,
+shutdown guards, worker recording and Cloud queue reconciliation. Only the two
+alphas include recovered execution fencing and the mailbox lock change. Only
+the newer alpha includes core user-item UUID assignment. Two identical steers
+can get different UUIDs. Empty or raw Responses input can lack a user-item ID.
+
+At both current pins, inspect CodexThread::continue_turn_if_idle in
+[core](https://github.com/openai/codex/blob/3357a55822b0c35e847eeaf667c80c09109a671f/codex-rs/core/src/codex_thread.rs#L791)
+and [turn input](https://github.com/openai/codex/blob/3357a55822b0c35e847eeaf667c80c09109a671f/codex-rs/core/src/session/turn_input.rs#L788).
+The internal idle and last-started guards cannot certify predecessor completion.
+The [public request schema](https://github.com/openai/codex/blob/3357a55822b0c35e847eeaf667c80c09109a671f/codex-rs/app-server-protocol/schema/json/ClientRequest.json)
+has start and steer. [Conditional continuation](https://github.com/openai/codex/issues/69706)
+remains a proposal. Instance-local deduplication ends with the instance.
+
+### What an owner must demonstrate
+
+* Inspect the loaded writer without waking dormant clients. Bind host, storage
+  profile, backend, thread instance, connection, writer generation and execution.
+  Idle, unsubscribed, writer released, transferred, registered for remote control
+  and permitted to execute are separate observations. Different clients can have
+  different ingress rights. Resolve contradictions at the owner. Require selective
+  handoff preserving unrelated chats. Never archive, kill or launch a competing
+  writer to acquire a conversation.
+* Compare predecessor, idle state, effective settings and opaque composer revision
+  atomically at dispatch. A concurrent human input wins. Preserve unsent drafts
+  without reading them. Outstanding interactions, observers and session cleanup
+  outlive model completion. A config expectedVersion cannot serialize independent
+  writers. Test simultaneous successful writes and reread the authoritative state.
+* Bind a single-use completion grant to assignment, recipient, allowed result,
+  expiry and cancellation. Persist operation key, payload digest, owner, event,
+  native input and admission receipt together. Recover outcomes read-only after
+  possible commit, including persistence errors. Reject key substitution. Fence
+  tools on the exact winning approval. History cannot identify that winner.
+* Recheck pending input at atomic closure, including during continuation preparation,
+  sampling, final flush and MCP reconnect. Distinguish once-only commands from
+  resumable sampling. Preserve the opening input separately from follow-ups.
+  Check interruption attribution and settings under the executing owner. Never
+  substitute the previous completed prompt for interrupted or unpersisted input.
+* Trace transport ACK, persistence, visible delivery, resumption, consumption of
+  **each** mailbox, queued and user input, semantic ACK and terminal disposition
+  separately. Reconstructed starts, discarded items replayed on resume, empty
+  slots and terminal turns cannot prove drain. Require authoritative store generation,
+  rollout and file identity before replacing an index. Reject older repairs,
+  provider ID collisions and incomplete projections. Keep ambiguous mail unread.
+
+### SDK and quiet standby
+
+The alpha source includes the TypeScript event/goal adapters, launch helpers,
+per-turn stdio process and experimental local callbacks (#70268–72). Evaluate
+them only in disposable AgentBus-owned fixtures. Compare deterministic request
+ordering, late-event reconciliation, total inference across continuations,
+bounded wait and callback isolation before adoption. Per-turn launch cannot
+attach to the editor writer. Keep daemon selection explicit even when queue
+or archive defers local setup. Snapshot MCP startup separately from discovery
+and connection reuse. Unsupported experimental trust prevention must block
+any operation relying on it. Station needs none of those host calls.
+
+Record disk, running process, embedded runtime, negotiated methods and writer
+independently after upgrades. The observed editor manifest was 26.1218.51550,
+with 0.180.0-alpha.5.1 on the matching app-server executable. The requested
+26.51218.51550 build, separate daemon and negotiated ownership remain unverified.
+Reporter incidents #69963, #70287 and #70250 motivate mixed-version reconnect
+and overload tests. Bound attempts, serialization, queued work, concurrency,
+CPU, RSS, children and connections. Reserve interrupt and control capacity.
+Measure orphan turns and auxiliary recap inference separately from AgentBus
+traffic through terminal drain. A transport rejection alone proves no downstream
+bound. Keep polling and deterministic control outside context. Test retention of
+human instructions separately. A blocking station returning to a tool caller
+does not establish native resumption.

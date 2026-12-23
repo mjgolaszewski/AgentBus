@@ -190,3 +190,14 @@ For an unresponsive service, use the custodian's bounded
 before restarting when practical. A restart restoring health does not identify
 the cause or settle pending work. This guide grants no restart, deployment,
 credential, retention, retry or host execution authority.
+
+### Experimental standalone wake reports uncertainty
+
+Keep the original binding and unread message. Inspect the owner and retained
+attempt before doing anything that could submit input again. A missing legacy
+digest, repeated item, changed input or conflicting owner observation can
+prevent reconciliation. An empty queue cannot clear it. If child drain is
+unconfirmed, have the runtime custodian verify that the dedicated child exited.
+Never stop an editor writer, delete the attempt or ACK to clear uncertainty.
+A matched input can identify a submitted turn. It cannot prove the model read
+the mail or completed the assignment.

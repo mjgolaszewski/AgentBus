@@ -173,6 +173,21 @@ def record_result(binding: dict, profile: dict, refs: list[str], result: dict) -
                          turn_id=(binding.get("last_attempt") or {}).get("turn_id"))
 
 
+# Local observation keys. Never request drafts or negotiate invented host methods.
+ROUTE = ("backendId", "ownerGeneration", "connectionGeneration", "hostId",
+         "storageProfileId", "threadInstanceId", "writerGeneration")
+DISPATCH = (*ROUTE, "composerRevision", "settingsFingerprint", "executionGeneration")
+
+
+def resume_conflict(resumed: dict | None, previous: dict) -> str | None:
+    if resumed is None:  # Adapters without a projection still require another read.
+        return None
+    if (resumed.get("id") != previous["id"] or resumed.get("ephemeral", False) is not False
+            or ("status" in resumed and resumed["status"] != previous["status"])):
+        return "resume_changed"
+    return routing_conflict(resumed, previous)
+
+
 def routing_conflict(thread: dict, previous: dict | None = None) -> str | None:
     """Optional adapter observations are vetoes only, never proof of authority."""
     backend = thread.get("backendId")
@@ -180,15 +195,17 @@ def routing_conflict(thread: dict, previous: dict | None = None) -> str | None:
         if not isinstance(backend, str) or not backend.strip() or backend != thread.get("writerBackendId"):
             return "writer_backend_unverified"
     if any(k in thread and (type(thread[k]) not in (int, str) or not str(thread[k]).strip())
-           for k in ("ownerGeneration", "connectionGeneration")):
+           for k in DISPATCH):
         return "owner_generation_invalid"
     if previous is not None and any(thread.get(k) != previous.get(k)
-                                    for k in ("backendId", "ownerGeneration", "connectionGeneration")):
+                                    for k in DISPATCH if k in previous or k in ROUTE):
         return "owner_changed"
     if "environment" in thread:
         env = thread["environment"]
         if not isinstance(env, dict) or any(env.get(k) is not True for k in ("selected", "ready", "connected")):
             return "environment_not_ready"
+    if "dependenciesReady" in thread and thread["dependenciesReady"] is not True:
+        return "dependencies_not_ready"
     for field in ("pendingInteractions", "unsentDraft", "observerOnly", "cleanupPending"):
         if thread.get(field):
             return field

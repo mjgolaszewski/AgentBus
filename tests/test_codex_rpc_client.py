@@ -577,3 +577,57 @@ def test_reused_turn_start_blocks_interrupt_and_terminal(monkeypatch):
     with pytest.raises(CodexHostError, match="Stale"):
         rpc._request_interrupt("thread", "shared", execution)
     assert not writes and not rpc.terminal_turns
+
+
+@pytest.mark.parametrize("case", ["duplicate", "collision", "repeat", "multipart", "substitution", "reused_turn"])
+def test_recovery_requires_one_exact_submission(monkeypatch, case):
+    import hashlib
+
+    marker = "AGENTBUS_WAKE_ATTEMPT=attempt-one"
+    digest = hashlib.sha256(marker.encode()).hexdigest()
+    turns = [{"id": "turn-one", "status": "completed"}]
+    entries = [_history_item(id="native")]
+    rpc, _ = _history_rpc(monkeypatch, turns, {"turn-one": entries})
+    assert rpc.find_attempt("thread-one", "attempt-one", digest=digest) == ("turn-one", "completed")
+    if case == "duplicate":
+        entries.append(_history_item(id="another"))
+    elif case == "collision":
+        entries.append(_history_item(id="native", text="different"))
+    elif case == "repeat":
+        entries[0] = _history_item(text=marker + "\n" + marker)
+    elif case == "multipart":
+        entries[0]["item"]["content"].append({"type": "text", "text": "unrelated"})
+    elif case == "substitution":
+        entries[0] = _history_item(text=marker + "\nchanged instruction")
+    else:
+        turns.append(dict(turns[0]))
+    with pytest.raises(CodexHostError):
+        rpc.find_attempt("thread-one", "attempt-one", digest=digest)
+
+
+def test_dedicated_transport_closes_and_never_probes_dormant_clients(tmp_path):
+    with host(tmp_path, "normal") as rpc:
+        child = rpc.proc
+        with pytest.raises(CodexHostError):
+            rpc.__enter__()
+        rpc.read_thread("thread-one")
+    assert child.poll() is not None and child.stdin.closed and child.stdout.closed
+    assert [item["method"] for item in requests(tmp_path)] == ["initialize", "thread/read"]
+
+
+def test_unconfirmed_child_drain_is_not_success():
+    import subprocess
+    from unittest.mock import Mock
+
+    from src.agentbus_codex_rpc_client import TurnCompletionUncertain
+
+    rpc = CodexAppServer()
+    child = Mock()
+    child.poll.return_value = None
+    child.wait.side_effect = subprocess.TimeoutExpired("fixture", 2)
+    rpc.proc = child
+    with pytest.raises(TurnCompletionUncertain, match="drain unconfirmed"):
+        rpc.__exit__()
+    assert child.wait.call_count == 2 and rpc.proc is child
+    child.kill.assert_called_once()
+    child.stdout.close.assert_called_once()

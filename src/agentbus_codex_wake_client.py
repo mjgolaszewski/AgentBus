@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import hashlib
 import json
 import math
 import os
@@ -31,12 +32,14 @@ from src.agentbus_codex_rpc_client import (
 )
 from src.agentbus_codex_wake_events_client import _candidate, _fingerprint, _prompt, controls_projected, eligible_events
 from src.agentbus_codex_wake_intent_client import (
+    ROUTE,
     _turn_max_seconds,
     attach_observer,
     observe_host,
     record_intent,
     record_result,
     recover_legacy_scope,
+    resume_conflict,
     routing_conflict,
     wake_rate_result,
 )
@@ -274,7 +277,7 @@ def bind(values: dict[str, str], identity: str, thread_id: str,
         state = WakeBinding({
             "schema_version": 1, **scope(profile), "chat_id": profile["chat_id"],
             "session_id": session["session_id"], "thread_id": thread_id,
-            "owner_route": {k: thread[k] for k in ("backendId", "ownerGeneration", "connectionGeneration") if k in thread},
+            "owner_route": {k: thread[k] for k in ROUTE if k in thread},
             "binding_generation": (prior["binding_generation"] + 1) if prior else 1,
             "enabled": enabled, "actor": "local-workspace-user" if auto_enable else "local-host-operator", "created_at": _now(),
             "last_fingerprint": None, "last_attempt": None,
@@ -514,13 +517,16 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
         previous = state.get("last_attempt") or {}
         reconciled = False
         if previous.get("state") in {"starting", "uncertain", "accepted"}:
+            if not previous.get("input_sha256"):
+                return finish({"status": "uncertain", "operator_action": "Legacy input has no digest. Inspect owner before retry."})
             try:
                 with host_factory() as host:
-                    if state.get("owner_route"):
-                        conflict = routing_conflict(host.read_thread(state["thread_id"]), state["owner_route"])
+                    route = previous.get("route") or state.get("owner_route")
+                    if route:
+                        conflict = routing_conflict(host.read_thread(state["thread_id"]), route)
                         if conflict:
                             return finish({"status": "uncertain", "reason": conflict})
-                    found = host.find_attempt(state["thread_id"], previous["attempt_id"])
+                    found = host.find_attempt(state["thread_id"], previous["attempt_id"], digest=previous.get("input_sha256"))
             except CodexHostError:
                 found = None
             if found is None:
@@ -591,7 +597,9 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
                         if denial:
                             return finish(denial)
                         try:
-                            host.resume(state["thread_id"])
+                            conflict = resume_conflict(host.resume(state["thread_id"]), initial)
+                            if conflict:
+                                return finish({"status": "notification_only", "reason": conflict, "eligible": refs})
                         except CodexHostRejected:
                             return finish({"status": "thread_owned_by_host", "eligible": refs})
                 from src.agentbus_lifecycle_client import pickup_wake_refs
@@ -602,10 +610,18 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
                 presence, denial = _fresh_authority(values, identity, profile, session, refs)
                 if denial:
                     return finish(denial)
+                latest = host.read_thread(state["thread_id"])
+                conflict = resume_conflict(latest, thread)
+                if conflict or latest.get("ephemeral") is not False or latest.get("status") != thread["status"]:
+                    return finish({"status": "notification_only", "reason": conflict or "dispatch_changed", "eligible": refs})
                 record_intent(state, "eligible", refs, reason="exact_ready_session_and_idle_owner")
                 attempt_id = str(uuid.uuid4())
+                prompt = _prompt(identity, attempt_id, refs, work_paused=bool(presence.get("work_paused")),
+                                 ack_cursor=int(profile.get("ack_cursor", 0)), recovering_interrupted=recovering_interrupted)
                 state["wake_epoch"] += 1
                 attempt = {"attempt_id": attempt_id, "fingerprint": fingerprint,
+                           "route": {k: latest[k] for k in ROUTE if k in latest},
+                           "input_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
                            "candidate_ids": refs, "state": "starting", "observed_at": _now(),
                            "turn_id": None, "wake_epoch": state["wake_epoch"],
                            "followup": followup, **scope(profile)}
@@ -613,14 +629,8 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
                 record_intent(state, "submitting", refs, reason=attempt_id)
                 _save(path, state)
                 disconnect = attach_observer(host, state, path, _save)
-                # The marker lets a later host-history read prove a turn started
-                # if the response is lost after the request crossed the wire.
                 try:
-                    turn_id = host.start_turn(
-                        state["thread_id"], _prompt(identity, attempt_id, refs,
-                                                    work_paused=bool(presence.get("work_paused")),
-                                                    ack_cursor=int(profile.get("ack_cursor", 0)),
-                                                    recovering_interrupted=recovering_interrupted))
+                    turn_id = host.start_turn(state["thread_id"], prompt)
                     attempt.update(state="accepted", turn_id=turn_id, accepted_at=_now())
                     state["last_attempt"] = attempt
                     record_intent(state, "admitted", refs, reason="exact_host_turn_id", turn_id=turn_id)

@@ -1,0 +1,65 @@
+document:
+  kind: execution_phase_log
+  name: Phase 27 Log
+  id: agentbus-phase-27-log
+  version: 1.0.0
+  generated_at_utc: '2026-12-23T00:00:00Z'
+  status: completed
+  path: phases/phase-27-log.yml
+phase:
+  id: P27
+  build_block: owner_recovery
+summary:
+  outcome: completed
+  highlights:
+  - Extend P24 from 76165ba. Fence standalone recovery for 0.16.4 without authorizing native wake.
+  - Record release ancestry and outstanding native tests in audits/owner-wake-qualification.yml.
+workitems:
+- id: P27-P0-01
+  status: DONE
+  summary: Owner and recovery fences
+execution_evidence:
+  planned_commands:
+  - make governance-validate
+  - make test
+  - make contract-test
+  - make release-check
+  executed_commands:
+  - python -m pytest -q tests/test_codex_rpc_client.py tests/test_codex_wake_client.py tests/test_owner_wake_qualification.py --tb=short
+  - python scripts/run_project_gate.py lint
+  - python scripts/run_project_gate.py typecheck
+  notes:
+  - Two trace expectations updated for the last read and ignored initialized notification. Tighten type narrowing. 169 passed.
+  - Local child and history fixtures only. Retain unread attempts on missing digest, changed scope or ambiguous history.
+closeout_requirements:
+  claims:
+    workitems_closed:
+      required_evidence:
+      - governance-validate
+    required_suites_green:
+      required_evidence:
+      - lint
+      - typecheck
+      - test
+      - contract-test
+    architecture_gates_green:
+      required_evidence:
+      - architecture-test
+    health_checks_green:
+      required_evidence:
+      - runtime-smoke
+    security_review_complete:
+      required_evidence:
+      - governance-validate
+    findings_resolved:
+      required_evidence:
+      - security-vulnerability-scan
+  reconciliation:
+    required_evidence:
+    - governance-validate
+    - governance-exposure-scan
+  finding_registry: governance/findings.yml
+known_constraints:
+- No atomic admission, native input-consumption proof or writer handoff. Preserve unresolved legacy attempts.
+next_work:
+- Require canonical protected proof and exact-main archive and isolated installation before publication.

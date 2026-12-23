@@ -494,3 +494,59 @@ december_19_execution_custody:
     recovery: [test_internal_start_write_error_has_unknown_outcome, test_empty_view_cannot_settle_uncertain_attempt, test_empty_projection_reconciles_history_without_new_submission, test_write_error_after_commit_retains_reservation_and_unread_mail]
     context: [test_wake_content_keeps_control_loop_outside_prompt]
     limitations: Local reservation and optional negative observations cannot fence unseen native recovery. No native mail, writer transfer, instruction retention across compaction, post-turn resumption or model consumption qualification.
+
+december_23_owner_recovery:
+  status: source_and_schema_review_only
+  project: openai/codex
+  columns: [stable, prerelease, prior_research]
+  tags:
+    rust-v0.180.0: cc8ab2ea5654c15673ca3095fee461c88429a0c3
+    rust-v0.181.0-alpha.10: 3357a55822b0c35e847eeaf667c80c09109a671f
+    rust-v0.180.0-alpha.16: da92e9c16055d059346ae5d1beae982e6c03f640
+  method: Peel release tags. Compare PR merge commit to each pin. Require zero behind and identical merge base. No SDK package or extension inference.
+  # Merge SHA then containment in column order. Upstream tests inspected, never credited as AgentBus execution.
+  merges:
+    pr68501: [109340dbeb4272be16637e43606216b2c04ccf55, true, true, true]
+    pr68887: [f4e57c4f29c78750ffc27192ac49a446efc327f8, true, true, true]
+    pr68993: [dee711f17f094608242ff2501d34829f2d9dfcb8, true, true, true]
+    pr68767: [d28136c58d1130b36aa936760f8136be8a9876b4, true, true, true]
+    pr69151: [137c8858bf9db9b120d68c4b96ac8f54fa4eb2b2, false, true, true]
+    pr69198: [2224f455515c1d6d524b6595f6f033ebcf1aafd0, false, true, true]
+    pr70194: [eb8a1ed9c8a50a519e054ccc6f07c9e3f173be8d, false, true, false]
+    pr70124: [d66344e076a485a3e2097364a365dd93a22a14e0, false, true, false]
+    pr70068: [157d33b49848f1155997c27723e67b6671f7bbb8, false, true, false]
+    pr70081: [ced80a611110d9dfdcfe322ea5a747cb5fe09b73, false, true, false]
+    pr70088: [56412cf5404d0f290aeb2e6854a5b21629a3aebb, false, true, false]
+    pr70153: [0574b98f9b79bf41c82262dc70956cd542153945, false, true, false]
+    pr69955: [d38f09a9b8be3c8378c5e97677185d1e212d555e, false, true, false]
+    pr69968: [d2b390ba4339b795dcab74b423f43af15281cdb9, false, true, false]
+    pr70268: [ed0e50581f7affcbdeebfe377bfba1d5e7b308f9, false, true, false]
+    pr70270: [2200e59b48bd0128e915608ec445039f396e504e, false, true, false]
+    pr70271: [be9cc5f43a790b08b6fcc6cb6b96c09ca18fcb21, false, true, false]
+    pr70272: [52baeae2e1fde193e0f879f33ba5c5e39d385686, false, true, false]
+    pr70166: [a22bcb003619acb328a5e2494e95240383c1df71, false, true, false]
+    pr69207: [88d25487212e02b9828122f7fd6be7bda07c7c0d, false, true, true]
+    pr69475: [07dbaa63b2fbff7a0e8540b8ac07541613435d9f, false, true, true]
+    pr69720: [a427ba2e55fe4f5e968a9e7a9f7ba48a0d952ca1, false, true, true]
+    pr69726: [aa70f0b65f2cffbd9cce9196f133bfcc6055eccd, false, true, true]
+    pr69733: [b294c915a6216641971bca3e01c915fdb1d61841, false, true, true]
+    pr69206: [512c3f277f3e6bc4433afae8fd20cc264f29fc7f, false, true, true]
+    pr69298: [c1d4e2d284de0ad171d22952f8e139e70a5c97e3, false, true, true]
+    pr69301: [9598f4931424bdf0863b86a5d4d2d1d733575b3f, false, true, true]
+    pr69320: [228aae5e05dec4fc82fef2cac39c74659d197b25, false, true, true]
+  qualification_required:
+    Q1: '58423/69049/69791/70061/70199/70286/70314. Inspect loaded writer without attachment. Rotate writer inside one process and switch storage profiles on one host. Require selective release with unrelated threads undisturbed.'
+    Q2: '69475/69720/69726/69733/70166. Count connections across warm, dormant and starting clients plus newly configured servers. Unsupported experimental trust suppression must prevent start. Never fall back to embedded execution.'
+    Q3: '69706/63749/15355/61075/70153. Race human submission and composer revision with predecessor compare and idle admission. Fence effective settings and tools under owner lock. Preserve drafts privately.'
+    Q4: '69151/69198/69207/69955/70068/70081/70088/70124. Pause preparation, sampling and final flush. Inject late input, block MCP reconnect, replace execution and interrupt. Check pending input atomically at close and attribute hook to executed step.'
+    Q5: '69745/70194/70002/70090/69959. Drop confirmation across restart. Admit identical text with distinct keys, replay one key and reject changed payload. Test empty and raw items. Recover immutable receipt without mutation.'
+    Q6: '69851/70195. Race grant cancellation, expiry and duplicate redemption. Restrict payload, assignment and recipient. Require exact winning response before tool execution.'
+    Q7: '55738/69829/69968/70039/70322. Reuse item and turn IDs. Replace rollout during recovery. Demand complete mailbox, queued and user input ledger. Reject stale repair and reconstructed starts.'
+    Q8: '70268/70270/70271/70272. Qualify launch topology, callback confinement, late events, accounting and continuation limits in disposable owned sessions only.'
+    Q9: '69963/70287/70250. Mix client versions, reconnect and overload downstream queues. Measure drain and attributable inference separately from host recap.'
+  local_evidence:
+    producer: test
+    implementation: [src/agentbus_codex_rpc_client.py, src/agentbus_codex_wake_client.py, src/agentbus_codex_wake_intent_client.py]
+    controls: [tests/test_codex_rpc_client.py, tests/test_codex_wake_client.py, tests/test_owner_wake_qualification.py]
+    boundary: Only local refusal and custody can be exercised offline. All native rows remain open.
+
