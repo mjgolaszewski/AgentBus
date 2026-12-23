@@ -517,6 +517,8 @@ def run_once(values: dict[str, str], identity: str, *, live: bool = False,
         previous = state.get("last_attempt") or {}
         reconciled = False
         if previous.get("state") in {"starting", "uncertain", "accepted"}:
+            if not previous.get("input_sha256"):
+                return finish({"status": "uncertain", "operator_action": "Legacy input has no digest. Inspect owner before retry."})
             try:
                 with host_factory() as host:
                     route = previous.get("route") or state.get("owner_route")

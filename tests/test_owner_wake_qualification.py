@@ -611,3 +611,39 @@ def test_intervening_composer_change_during_pickup_vetoes_dispatch(setup, monkey
     result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
     assert changed.is_set() and result["status"] == "notification_only"
     assert not host.prompts and profile.get("ack_cursor", 0) == 0
+
+
+@pytest.mark.parametrize("mode", ["legacy", "exact", "changed"])
+def test_restart_checks_original_input_before_accepting_history(setup, monkeypatch, mode):
+    from src.agentbus_codex_rpc_client import CodexAppServer
+
+    values, identity, profile, path, host = setup
+    wake.bind(values, identity, "thread-one", lambda: host)
+    wake.set_enabled(values, identity, True)
+    put(path, profile, message(1))
+    host.failure = TurnStartUncertain("reply lost")
+    assert wake.run_once(values, identity, live=True, host_factory=lambda: host)["status"] == "uncertain"
+    binding = wake._state_path(values, profile["chat_id"])
+    state = json.loads(binding.read_text())
+    if mode == "legacy":
+        del state["last_attempt"]["input_sha256"]
+        binding.write_text(json.dumps(state))
+    text = host.prompts[0] + (" extra" if mode == "changed" else "")
+    rpc = CodexAppServer()
+    calls = []
+
+    def pages(method, params, **kwargs):
+        calls.append(method)
+        if method == "thread/turns/list":
+            return {"data": [{"id": "one", "status": "completed"}]}
+        assert method == "thread/items/list"
+        return {"data": [{"turnId": "one", "item": {"type": "userMessage", "id": "native",
+                          "content": [{"type": "text", "text": text}]}}]}
+
+    monkeypatch.setattr(rpc, "request", pages)
+    monkeypatch.setattr(host, "find_attempt", rpc.find_attempt)
+    result = wake.run_once(values, identity, live=True, host_factory=lambda: host)
+    assert result["status"] == ("already_woken" if mode == "exact" else "uncertain")
+    assert len(host.prompts) == 1 and profile.get("ack_cursor", 0) == 0
+    assert bool(calls) == (mode != "legacy")
+    assert json.loads(binding.read_text())["last_attempt"]["attempt_id"] == state["last_attempt"]["attempt_id"]

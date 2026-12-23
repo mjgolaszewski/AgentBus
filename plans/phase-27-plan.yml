@@ -4,7 +4,7 @@ document:
   id: agentbus-phase-27-plan
   version: 1.0.0
   generated_at_utc: '2026-12-23T00:00:00Z'
-  status: planned
+  status: completed
   path: plans/phase-27-plan.yml
 phase:
   id: P27

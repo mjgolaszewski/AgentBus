@@ -4,16 +4,18 @@ document:
   id: agentbus-phase-27-workitems
   version: 1.0.0
   generated_at_utc: '2026-12-23T00:00:00Z'
-  status: planned
+  status: completed
   path: plans/phase-27-workitems.yml
   phase_id: P27
 workitems:
 - id: P27-P0-01
   priority: P0
-  status: TODO
-  summary: deliver Owner and recovery fences
+  status: DONE
+  summary: Owner and recovery fences
   acceptance:
   - Reject ambiguous input, changed owner scope and incomplete transport cleanup. Preserve unread mail.
+  - Bind input digest before submission. Veto changed composition at pickup. Retain legacy uncertainty.
+  - Map Q1 through Q9 to pinned source evidence without promoting host qualification.
   acceptance_evidence:
   - test
   - contract-test
